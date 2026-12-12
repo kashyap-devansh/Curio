@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include "tokenizer.h"
 
+#define MAX_LINE_LENGTH 500    // fgets buffer: a line can have at most 499 characters (+ the ending '\0')
+
 //---------------------------------------------- PROGRAM ---------------------------------
 
 typedef struct ProgramLine {

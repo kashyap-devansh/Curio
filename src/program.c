@@ -5,7 +5,6 @@
 #include "assignment.h"
 #include "error.h"
 
-#define MAX_LINE_LENGTH 500
 #define FIRST_CAPACITY 64
 
 // Reads the whole .cuo file once and tokenizes every line, so loops never have to read or tokenize a line again
@@ -17,12 +16,23 @@ void load_program(FILE *source_file, Program *program) {
     program->line_count = 0;
 
     while(fgets(line_text, sizeof(line_text), source_file)) {
+        int line_number = program->line_count + 1;
+
+        if(strchr(line_text, '\n') == NULL) {      // no '\n': either the line did not fit in line_text, or it is the last line of the file
+            int next_char = fgetc(source_file);
+
+            if(next_char != EOF && next_char != '\n') {
+                error_ez(E_FILE_LINE_TOO_LONG, line_number, NULL, NULL, '\0');
+                exit(1);
+            }
+        }
+
         if(program->line_count == capacity) {      // array is full: make it twice as big
             int bigger_capacity = (capacity == 0) ? FIRST_CAPACITY : capacity * 2;
             ProgramLine *bigger_lines = realloc(program->lines, bigger_capacity * sizeof(ProgramLine));
 
             if(bigger_lines == NULL) {
-                error_ez(E_RUNTIME_OUT_OF_MEMORY, program->line_count + 1, NULL, NULL, '\0');
+                error_ez(E_RUNTIME_OUT_OF_MEMORY, line_number, NULL, NULL, '\0');
                 exit(1);
             }
 
@@ -35,7 +45,7 @@ void load_program(FILE *source_file, Program *program) {
         ProgramLine *new_line = &program->lines[program->line_count++];
 
         new_line->is_comment_or_blank = (line_text[0] == '#' || line_text[0] == '\0');
-        new_line->tokens = tokenize_line(line_text);
+        new_line->tokens = tokenize_line(line_text, line_number);
         new_line->tokens.set_kind = SET_NOT_CHECKED;
 
         if(new_line->tokens.token[0].type == TOK_SET) {     // find the kind of 'set' now, so set_ez doesn't work it out every time the line runs

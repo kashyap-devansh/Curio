@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "tokenizer.h"
+#include "error.h"
 
 void add_token(TokenList *list, TokenType type, const char *text) {
     Token *new_token = &list->token[list->count++];
@@ -88,7 +89,7 @@ static int is_negative_sign(const char *line, int position, const TokenList *lis
     }
 }
 
-TokenList tokenize_line(const char *line) {
+TokenList tokenize_line(const char *line, int line_number) {
     TokenList list;
     list.count = 0;
 
@@ -105,13 +106,23 @@ TokenList tokenize_line(const char *line) {
             break;
         }
 
+        if(list.count >= MAX_TOKENS - 1) {      // keep the last place for the TOK_END token
+            error_ez(E_TOKEN_TOO_MANY_TOKENS, line_number, NULL, NULL, '\0');
+            exit(1);
+        }
+
         if(line[position] == '\"') {       // Tokenize strings
             position++;
             
-            char string_text[300];
+            char string_text[MAX_TOKEN_LENGTH];
             int length = 0;
 
             while(line[position] != '\"' && line[position] != '\0') {
+                if(length >= MAX_TOKEN_LENGTH - 1) {     // no room left in Token.text
+                    error_ez(E_TOKEN_TOO_LONG, line_number, NULL, NULL, '\0');
+                    exit(1);
+                }
+
                 string_text[length++] = line[position++];
             }
             string_text[length] = '\0';
@@ -141,7 +152,7 @@ TokenList tokenize_line(const char *line) {
         }
 
         if(isdigit(line[position]) || is_negative_sign(line, position, &list)) {      // Tokenize numbers, with their '-' sign if they have one
-            char number_text[100];
+            char number_text[MAX_TOKEN_LENGTH];
             int length = 0;
 
             if(line[position] == '-') {
@@ -149,10 +160,20 @@ TokenList tokenize_line(const char *line) {
             }
 
             while(isdigit(line[position])) {
+                if(length >= MAX_TOKEN_LENGTH - 1) {     // no room left in Token.text
+                    error_ez(E_TOKEN_TOO_LONG, line_number, NULL, NULL, '\0');
+                    exit(1);
+                }
+
                 number_text[length++] = line[position++];
             }
 
             if(line[position] == '.') {
+                if(length >= MAX_TOKEN_LENGTH - 1) {     // no room left in Token.text
+                    error_ez(E_TOKEN_TOO_LONG, line_number, NULL, NULL, '\0');
+                    exit(1);
+                }
+
                 number_text[length++] = line[position++];
                 if(!isdigit(line[position])) {
                     position -= 1;
@@ -162,6 +183,11 @@ TokenList tokenize_line(const char *line) {
                 }
 
                 while(isdigit(line[position])) {
+                    if(length >= MAX_TOKEN_LENGTH - 1) {     // no room left in Token.text
+                        error_ez(E_TOKEN_TOO_LONG, line_number, NULL, NULL, '\0');
+                        exit(1);
+                    }
+
                     number_text[length++] = line[position++];
                 }
             }
@@ -172,10 +198,15 @@ TokenList tokenize_line(const char *line) {
         }
 
         if(isalpha(line[position]) || line[position] == '_') {        // Tokenize Identifier name
-            char word[100];
+            char word[MAX_TOKEN_LENGTH];
             int length = 0;
 
             while(isalnum(line[position]) || line[position] == '_') {
+                if(length >= MAX_TOKEN_LENGTH - 1) {     // no room left in Token.text
+                    error_ez(E_TOKEN_TOO_LONG, line_number, NULL, NULL, '\0');
+                    exit(1);
+                }
+
                 word[length++] = line[position++];
             }
             word[length] = '\0';

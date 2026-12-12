@@ -2,6 +2,8 @@
 #include <stdlib.h>
 
 #include "error.h"
+#include "tokenizer.h"
+#include "program.h"
 
 #define DIVIDER "============================================================"
 
@@ -29,8 +31,26 @@ void error_ez(ErrorCode error_type, int line_number, const char *detail_1, const
         }
 
         //----------------------------------------- Tokenizer Errors -----------------------------------------
+        case E_FILE_LINE_TOO_LONG : {
+            printf("\n" DIVIDER "\nFILE ERROR: Line too long\nCODE: E-FILE-LINE-TOO-LONG\nMESSAGE: A line can have at most %d characters.\nLINE NUMBER: %d\n" DIVIDER "\n", MAX_LINE_LENGTH - 1, line_number);
+            exit(1);
+            break;
+        }
+
         case E_TOKEN_UNKNOWN_CHAR : {
             printf("\n" DIVIDER "\nTOKENIZER ERROR: Unknown character\nCODE: E-TOKEN-UNKNOWN-CHAR\nMESSAGE: Unknown character \"%c\".\nLINE NUMBER: %d\n" DIVIDER "\n", bad_char, line_number);
+            exit(1);
+            break;
+        }
+
+        case E_TOKEN_TOO_MANY_TOKENS : {
+            printf("\n" DIVIDER "\nTOKENIZER ERROR: Too many tokens\nCODE: E-TOKEN-TOO-MANY-TOKENS\nMESSAGE: A line can have at most %d words, numbers and symbols.\nLINE NUMBER: %d\n" DIVIDER "\n", MAX_TOKENS - 1, line_number);
+            exit(1);
+            break;
+        }
+
+        case E_TOKEN_TOO_LONG : {
+            printf("\n" DIVIDER "\nTOKENIZER ERROR: Too long\nCODE: E-TOKEN-TOO-LONG\nMESSAGE: A string, name or number can have at most %d characters.\nLINE NUMBER: %d\n" DIVIDER "\n", MAX_TOKEN_LENGTH - 1, line_number);
             exit(1);
             break;
         }

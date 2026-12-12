@@ -2,6 +2,7 @@
 #define TOKENIZER_H
 
 #define MAX_TOKENS 200
+#define MAX_TOKEN_LENGTH 100   // size of Token.text: at most 99 characters + the ending '\0'
 
 typedef enum {
     //----- Literals & Identifiers -----
@@ -68,7 +69,7 @@ typedef enum {
 
 typedef struct {
     TokenType type;
-    char text[100];
+    char text[MAX_TOKEN_LENGTH];
     double number_value;    // TOK_NUMBER only: the number, converted from text once by the tokenizer
 } Token;
 
@@ -83,6 +84,6 @@ typedef struct {
     TokenType token;
 } Keyword;
 
-TokenList tokenize_line(const char *line);
+TokenList tokenize_line(const char *line, int line_number);
 
 #endif

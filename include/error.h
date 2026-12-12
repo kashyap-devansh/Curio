@@ -6,9 +6,12 @@ typedef enum {
     E_FILE_NO_INPUT,
     E_FILE_WRONG_EXTENSION,
     E_FILE_CANNOT_OPEN,
+    E_FILE_LINE_TOO_LONG,
 
     //----- Tokenizer Errors (next stage after file load) -----
     E_TOKEN_UNKNOWN_CHAR,
+    E_TOKEN_TOO_MANY_TOKENS,
+    E_TOKEN_TOO_LONG,
 
     //----- Syntax Errors (token structure problem) -----
     E_SYNTAX_MAKE_INCOMPLETE,
