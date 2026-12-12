@@ -276,80 +276,80 @@ set_kind_list find_set_kind(const TokenList *tokens) {
     return SET_COMPLEX;
 }
 
-void assign_literal(Token variable_token, Token value_token, SymbolTable *table, int line_number) {
+void assign_literal(const Token *variable_token, const Token *value_token, SymbolTable *table, int line_number) {
 
-    Variable *target = find_variable(table, variable_token.text);
+    Variable *target = find_variable(table, variable_token->text);
 
     if(target == NULL) {
-        error_ez(E_NAME_NOT_DEFINED, line_number, variable_token.text, "\0", '\0');
+        error_ez(E_NAME_NOT_DEFINED, line_number, variable_token->text, "\0", '\0');
         exit(1);
     }
 
     if(target->type == TOK_WHOLE) {
-        if(value_token.type == TOK_NUMBER) { target->value.whole = (int)value_token.number_value; return; }
-        if(value_token.type == TOK_CHAR) { target->value.whole = (int)value_token.text[0]; return; }
+        if(value_token->type == TOK_NUMBER) { target->value.whole = (int)value_token->number_value; return; }
+        if(value_token->type == TOK_CHAR) { target->value.whole = (int)value_token->text[0]; return; }
 
-        error_ez(E_TYPE_ASSIGN_WHOLE, line_number, value_token.text, variable_token.text, '\0');
+        error_ez(E_TYPE_ASSIGN_WHOLE, line_number, value_token->text, variable_token->text, '\0');
         exit(1);
     }
 
     if(target->type == TOK_REAL) {
-        if(value_token.type == TOK_NUMBER) { target->value.real = value_token.number_value; return; }
-        if(value_token.type == TOK_CHAR) { target->value.real = (double)value_token.text[0]; return; }
+        if(value_token->type == TOK_NUMBER) { target->value.real = value_token->number_value; return; }
+        if(value_token->type == TOK_CHAR) { target->value.real = (double)value_token->text[0]; return; }
 
-        error_ez(E_TYPE_ASSIGN_REAL, line_number, value_token.text, variable_token.text, '\0');
+        error_ez(E_TYPE_ASSIGN_REAL, line_number, value_token->text, variable_token->text, '\0');
         exit(1);
     }
 
     if(target->type == TOK_SYMBOL) {
-        if(value_token.type == TOK_CHAR) { target->value.symbol = value_token.text[0]; return; }
-        if(value_token.type == TOK_NUMBER) { target->value.symbol = (char)(int)value_token.number_value; return; }
+        if(value_token->type == TOK_CHAR) { target->value.symbol = value_token->text[0]; return; }
+        if(value_token->type == TOK_NUMBER) { target->value.symbol = (char)(int)value_token->number_value; return; }
 
-        error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, value_token.text, variable_token.text, '\0');
+        error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, value_token->text, variable_token->text, '\0');
         exit(1);
     }
 
     if(target->type == TOK_STRING_TYPE) {
 
-        if(value_token.type == TOK_STRING) {
-            strcpy(target->value.string, value_token.text);
+        if(value_token->type == TOK_STRING) {
+            strcpy(target->value.string, value_token->text);
             return;
         }
 
-        error_ez(E_TYPE_ASSIGN_STRING, line_number, value_token.text, variable_token.text, '\0');
+        error_ez(E_TYPE_ASSIGN_STRING, line_number, value_token->text, variable_token->text, '\0');
         exit(1);
     }
 
     if(target->type == TOK_BOOL) {
 
-        if(value_token.type == TOK_TRUE) {
+        if(value_token->type == TOK_TRUE) {
             target->value.boolean = 1;
             return;
         }
 
-        if(value_token.type == TOK_FALSE) {
+        if(value_token->type == TOK_FALSE) {
             target->value.boolean = 0;
             return;
         }
 
-        error_ez(E_TYPE_ASSIGN_BOOL, line_number, value_token.text, variable_token.text, '\0');
+        error_ez(E_TYPE_ASSIGN_BOOL, line_number, value_token->text, variable_token->text, '\0');
         exit(1);
     }
 }
 
-void assign_copy(Token variable_token, Token value_token, SymbolTable *table, int line_number) {
+void assign_copy(const Token *variable_token, const Token *value_token, SymbolTable *table, int line_number) {
 
-    Variable *target = find_variable(table, variable_token.text);
+    Variable *target = find_variable(table, variable_token->text);
 
     if(target == NULL) {
-        error_ez(E_NAME_NOT_DEFINED, line_number, variable_token.text, "\0", '\0');
+        error_ez(E_NAME_NOT_DEFINED, line_number, variable_token->text, "\0", '\0');
         exit(1);
     }
 
-    Variable *source = find_variable(table, value_token.text);
+    Variable *source = find_variable(table, value_token->text);
 
     if(source == NULL) {
-        error_ez(E_NAME_NOT_FOUND_VALUE, line_number, value_token.text, "\0", '\0');
+        error_ez(E_NAME_NOT_FOUND_VALUE, line_number, value_token->text, "\0", '\0');
         exit(1);
     }
 
@@ -365,7 +365,7 @@ void assign_copy(Token variable_token, Token value_token, SymbolTable *table, in
             return;
         }
 
-        error_ez(E_TYPE_ASSIGN_WHOLE, line_number, value_token.text, variable_token.text, '\0');
+        error_ez(E_TYPE_ASSIGN_WHOLE, line_number, value_token->text, variable_token->text, '\0');
         exit(1);
     }
 
@@ -381,7 +381,7 @@ void assign_copy(Token variable_token, Token value_token, SymbolTable *table, in
             return;
         }
 
-        error_ez(E_TYPE_ASSIGN_REAL, line_number, value_token.text, variable_token.text, '\0');
+        error_ez(E_TYPE_ASSIGN_REAL, line_number, value_token->text, variable_token->text, '\0');
         exit(1);
     }
 
@@ -392,7 +392,7 @@ void assign_copy(Token variable_token, Token value_token, SymbolTable *table, in
             return;
         }
 
-        error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, value_token.text, variable_token.text, '\0');
+        error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, value_token->text, variable_token->text, '\0');
         exit(1);
     }
 
@@ -403,7 +403,7 @@ void assign_copy(Token variable_token, Token value_token, SymbolTable *table, in
             return;
         }
 
-        error_ez(E_TYPE_ASSIGN_STRING, line_number, value_token.text, variable_token.text, '\0');
+        error_ez(E_TYPE_ASSIGN_STRING, line_number, value_token->text, variable_token->text, '\0');
         exit(1);
     }
 
@@ -414,25 +414,25 @@ void assign_copy(Token variable_token, Token value_token, SymbolTable *table, in
             return;
         }
 
-        error_ez(E_TYPE_ASSIGN_BOOL, line_number, value_token.text, variable_token.text, '\0');
+        error_ez(E_TYPE_ASSIGN_BOOL, line_number, value_token->text, variable_token->text, '\0');
         exit(1);
     }
 }
 
-void assign_literal_arithemitic_exp(Token variable_token, Token left, Token operator_token, Token right, SymbolTable *table, int line_number) {
+void assign_literal_arithemitic_exp(const Token *variable_token, const Token *left, const Token *operator_token, const Token *right, SymbolTable *table, int line_number) {
 
-    Variable *target = find_variable(table, variable_token.text);
+    Variable *target = find_variable(table, variable_token->text);
 
     if(target != NULL && target->type == TOK_WHOLE) {
         int left_value = 0, right_value = 0;
 
-        if(left.type == TOK_NUMBER) left_value = (int)left.number_value;
-        else if(left.type == TOK_CHAR) left_value = (int)left.text[0];
+        if(left->type == TOK_NUMBER) left_value = (int)left->number_value;
+        else if(left->type == TOK_CHAR) left_value = (int)left->text[0];
 
-        if(right.type == TOK_NUMBER) right_value = (int)right.number_value;
-        else if(right.type == TOK_CHAR) right_value = (int)right.text[0];
+        if(right->type == TOK_NUMBER) right_value = (int)right->number_value;
+        else if(right->type == TOK_CHAR) right_value = (int)right->text[0];
 
-        switch(operator_token.type) {
+        switch(operator_token->type) {
             case TOK_PLUS : target->value.whole = left_value + right_value; return;
             case TOK_MINUS : target->value.whole = left_value - right_value; return;
             case TOK_STAR : target->value.whole = left_value * right_value; return;
@@ -455,7 +455,7 @@ void assign_literal_arithemitic_exp(Token variable_token, Token left, Token oper
                 return;
             }
             default : {
-                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token.text, "\0", '\0');
+                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token->text, "\0", '\0');
                 exit(1);
             }
         }
@@ -465,13 +465,13 @@ void assign_literal_arithemitic_exp(Token variable_token, Token left, Token oper
     if(target != NULL && target->type == TOK_REAL) {
         double left_value = 0.0, right_value = 0.0;
 
-        if(left.type == TOK_NUMBER) left_value = left.number_value;
-        else if(left.type == TOK_CHAR) left_value = (double)left.text[0];
+        if(left->type == TOK_NUMBER) left_value = left->number_value;
+        else if(left->type == TOK_CHAR) left_value = (double)left->text[0];
 
-        if(right.type == TOK_NUMBER) right_value = right.number_value;
-        else if(right.type == TOK_CHAR) right_value = (double)right.text[0];
+        if(right->type == TOK_NUMBER) right_value = right->number_value;
+        else if(right->type == TOK_CHAR) right_value = (double)right->text[0];
 
-        switch(operator_token.type) {
+        switch(operator_token->type) {
             case TOK_PLUS : target->value.real = left_value + right_value; return;
             case TOK_MINUS : target->value.real = left_value - right_value; return;
             case TOK_STAR : target->value.real = left_value * right_value; return;
@@ -486,7 +486,7 @@ void assign_literal_arithemitic_exp(Token variable_token, Token left, Token oper
             }
             case TOK_MODULO : error_ez(E_TYPE_REAL_MODULO, line_number, "\0", "\0", '\0'); exit(1);
             default : {
-                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token.text, "\0", '\0');
+                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token->text, "\0", '\0');
                 exit(1);
             }
         }
@@ -496,15 +496,15 @@ void assign_literal_arithemitic_exp(Token variable_token, Token left, Token oper
     if(target != NULL && target->type == TOK_SYMBOL) {
         int left_value = 0, right_value = 0;
 
-        if(left.type == TOK_CHAR) left_value = (unsigned char)left.text[0];
-        else if(left.type == TOK_NUMBER) left_value = (unsigned char)(int)left.number_value;
+        if(left->type == TOK_CHAR) left_value = (unsigned char)left->text[0];
+        else if(left->type == TOK_NUMBER) left_value = (unsigned char)(int)left->number_value;
 
-        if(right.type == TOK_CHAR) right_value = (unsigned char)right.text[0];
-        else if(right.type == TOK_NUMBER) right_value = (unsigned char)(int)right.number_value;
+        if(right->type == TOK_CHAR) right_value = (unsigned char)right->text[0];
+        else if(right->type == TOK_NUMBER) right_value = (unsigned char)(int)right->number_value;
 
         unsigned char result;
 
-        switch(operator_token.type) {
+        switch(operator_token->type) {
             case TOK_PLUS : result = (unsigned char)(left_value + right_value); break;
             case TOK_MINUS : result = (unsigned char)(left_value - right_value); break;
             case TOK_STAR : result = (unsigned char)(left_value * right_value); break;
@@ -527,7 +527,7 @@ void assign_literal_arithemitic_exp(Token variable_token, Token left, Token oper
                 break;
             }
             default : {
-                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token.text, "\0", '\0');
+                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token->text, "\0", '\0');
                 exit(1);
             }
         }
@@ -539,16 +539,16 @@ void assign_literal_arithemitic_exp(Token variable_token, Token left, Token oper
 
     if(target != NULL && target->type == TOK_STRING_TYPE) {
 
-        switch(operator_token.type) {
+        switch(operator_token->type) {
             case TOK_PLUS : {
 
-                if(strlen(left.text) + strlen(right.text) + 1 > sizeof(target->value.string)) {
+                if(strlen(left->text) + strlen(right->text) + 1 > sizeof(target->value.string)) {
                     error_ez(E_RUNTIME_STRING_OVERFLOW, line_number, "\0", "\0", '\0');
                     exit(1);
                 }
 
-                strcpy(target->value.string, left.text);
-                strcat(target->value.string, right.text);
+                strcpy(target->value.string, left->text);
+                strcat(target->value.string, right->text);
                 return;
             }
             case TOK_MINUS : error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0'); exit(1);
@@ -556,7 +556,7 @@ void assign_literal_arithemitic_exp(Token variable_token, Token left, Token oper
             case TOK_SLASH : error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0'); exit(1);
             case TOK_MODULO : error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0'); exit(1);
             default : {
-                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token.text, "\0", '\0');
+                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token->text, "\0", '\0');
                 exit(1);
             }
         }
@@ -567,17 +567,17 @@ void assign_literal_arithemitic_exp(Token variable_token, Token left, Token oper
     exit(1);
 }
 
-void assign_variable_arithemitic_exp(Token variable_token, Token left, Token operator_token, Token right, SymbolTable *table, int line_number) {
+void assign_variable_arithemitic_exp(const Token *variable_token, const Token *left, const Token *operator_token, const Token *right, SymbolTable *table, int line_number) {
 
     Variable *left_variable = NULL;     // variable on the left of the operator, searched only once
     Variable *right_variable = NULL;    // variable on the right of the operator, searched only once
 
-    if(left.type != TOK_NUMBER) {       // a number can never be a variable name, so it is not searched
-        left_variable = find_variable(table, left.text);
+    if(left->type != TOK_NUMBER) {       // a number can never be a variable name, so it is not searched
+        left_variable = find_variable(table, left->text);
     }
 
-    if(right.type != TOK_NUMBER) {
-        right_variable = find_variable(table, right.text);
+    if(right->type != TOK_NUMBER) {
+        right_variable = find_variable(table, right->text);
     }
 
     if((left_variable != NULL && left_variable->type == TOK_BOOL) || (right_variable != NULL && right_variable->type == TOK_BOOL)) {
@@ -585,27 +585,27 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
         exit(1);
     }
 
-    Variable *target = find_variable(table, variable_token.text);
+    Variable *target = find_variable(table, variable_token->text);
 
     if(target != NULL && target->type == TOK_WHOLE) {
 
         double left_value = 0.0, right_value = 0.0;
 
-        if(left.type == TOK_NUMBER) {
-            left_value = left.number_value;
+        if(left->type == TOK_NUMBER) {
+            left_value = left->number_value;
         }
         else {
-            left_value = get_value(left_variable, left.text, line_number);
+            left_value = get_value(left_variable, left->text, line_number);
         }
 
-        if(right.type == TOK_NUMBER) {
-            right_value = right.number_value;
+        if(right->type == TOK_NUMBER) {
+            right_value = right->number_value;
         }
         else {
-            right_value = get_value(right_variable, right.text, line_number);
+            right_value = get_value(right_variable, right->text, line_number);
         }
 
-        switch (operator_token.type) {
+        switch (operator_token->type) {
             case TOK_PLUS : target->value.whole = (int)(left_value + right_value); break;
             case TOK_MINUS : target->value.whole = (int)(left_value - right_value); break;
             case TOK_STAR : target->value.whole = (int)(left_value * right_value); break;
@@ -630,7 +630,7 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
                 break;
             }
             default : {
-                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token.text, "\0", '\0');
+                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token->text, "\0", '\0');
                 exit(1);
             }
         }
@@ -642,21 +642,21 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
 
         double left_value = 0.0, right_value = 0.0;
 
-        if(left.type == TOK_NUMBER) {
-            left_value = left.number_value;
+        if(left->type == TOK_NUMBER) {
+            left_value = left->number_value;
         }
         else {
-            left_value = get_value(left_variable, left.text, line_number);
+            left_value = get_value(left_variable, left->text, line_number);
         }
 
-        if(right.type == TOK_NUMBER) {
-            right_value = right.number_value;
+        if(right->type == TOK_NUMBER) {
+            right_value = right->number_value;
         }
         else {
-            right_value = get_value(right_variable, right.text, line_number);
+            right_value = get_value(right_variable, right->text, line_number);
         }
 
-        switch (operator_token.type) {
+        switch (operator_token->type) {
             case TOK_PLUS : target->value.real = left_value + right_value; break;
             case TOK_MINUS : target->value.real = left_value - right_value; break;
             case TOK_STAR : target->value.real = left_value * right_value; break;
@@ -671,7 +671,7 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
             }
             case TOK_MODULO : error_ez(E_TYPE_REAL_MODULO, line_number, "\0", "\0", '\0'); exit(1);
             default : {
-                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token.text, "\0", '\0');
+                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token->text, "\0", '\0');
                 exit(1);
             }
         }
@@ -682,15 +682,15 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
     if(target != NULL && target->type == TOK_SYMBOL) {
         int left_value = 0, right_value = 0;
 
-        if(left.type == TOK_CHAR) {
-            left_value = (unsigned char)left.text[0];
+        if(left->type == TOK_CHAR) {
+            left_value = (unsigned char)left->text[0];
         }
         else {
             left_value = (unsigned char)get_char_value(left_variable, left, line_number);
         }
 
-        if(right.type == TOK_CHAR) {
-            right_value = (unsigned char)right.text[0];
+        if(right->type == TOK_CHAR) {
+            right_value = (unsigned char)right->text[0];
         }
         else {
             right_value = (unsigned char)get_char_value(right_variable, right, line_number);
@@ -698,7 +698,7 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
 
         unsigned char result;
 
-        switch(operator_token.type) {
+        switch(operator_token->type) {
             case TOK_PLUS : result = (unsigned char)(left_value + right_value); break;
             case TOK_MINUS : result = (unsigned char)(left_value - right_value); break;
             case TOK_STAR : result = (unsigned char)(left_value * right_value); break;
@@ -721,7 +721,7 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
                 break;
             }
             default : {
-                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token.text, "\0", '\0');
+                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token->text, "\0", '\0');
                 exit(1);
             }
         }
@@ -731,18 +731,18 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
         return;
     }
 
-    char *left_text = NULL;
-    char *right_text = NULL;
+    const char *left_text = NULL;
+    const char *right_text = NULL;
 
-    if(left.type == TOK_STRING) {
-        left_text = left.text;
+    if(left->type == TOK_STRING) {
+        left_text = left->text;
     }
     else {
         left_text = get_string_value(left_variable, left, line_number);
     }
 
-    if(right.type == TOK_STRING) {
-        right_text = right.text;
+    if(right->type == TOK_STRING) {
+        right_text = right->text;
     }
     else {
         right_text = get_string_value(right_variable, right, line_number);
@@ -755,7 +755,7 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
 
     if(target != NULL && target->type == TOK_STRING_TYPE) {
 
-        switch(operator_token.type) {
+        switch(operator_token->type) {
             case TOK_PLUS : {
                 char joined[sizeof(target->value.string)];
 
@@ -769,7 +769,7 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
             case TOK_SLASH : error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0'); exit(1);
             case TOK_MODULO : error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0'); exit(1);
             default : {
-                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token.text, "\0", '\0');
+                error_ez(E_RUNTIME_UNKNOWN_OPERATOR, line_number, operator_token->text, "\0", '\0');
                 exit(1);
             }
         }
@@ -778,41 +778,41 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
     }
 }
 
-void assign_variable_comparison(Token variable_token, Token left, Token operator_token, Token right, SymbolTable *table, int line_number) {
+void assign_variable_comparison(const Token *variable_token, const Token *left, const Token *operator_token, const Token *right, SymbolTable *table, int line_number) {
 
     double left_number = 0.0, right_number = 0.0;
-    char *left_text = NULL, *right_text = NULL;
+    const char *left_text = NULL, *right_text = NULL;
 
-    get_variable_value(&left, &right, &left_number, &right_number, &left_text, &right_text, table, line_number);
+    get_variable_value(left, right, &left_number, &right_number, &left_text, &right_text, table, line_number);
 
-    Variable *target = find_variable(table, variable_token.text);
+    Variable *target = find_variable(table, variable_token->text);
 
     if(target != NULL && target->type == TOK_BOOL) {
 
         if(left_text && right_text) {
             int text_order = strcmp(left_text, right_text);
 
-            switch(operator_token.type) {
+            switch(operator_token->type) {
                 case TOK_EQUAL_EQUAL : target->value.boolean = (text_order == 0); return;
                 case TOK_NOT_EQUAL : target->value.boolean = (text_order != 0); return;
                 case TOK_GREATER : target->value.boolean = (text_order > 0);  return;
                 case TOK_LESS : target->value.boolean = (text_order < 0);  return;
                 case TOK_GREATER_EQUAL : target->value.boolean = (text_order >= 0); return;
                 case TOK_LESS_EQUAL : target->value.boolean = (text_order <= 0); return;
-                default: error_ez(E_COMPARE_INVALID_OPERATION, line_number,operator_token.text, "\0", '\0'); exit(1);
+                default: error_ez(E_COMPARE_INVALID_OPERATION, line_number,operator_token->text, "\0", '\0'); exit(1);
             }
         }
 
-        if(left.type == TOK_NUMBER || left.type == TOK_CHAR || left.type == TOK_IDENTIFIER) {
+        if(left->type == TOK_NUMBER || left->type == TOK_CHAR || left->type == TOK_IDENTIFIER) {
 
-            switch(operator_token.type) {
+            switch(operator_token->type) {
                 case TOK_EQUAL_EQUAL : target->value.boolean = (left_number == right_number); return;
                 case TOK_NOT_EQUAL : target->value.boolean = (left_number != right_number); return;
                 case TOK_GREATER : target->value.boolean = (left_number > right_number); return;
                 case TOK_LESS : target->value.boolean = (left_number < right_number); return;
                 case TOK_GREATER_EQUAL : target->value.boolean = (left_number >= right_number); return;
                 case TOK_LESS_EQUAL : target->value.boolean = (left_number <= right_number); return;
-                default : error_ez(E_COMPARE_INVALID_OPERATION, line_number, operator_token.text, "\0", '\0'); exit(1);
+                default : error_ez(E_COMPARE_INVALID_OPERATION, line_number, operator_token->text, "\0", '\0'); exit(1);
             }
         }
     }
@@ -821,23 +821,23 @@ void assign_variable_comparison(Token variable_token, Token left, Token operator
     exit(1);
 }
 
-void assign_logical_exp(Token variable_token, Token left, Token operator_token, Token right, SymbolTable *table, int line_number) {
+void assign_logical_exp(const Token *variable_token, const Token *left, const Token *operator_token, const Token *right, SymbolTable *table, int line_number) {
 
     double left_number = 0.0, right_number = 0.0;
-    char *left_text = NULL, *right_text = NULL;
+    const char *left_text = NULL, *right_text = NULL;
 
-    get_variable_value(&left, &right, &left_number, &right_number, &left_text, &right_text, table, line_number);
+    get_variable_value(left, right, &left_number, &right_number, &left_text, &right_text, table, line_number);
 
-    Variable *target = find_variable(table, variable_token.text);
+    Variable *target = find_variable(table, variable_token->text);
 
     if(target != NULL && target->type == TOK_BOOL) {
 
-        if(left.type == TOK_NUMBER || left.type == TOK_CHAR || left.type == TOK_IDENTIFIER) {
+        if(left->type == TOK_NUMBER || left->type == TOK_CHAR || left->type == TOK_IDENTIFIER) {
 
-            switch(operator_token.type) {
+            switch(operator_token->type) {
                 case TOK_AND : target->value.boolean = (left_number && right_number); return;
                 case TOK_OR : target->value.boolean = (left_number || right_number); return;
-                default : error_ez(E_LOGICAL_INVALID_OPERATOR, line_number, operator_token.text, NULL, '\0'); exit(1);
+                default : error_ez(E_LOGICAL_INVALID_OPERATOR, line_number, operator_token->text, NULL, '\0'); exit(1);
             }
         }
         else {
@@ -846,65 +846,65 @@ void assign_logical_exp(Token variable_token, Token left, Token operator_token, 
         }
     }
 
-    error_ez(E_LOGICAL_BOOL_NOT_DECLARED, line_number, variable_token.text, NULL, '\0');
+    error_ez(E_LOGICAL_BOOL_NOT_DECLARED, line_number, variable_token->text, NULL, '\0');
     exit(1);
 }
 
-void assign_not(Token variable_token, Token operand, SymbolTable *table, int line_number) {
+void assign_not(const Token *variable_token, const Token *operand, SymbolTable *table, int line_number) {
 
     double operand_number = 0.0, unused_number = 0.0;
-    char *operand_text = NULL, *unused_text = NULL;
+    const char *operand_text = NULL, *unused_text = NULL;
     Token no_second_operand = {0};
     int target_found = 0;
 
-    get_variable_value(&operand, &no_second_operand, &operand_number, &unused_number, &operand_text, &unused_text, table, line_number);
+    get_variable_value(operand, &no_second_operand, &operand_number, &unused_number, &operand_text, &unused_text, table, line_number);
 
-    Variable *target = find_variable(table, variable_token.text);
+    Variable *target = find_variable(table, variable_token->text);
 
     if(target != NULL && target->type == TOK_BOOL) {
 
         target_found = 1;
 
-        Variable *source = find_variable(table, operand.text);
+        Variable *source = find_variable(table, operand->text);
 
         if(source != NULL && source->type == TOK_STRING_TYPE) {
             target->value.boolean = !(strlen(source->value.string) > 0);
             return;
         }
 
-        if(operand.type == TOK_STRING) {
-            target->value.boolean = !(strlen(operand.text) > 0);
+        if(operand->type == TOK_STRING) {
+            target->value.boolean = !(strlen(operand->text) > 0);
             return;
         }
 
-        if(operand.type == TOK_NUMBER || operand.type == TOK_CHAR || operand.type == TOK_IDENTIFIER) {
+        if(operand->type == TOK_NUMBER || operand->type == TOK_CHAR || operand->type == TOK_IDENTIFIER) {
             target->value.boolean = !(operand_number != 0);
             return;
         }
 
-        error_ez(E_TYPE_ASSIGN_BOOL, line_number, operand.text, variable_token.text, '\0');
+        error_ez(E_TYPE_ASSIGN_BOOL, line_number, operand->text, variable_token->text, '\0');
         exit(1);
 
     }
 
     if(!target_found) {
-        error_ez(E_NAME_NOT_DEFINED, line_number, variable_token.text, NULL, '\0');
+        error_ez(E_NAME_NOT_DEFINED, line_number, variable_token->text, NULL, '\0');
         exit(1);
     }
 }
 
-void assign_negate(Token variable_token, Token operand, SymbolTable *table, int line_number) {
+void assign_negate(const Token *variable_token, const Token *operand, SymbolTable *table, int line_number) {
 
-    Variable *target = find_variable(table, variable_token.text);
+    Variable *target = find_variable(table, variable_token->text);
 
     if(target == NULL) {
-        error_ez(E_NAME_NOT_DEFINED, line_number, variable_token.text, "\0", '\0');
+        error_ez(E_NAME_NOT_DEFINED, line_number, variable_token->text, "\0", '\0');
         exit(1);
     }
 
-    Variable *operand_variable = find_variable(table, operand.text);
+    Variable *operand_variable = find_variable(table, operand->text);
 
-    double value = get_value(operand_variable, operand.text, line_number);     // value of the variable after '-'
+    double value = get_value(operand_variable, operand->text, line_number);     // value of the variable after '-'
 
     if(target->type == TOK_WHOLE) {
         target->value.whole = -(int)value;
@@ -917,7 +917,7 @@ void assign_negate(Token variable_token, Token operand, SymbolTable *table, int 
     }
 
     if(target->type == TOK_SYMBOL) {
-        error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, operand.text, variable_token.text, '\0');
+        error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, operand->text, variable_token->text, '\0');
         exit(1);
     }
 
@@ -932,7 +932,7 @@ void assign_negate(Token variable_token, Token operand, SymbolTable *table, int 
     }
 }
 
-void get_variable_value(Token *left, Token *right, double *out_left_number, double *out_right_number, char **out_left_text, char **out_right_text, SymbolTable *table, int line_number) {
+void get_variable_value(const Token *left, const Token *right, double *out_left_number, double *out_right_number, const char **out_left_text, const char **out_right_text, SymbolTable *table, int line_number) {
     TokenType left_type = left->type;
     TokenType right_type = right->type;
 

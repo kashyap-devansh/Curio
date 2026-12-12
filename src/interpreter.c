@@ -66,22 +66,22 @@ void make_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
         exit(1);
     }
 
-    Token data_type = tokens->token[1];
-    Token name = tokens->token[2];
+    const Token *data_type = &tokens->token[1];
+    const Token *name = &tokens->token[2];
 
-    if(variable_exists(name.text, table)) {
-        error_ez(E_NAME_ALREADY_EXISTS, line_number, name.text, "\0", '\0');
+    if(variable_exists(name->text, table)) {
+        error_ez(E_NAME_ALREADY_EXISTS, line_number, name->text, "\0", '\0');
         exit(1);
     }
 
-    TokenType type = data_type.type;
+    TokenType type = data_type->type;
 
     if(type != TOK_WHOLE && type != TOK_REAL && type != TOK_SYMBOL && type != TOK_STRING_TYPE && type != TOK_BOOL) {
-        error_ez(E_SYNTAX_UNKNOWN_TYPE, line_number, data_type.text, "\0", '\0');
+        error_ez(E_SYNTAX_UNKNOWN_TYPE, line_number, data_type->text, "\0", '\0');
         exit(1);
     }
 
-    if(add_variable(table, name.text, type) == NULL) {
+    if(add_variable(table, name->text, type) == NULL) {
         error_ez(E_RUNTIME_TOO_MANY_VARIABLES, line_number, NULL, NULL, '\0');
         exit(1); // table is full 
     }
@@ -102,14 +102,14 @@ void set_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
     
     // set_kind was found once by find_set_kind when the program was loaded, so the checks don't run again here
     switch(tokens->set_kind) {
-        case SET_COPY : assign_copy(tokens->token[1], tokens->token[3], table, line_number); return;
-        case SET_LITERAL : assign_literal(tokens->token[1], tokens->token[3], table, line_number); return;
-        case SET_NOT : assign_not(tokens->token[1], tokens->token[4], table, line_number); return;
-        case SET_NEGATE : assign_negate(tokens->token[1], tokens->token[4], table, line_number); return;
-        case SET_VARIABLE_ARITHMETIC : assign_variable_arithemitic_exp(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number); return;
-        case SET_LITERAL_ARITHMETIC : assign_literal_arithemitic_exp(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number); return;
-        case SET_COMPARISON : assign_variable_comparison(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number); return;
-        case SET_LOGICAL : assign_logical_exp(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number); return;
+        case SET_COPY : assign_copy(&tokens->token[1], &tokens->token[3], table, line_number); return;
+        case SET_LITERAL : assign_literal(&tokens->token[1], &tokens->token[3], table, line_number); return;
+        case SET_NOT : assign_not(&tokens->token[1], &tokens->token[4], table, line_number); return;
+        case SET_NEGATE : assign_negate(&tokens->token[1], &tokens->token[4], table, line_number); return;
+        case SET_VARIABLE_ARITHMETIC : assign_variable_arithemitic_exp(&tokens->token[1], &tokens->token[3], &tokens->token[4], &tokens->token[5], table, line_number); return;
+        case SET_LITERAL_ARITHMETIC : assign_literal_arithemitic_exp(&tokens->token[1], &tokens->token[3], &tokens->token[4], &tokens->token[5], table, line_number); return;
+        case SET_COMPARISON : assign_variable_comparison(&tokens->token[1], &tokens->token[3], &tokens->token[4], &tokens->token[5], table, line_number); return;
+        case SET_LOGICAL : assign_logical_exp(&tokens->token[1], &tokens->token[3], &tokens->token[4], &tokens->token[5], table, line_number); return;
         default : break;
     }
 
@@ -125,17 +125,17 @@ void take_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
         exit(1);
     }
 
-    Token data_type = tokens->token[1];
-    Token name = tokens->token[2];
+    const Token *data_type = &tokens->token[1];
+    const Token *name = &tokens->token[2];
 
-    Variable *variable = find_variable(table, name.text);
+    Variable *variable = find_variable(table, name->text);
 
     if(variable == NULL) {
         error_ez(E_NAME_NOT_DEFINED_TAKE, line_number, "\0", "\0", '\0');
         exit(1);
     }
 
-    if(variable->type != data_type.type) {
+    if(variable->type != data_type->type) {
         error_ez(E_TYPE_INVALID_TAKE, line_number, "\0", "\0", '\0');
         return;
     }
@@ -168,10 +168,10 @@ void print_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
         exit(1);
     }
 
-    Token text_token = tokens->token[1];
+    const Token *text_token = &tokens->token[1];
 
     char text[500];
-    strcpy(text, text_token.text);
+    strcpy(text, text_token->text);
 
 
     int position = 0;
@@ -324,7 +324,7 @@ void repeat_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
 
 // The 3 functions below get a variable that was already found with find_variable, so they don't search for it again
 
-double get_value(Variable *variable, char *name, int line_number) {
+double get_value(Variable *variable, const char *name, int line_number) {
 
     if(variable != NULL) {
         if(variable->type == TOK_WHOLE) return (double)variable->value.whole;
@@ -340,22 +340,22 @@ double get_value(Variable *variable, char *name, int line_number) {
     exit(1);
 }
 
-char get_char_value(Variable *variable, Token name_token, int line_number) {
+char get_char_value(Variable *variable, const Token *name_token, int line_number) {
 
     if(variable != NULL && variable->type == TOK_SYMBOL) {
         return variable->value.symbol;
     }
 
-    error_ez(E_NAME_NOT_DEFINED, line_number, name_token.text, "\0", '\0');
+    error_ez(E_NAME_NOT_DEFINED, line_number, name_token->text, "\0", '\0');
     exit(1);
 }
 
-char *get_string_value(Variable *variable, Token name_token, int line_number) {
+char *get_string_value(Variable *variable, const Token *name_token, int line_number) {
 
     if(variable != NULL && variable->type == TOK_STRING_TYPE) {
         return variable->value.string;
     }
 
-    error_ez(E_NAME_NOT_DEFINED, line_number, name_token.text, "\0", '\0');
+    error_ez(E_NAME_NOT_DEFINED, line_number, name_token->text, "\0", '\0');
     exit(1);
 }

@@ -44,26 +44,26 @@ assign_check_list is_not_exp(const TokenList *tokens);
 
 assign_check_list is_negate_exp(const TokenList *tokens);
 
-void assign_literal(Token variable_token, Token value_token, SymbolTable *table, int line_number);
+void assign_literal(const Token *variable_token, const Token *value_token, SymbolTable *table, int line_number);
 
-void assign_copy(Token variable_token, Token value_token, SymbolTable *table, int line_number);
+void assign_copy(const Token *variable_token, const Token *value_token, SymbolTable *table, int line_number);
 
-void assign_literal_arithemitic_exp(Token variable_token, Token left, Token operator_token, Token right, SymbolTable *table, int line_number);
+void assign_literal_arithemitic_exp(const Token *variable_token, const Token *left, const Token *operator_token, const Token *right, SymbolTable *table, int line_number);
 
-void assign_variable_arithemitic_exp(Token variable_token, Token left, Token operator_token, Token right, SymbolTable *table, int line_number);
+void assign_variable_arithemitic_exp(const Token *variable_token, const Token *left, const Token *operator_token, const Token *right, SymbolTable *table, int line_number);
 
-void assign_variable_comparison(Token variable_token, Token left, Token operator_token, Token right, SymbolTable *table, int line_number);
+void assign_variable_comparison(const Token *variable_token, const Token *left, const Token *operator_token, const Token *right, SymbolTable *table, int line_number);
 
-void assign_logical_exp(Token variable_token, Token left, Token operator_token, Token right, SymbolTable *table, int line_number);
+void assign_logical_exp(const Token *variable_token, const Token *left, const Token *operator_token, const Token *right, SymbolTable *table, int line_number);
 
-void assign_not(Token variable_token, Token operand, SymbolTable *table, int line_number);
+void assign_not(const Token *variable_token, const Token *operand, SymbolTable *table, int line_number);
 
-void assign_negate(Token variable_token, Token operand, SymbolTable *table, int line_number);
+void assign_negate(const Token *variable_token, const Token *operand, SymbolTable *table, int line_number);
 
 void assign_numeric_result(Token variable_token, double result, SymbolTable *table, int line_number);
 
 int is_bool_variable(char *name, SymbolTable *table);
 
-void get_variable_value(Token *left, Token *right, double *out_left_number, double *out_right_number, char **out_left_text, char **out_right_text, SymbolTable *table, int line_number);
+void get_variable_value(const Token *left, const Token *right, double *out_left_number, double *out_right_number, const char **out_left_text, const char **out_right_text, SymbolTable *table, int line_number);
 
 #endif

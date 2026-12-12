@@ -24,10 +24,10 @@ void handle_bool_if(const TokenList *tokens, Context *ctx, SymbolTable *table) {
     int condition = 0;
 
     if(tokens->count == 6) {
-        int left_bool = resolve_bool_value(tokens->token[1], table, &ctx->line_number);
-        int right_bool = resolve_bool_value(tokens->token[3], table, &ctx->line_number);    
+        int left_bool = resolve_bool_value(&tokens->token[1], table, &ctx->line_number);
+        int right_bool = resolve_bool_value(&tokens->token[3], table, &ctx->line_number);    
 
-        condition = evalute_logical_op(left_bool, right_bool, tokens->token[2], &ctx->line_number);
+        condition = evalute_logical_op(left_bool, right_bool, &tokens->token[2], &ctx->line_number);
 
         if(tokens->token[4].type != TOK_THEN || tokens->token[5].type != TOK_END) {
             error_ez(E_SYNTAX_IF_MISSING_THEN, ctx->line_number, NULL, NULL, '\0');
@@ -47,7 +47,7 @@ void handle_bool_if(const TokenList *tokens, Context *ctx, SymbolTable *table) {
     }
 
     if(tokens->count == 4) {
-        condition = resolve_bool_value(tokens->token[1], table, &ctx->line_number);
+        condition = resolve_bool_value(&tokens->token[1], table, &ctx->line_number);
 
         if(tokens->token[2].type != TOK_THEN || tokens->token[3].type != TOK_END) {
             error_ez(E_SYNTAX_IF_MISSING_THEN, ctx->line_number, "\0", "\0", '\0');
@@ -176,7 +176,7 @@ void handle_logical_if(const TokenList *tokens, Context *ctx, SymbolTable *table
     if(is_right_string) right_result = evalute_comparison_srting(right_first_text, right_second_text, tokens->token[6].type, &ctx->line_number);
     else right_result = evaluate_comparison_numeric(right_first_number, right_second_number, tokens->token[6].type, &ctx->line_number);
 
-    int condition = evalute_logical_op(left_result, right_result, tokens->token[4], &ctx->line_number);
+    int condition = evalute_logical_op(left_result, right_result, &tokens->token[4], &ctx->line_number);
 
     if(tokens->token[8].type != TOK_THEN || tokens->token[9].type != TOK_END) {
         error_ez(E_SYNTAX_IF_MISSING_THEN, ctx->line_number, NULL, NULL, '\0'); exit(1);
@@ -254,12 +254,12 @@ void handle_bool_while(const TokenList *tokens, Context *ctx, SymbolTable *table
         int condition = 0;
 
         if(tokens->count == 6) {
-            int left_bool = resolve_bool_value(tokens->token[1], table, &ctx->line_number);
-            int right_bool = resolve_bool_value(tokens->token[3], table, &ctx->line_number);
-            condition = evalute_logical_op(left_bool, right_bool, tokens->token[2], &ctx->line_number);
+            int left_bool = resolve_bool_value(&tokens->token[1], table, &ctx->line_number);
+            int right_bool = resolve_bool_value(&tokens->token[3], table, &ctx->line_number);
+            condition = evalute_logical_op(left_bool, right_bool, &tokens->token[2], &ctx->line_number);
         }
         else if(tokens->count == 4) {
-            condition = resolve_bool_value(tokens->token[1], table, &ctx->line_number);
+            condition = resolve_bool_value(&tokens->token[1], table, &ctx->line_number);
         }
         else {
             error_ez(E_SYNTAX_WHILE_INVALID_BOOL_CONDITION, ctx->line_number, NULL, NULL, '\0');
@@ -519,7 +519,7 @@ void handle_logical_while(const TokenList *tokens, Context *ctx, SymbolTable *ta
         if(is_right_string) right_result = evalute_comparison_srting(right_first_text, right_second_text, tokens->token[6].type, &ctx->line_number);
         else right_result = evaluate_comparison_numeric(right_first_number, right_second_number, tokens->token[6].type, &ctx->line_number);
 
-        int condition = evalute_logical_op(left_result, right_result, tokens->token[4], &ctx->line_number);
+        int condition = evalute_logical_op(left_result, right_result, &tokens->token[4], &ctx->line_number);
 
         if(tokens->token[8].type != TOK_DO) { error_ez(E_SYNTAX_WHILE_MISSING_DO, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
@@ -638,7 +638,7 @@ void handle_simple_repeat(const TokenList *tokens, Context *ctx, SymbolTable *ta
     int loop_start_line_number = ctx->line_number;
     int found_break = 0;
     
-    int repeat_count = get_repeat_value(tokens->token[1], table, ctx->line_number);
+    int repeat_count = get_repeat_value(&tokens->token[1], table, ctx->line_number);
 
     if(tokens->token[2].type != TOK_TIMES) {
         error_ez(E_SYNTAX_REPEAT_MISSING_TIMES, ctx->line_number, NULL, NULL, '\0'); exit(1);
@@ -719,8 +719,8 @@ void handle_arthmetic_repeat(const TokenList *tokens, Context *ctx, SymbolTable 
     int loop_start_line_number = ctx->line_number;
     int found_break = 0;
     
-    int left_count = get_repeat_value(tokens->token[1], table, ctx->line_number);
-    int right_count = get_repeat_value(tokens->token[3], table, ctx->line_number);
+    int left_count = get_repeat_value(&tokens->token[1], table, ctx->line_number);
+    int right_count = get_repeat_value(&tokens->token[3], table, ctx->line_number);
 
     int repeat_count = 0;
 
@@ -828,17 +828,17 @@ int skip_until_endrepeat(Context *ctx) {
     return -1;
 }
 
-int get_repeat_value(Token count_token, SymbolTable *table, int line_number) {
-    if(count_token.type == TOK_NUMBER) return (int)count_token.number_value;
+int get_repeat_value(const Token *count_token, SymbolTable *table, int line_number) {
+    if(count_token->type == TOK_NUMBER) return (int)count_token->number_value;
     
-    if(count_token.type == TOK_IDENTIFIER) {
-        Variable *variable = find_variable(table, count_token.text);
+    if(count_token->type == TOK_IDENTIFIER) {
+        Variable *variable = find_variable(table, count_token->text);
 
         if(variable != NULL && variable->type == TOK_WHOLE) {
             return variable->value.whole;
         }
 
-        error_ez(E_NAME_NOT_DEFINED, line_number, count_token.text, NULL, '\0'); exit(1);
+        error_ez(E_NAME_NOT_DEFINED, line_number, count_token->text, NULL, '\0'); exit(1);
     }
 
     error_ez(E_TYPE_REPEAT_NON_NUMERIC, line_number, NULL, NULL, '\0'); exit(1);
@@ -864,11 +864,11 @@ int control_loop(Context *ctx, TokenType loop_type) {
 
 //------------------------------------------ VALUES AND EVALUATION FUNCTIONS ------------------------------------------
 
-int resolve_bool_value(Token token, SymbolTable *table, int *line_number) {
+int resolve_bool_value(const Token *token, SymbolTable *table, int *line_number) {
     int bool_value = 0;
 
-    if(token.type == TOK_NUMBER) {
-        bool_value = token.number_value;
+    if(token->type == TOK_NUMBER) {
+        bool_value = token->number_value;
 
         if(!(bool_value == 0 || bool_value == 1)) {
             error_ez(E_TYPE_INVALID_NUMERIC_BOOL, *line_number, "\0", "\0", '\0');
@@ -878,14 +878,14 @@ int resolve_bool_value(Token token, SymbolTable *table, int *line_number) {
         return bool_value;
     }
 
-    if(token.type == TOK_IDENTIFIER) {
-        Variable *variable = find_variable(table, token.text);
+    if(token->type == TOK_IDENTIFIER) {
+        Variable *variable = find_variable(table, token->text);
 
         if(variable != NULL && variable->type == TOK_BOOL) {
             return variable->value.boolean;
         }
 
-        error_ez(E_LOGICAL_BOOL_NOT_DECLARED, *line_number, token.text, NULL, '\0'); exit(1);
+        error_ez(E_LOGICAL_BOOL_NOT_DECLARED, *line_number, token->text, NULL, '\0'); exit(1);
     }
 
     error_ez(E_LOGICAL_INVALID_OPERAND, *line_number, NULL, NULL, '\0'); exit(1);
@@ -919,11 +919,11 @@ int evalute_comparison_srting(const char *left_text, const char *right_text, Tok
     return 0;
 }
 
-int evalute_logical_op(int left, int right, Token operator_token, int *line_number) {
-    switch(operator_token.type) {
+int evalute_logical_op(int left, int right, const Token *operator_token, int *line_number) {
+    switch(operator_token->type) {
         case TOK_AND : return (left && right);
         case TOK_OR : return (left || right);
-        default : error_ez(E_LOGICAL_INVALID_OPERATOR, *line_number, operator_token.text, "\0", '\0'); exit(1);
+        default : error_ez(E_LOGICAL_INVALID_OPERATOR, *line_number, operator_token->text, "\0", '\0'); exit(1);
     }
 
     return 0;
