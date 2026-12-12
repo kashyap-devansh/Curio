@@ -164,12 +164,12 @@ void take_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
     Token data_type = tokens->token[1];
     Token name = tokens->token[2];
 
-    if(!variable_exists(name.text, table)) {
+    Variable *variable = find_variable(table, name.text);
+
+    if(variable == NULL) {
         error_ez(E_NAME_NOT_DEFINED_TAKE, line_number, "\0", "\0", '\0');
         exit(1);
     }
-
-    Variable *variable = find_variable(table, name.text);
 
     if(variable->type != data_type.type) {
         error_ez(E_TYPE_INVALID_TAKE, line_number, "\0", "\0", '\0');
@@ -358,8 +358,9 @@ void repeat_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
 
 //------------------------------------------ HELPER FUNCTIONS ------------------------------------------
 
-double get_value(char *name, SymbolTable *table, int line_number) {
-    Variable *variable = find_variable(table, name);
+// The 3 functions below get a variable that was already found with find_variable, so they don't search for it again
+
+double get_value(Variable *variable, char *name, int line_number) {
 
     if(variable != NULL) {
         if(variable->type == TOK_WHOLE) return (double)variable->value.whole;
@@ -375,8 +376,7 @@ double get_value(char *name, SymbolTable *table, int line_number) {
     exit(1);
 }
 
-char get_char_value(Token name_token, SymbolTable *table, int line_number) {
-    Variable *variable = find_variable(table, name_token.text);
+char get_char_value(Variable *variable, Token name_token, int line_number) {
 
     if(variable != NULL && variable->type == TOK_SYMBOL) {
         return variable->value.symbol;
@@ -386,8 +386,7 @@ char get_char_value(Token name_token, SymbolTable *table, int line_number) {
     exit(1);
 }
 
-char *get_string_value(Token name_token, SymbolTable *table, int line_number) {
-    Variable *variable = find_variable(table, name_token.text);
+char *get_string_value(Variable *variable, Token name_token, int line_number) {
 
     if(variable != NULL && variable->type == TOK_STRING_TYPE) {
         return variable->value.string;

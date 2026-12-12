@@ -32,10 +32,10 @@ void while_ez(const TokenList *tokens, Context *ctx, SymbolTable *table);
 void repeat_ez(const TokenList *tokens, Context *ctx, SymbolTable *table);
 
 // Function to get the value of variable for SET [assign]
-double get_value(char *name, SymbolTable *table, int line_number);
+double get_value(Variable *variable, char *name, int line_number);
 
-char get_char_value(Token name_token, SymbolTable *table, int line_number);
+char get_char_value(Variable *variable, Token name_token, int line_number);
 
-char *get_string_value(Token name_token, SymbolTable *table, int line_number);
+char *get_string_value(Variable *variable, Token name_token, int line_number);
 
 #endif

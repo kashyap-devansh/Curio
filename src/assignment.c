@@ -223,12 +223,12 @@ assign_check_list is_negate_exp(const TokenList *tokens) {
 
 void assign_literal(Token variable_token, Token value_token, SymbolTable *table, int line_number) {
 
-    if(!variable_exists(variable_token.text, table)) {
+    Variable *target = find_variable(table, variable_token.text);
+
+    if(target == NULL) {
         error_ez(E_NAME_NOT_DEFINED, line_number, variable_token.text, "\0", '\0');
         exit(1);
     }
-
-    Variable *target = find_variable(table, variable_token.text);
 
     if(target->type == TOK_WHOLE) {
         if(value_token.type == TOK_NUMBER) { target->value.whole = (int)value_token.number_value; return; }
@@ -284,18 +284,19 @@ void assign_literal(Token variable_token, Token value_token, SymbolTable *table,
 
 void assign_copy(Token variable_token, Token value_token, SymbolTable *table, int line_number) {
 
-    if(!variable_exists(variable_token.text, table)) {
+    Variable *target = find_variable(table, variable_token.text);
+
+    if(target == NULL) {
         error_ez(E_NAME_NOT_DEFINED, line_number, variable_token.text, "\0", '\0');
         exit(1);
     }
 
-    if(!variable_exists(value_token.text, table)) {
+    Variable *source = find_variable(table, value_token.text);
+
+    if(source == NULL) {
         error_ez(E_NAME_NOT_FOUND_VALUE, line_number, value_token.text, "\0", '\0');
         exit(1);
     }
-
-    Variable *target = find_variable(table, variable_token.text);
-    Variable *source = find_variable(table, value_token.text);
 
     if(target->type == TOK_WHOLE) {
 
@@ -513,7 +514,18 @@ void assign_literal_arithemitic_exp(Token variable_token, Token left, Token oper
 
 void assign_variable_arithemitic_exp(Token variable_token, Token left, Token operator_token, Token right, SymbolTable *table, int line_number) {
 
-    if( is_bool_variable(left.text, table) || is_bool_variable(right.text, table)) {
+    Variable *left_variable = NULL;     // variable on the left of the operator, searched only once
+    Variable *right_variable = NULL;    // variable on the right of the operator, searched only once
+
+    if(left.type != TOK_NUMBER) {       // a number can never be a variable name, so it is not searched
+        left_variable = find_variable(table, left.text);
+    }
+
+    if(right.type != TOK_NUMBER) {
+        right_variable = find_variable(table, right.text);
+    }
+
+    if((left_variable != NULL && left_variable->type == TOK_BOOL) || (right_variable != NULL && right_variable->type == TOK_BOOL)) {
         error_ez(E_TYPE_INVALID_BOOL_OPERATION, line_number, "\0", "\0", '\0');
         exit(1);
     }
@@ -528,14 +540,14 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
             left_value = left.number_value;
         }
         else {
-            left_value = get_value(left.text, table, line_number);
+            left_value = get_value(left_variable, left.text, line_number);
         }
 
         if(right.type == TOK_NUMBER) {
             right_value = right.number_value;
         }
         else {
-            right_value = get_value(right.text, table, line_number);
+            right_value = get_value(right_variable, right.text, line_number);
         }
 
         switch (operator_token.type) {
@@ -579,14 +591,14 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
             left_value = left.number_value;
         }
         else {
-            left_value = get_value(left.text, table, line_number);
+            left_value = get_value(left_variable, left.text, line_number);
         }
 
         if(right.type == TOK_NUMBER) {
             right_value = right.number_value;
         }
         else {
-            right_value = get_value(right.text, table, line_number);
+            right_value = get_value(right_variable, right.text, line_number);
         }
 
         switch (operator_token.type) {
@@ -619,14 +631,14 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
             left_value = (unsigned char)left.text[0];
         }
         else {
-            left_value = (unsigned char)get_char_value(left, table, line_number);
+            left_value = (unsigned char)get_char_value(left_variable, left, line_number);
         }
 
         if(right.type == TOK_CHAR) {
             right_value = (unsigned char)right.text[0];
         }
         else {
-            right_value = (unsigned char)get_char_value(right, table, line_number);
+            right_value = (unsigned char)get_char_value(right_variable, right, line_number);
         }
 
         unsigned char result;
@@ -671,14 +683,14 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
         left_text = left.text;
     }
     else {
-        left_text = get_string_value(left, table, line_number);
+        left_text = get_string_value(left_variable, left, line_number);
     }
 
     if(right.type == TOK_STRING) {
         right_text = right.text;
     }
     else {
-        right_text = get_string_value(right, table, line_number);
+        right_text = get_string_value(right_variable, right, line_number);
     }
 
     if(strlen(left_text) + strlen(right_text) + 1 > sizeof(target->value.string)) {
@@ -828,14 +840,16 @@ void assign_not(Token variable_token, Token operand, SymbolTable *table, int lin
 
 void assign_negate(Token variable_token, Token operand, SymbolTable *table, int line_number) {
 
-    if(!variable_exists(variable_token.text, table)) {
+    Variable *target = find_variable(table, variable_token.text);
+
+    if(target == NULL) {
         error_ez(E_NAME_NOT_DEFINED, line_number, variable_token.text, "\0", '\0');
         exit(1);
     }
 
-    double value = get_value(operand.text, table, line_number);     // value of the variable after '-'
+    Variable *operand_variable = find_variable(table, operand.text);
 
-    Variable *target = find_variable(table, variable_token.text);
+    double value = get_value(operand_variable, operand.text, line_number);     // value of the variable after '-'
 
     if(target->type == TOK_WHOLE) {
         target->value.whole = -(int)value;
