@@ -44,23 +44,23 @@ char *operators[] = {"+", "-", "*", "/", "%", "="};
 //------------------------------------------ CORE STATEMENTS FUNCTIONS ------------------------------------------
 
 // Function to Dispatch execution based on the first token
-void interpret(TokenList tokens, const char *line, FILE *file, int *line_number, whole num[], int *whole_count, symbol chara[], int *symbol_count, real decimal[], int *real_count, string str[], int *string_count, bool truth[], int *bool_count) {
+void interpret(TokenList tokens, const char *line, Context *ctx, SymbolTable *table) {
     TokenType first = tokens.token[0].type;
 
     switch(tokens.token[0].type) {
-        case TOK_MAKE : make_ez(tokens, *line_number, num, whole_count, chara, symbol_count, decimal, real_count, str, string_count, truth, bool_count); return;
-        case TOK_SET : set_ez(tokens, *line_number, num, whole_count, chara, symbol_count, decimal, real_count, str, string_count, truth, bool_count); return;
-        case TOK_TAKE : take_ez(tokens, *line_number, num, whole_count, chara, symbol_count, decimal, real_count, str, string_count, truth, bool_count); return;
-        case TOK_PRINT : print_ez(tokens, *line_number, num, whole_count, chara, symbol_count, decimal, real_count, str, string_count, truth, bool_count); return;
-        case TOK_IF : if_ez(tokens, file, line_number, num, whole_count, chara, symbol_count, decimal, real_count, str, string_count, truth, bool_count); return;
-        case TOK_ELSE : skip_until_endif(file, line_number); return;
-        case TOK_WHILE_LOOP : while_ez(tokens, file, line_number, num, whole_count, chara, symbol_count, decimal, real_count, str, string_count, truth, bool_count); return;
-        case TOK_REPEAT_LOOP : repeat_ez(tokens, file, line_number, num, whole_count, chara, symbol_count, decimal, real_count, str, string_count, truth, bool_count); return;
+        case TOK_MAKE : make_ez(tokens, ctx->line_number, table); return;
+        case TOK_SET : set_ez(tokens, ctx->line_number, table); return;
+        case TOK_TAKE : take_ez(tokens, ctx->line_number, table); return;
+        case TOK_PRINT : print_ez(tokens, ctx->line_number, table); return;
+        case TOK_IF : if_ez(tokens, ctx, table); return;
+        case TOK_ELSE : skip_until_endif(ctx); return;
+        case TOK_WHILE_LOOP : while_ez(tokens, ctx, table); return;
+        case TOK_REPEAT_LOOP : repeat_ez(tokens, ctx, table); return;
     }
 }
 
 // Function to Make [declare] the variables
-void make_ez(TokenList tokens, int line_number, whole num[], int *whole_count, symbol chara[], int *symbol_count, real decimal[], int *real_count, string str[], int *string_count, bool truth[], int *bool_count) {
+void make_ez(TokenList tokens, int line_number, SymbolTable *table) {
 
     if(tokens.count < 3) {
         error_ez(E_SYNTAX_MAKE_INCOMPLETE, line_number, "\0", "\0", '\0');
@@ -70,7 +70,7 @@ void make_ez(TokenList tokens, int line_number, whole num[], int *whole_count, s
     Token data_type = tokens.token[1];
     Token name = tokens.token[2];
 
-    if(variable_exists(name.text, num, *whole_count, chara, *symbol_count, decimal, *real_count, str, *string_count, truth, *bool_count)) {
+    if(variable_exists(name.text, table)) {
         error_ez(E_NAME_ALREADY_EXISTS, line_number, name.text, "\0", '\0');
         exit(1);
     }
@@ -78,33 +78,33 @@ void make_ez(TokenList tokens, int line_number, whole num[], int *whole_count, s
 
     // Declare the variable for type whole [int]
     if(data_type.type == TOK_WHOLE) {
-        strcpy(num[*whole_count].name, name.text);
-        num[*whole_count].value = 0;
-        (*whole_count)++;
+        strcpy(table->num[table->whole_count].name, name.text);
+        table->num[table->whole_count].value = 0;
+        (table->whole_count)++;
     }
     // Declare the variable for type real [double]
     else if(data_type.type == TOK_REAL) {
-        strcpy(decimal[*real_count].name, name.text);
-        decimal[*real_count].value = 0.0;
-        (*real_count)++;
+        strcpy(table->decimal[table->real_count].name, name.text);
+        table->decimal[table->real_count].value = 0.0;
+        (table->real_count)++;
     }
     // Declare the variable for type symbol [char]
     else if(data_type.type == TOK_SYMBOL) {
-        strcpy(chara[*symbol_count].name, name.text);
-        chara[*symbol_count].value = '\0';
-        (*symbol_count)++;
+        strcpy(table->chara[table->symbol_count].name, name.text);
+        table->chara[table->symbol_count].value = '\0';
+        (table->symbol_count)++;
     }
     // Declare the variable for type string [char str[]]
     else if(data_type.type == TOK_STRING_TYPE) {
-        strcpy(str[*string_count].name, name.text);
-        str[*string_count].value[0] = '\0';
-        (*string_count)++;
+        strcpy(table->str[table->string_count].name, name.text);
+        table->str[table->string_count].value[0] = '\0';
+        (table->string_count)++;
     } 
     // Declare the variable for type for bool [1|0]
     else if(data_type.type == TOK_BOOL) {
-        strcpy(truth[*bool_count].name, name.text);
-        truth[*bool_count].value = 0;
-        (*bool_count)++;
+        strcpy(table->truth[table->bool_count].name, name.text);
+        table->truth[table->bool_count].value = 0;
+        (table->bool_count)++;
     }   
     else {
         error_ez(E_SYNTAX_UNKNOWN_TYPE, line_number, data_type.text, "\0", '\0');
@@ -113,7 +113,7 @@ void make_ez(TokenList tokens, int line_number, whole num[], int *whole_count, s
 }
 
 // Function to Set [assign] the value for variables
-void set_ez(TokenList tokens, int line_number, whole num[], int *whole_count, symbol chara[], int *symbol_count, real decimal[], int *real_count, string str[], int *string_count, bool truth[], int *bool_count) {
+void set_ez(TokenList tokens, int line_number, SymbolTable *table) {
 
     if (tokens.token[2].type != TOK_EQUAL) {
         error_ez(E_SYNTAX_MISSING_EQUAL, line_number, tokens.token[1].text, "\0", '\0');
@@ -126,18 +126,18 @@ void set_ez(TokenList tokens, int line_number, whole num[], int *whole_count, sy
     }
     
     if(is_variable_copy(tokens) == ASSIGN_OK) {
-        assign_copy(tokens.token[1], tokens.token[3], num, whole_count, chara, symbol_count, decimal, real_count, str, string_count, truth, bool_count, line_number);
+        assign_copy(tokens.token[1], tokens.token[3], table, line_number);
         return;
     }
     
     if(is_literal_assignment(tokens) == ASSIGN_OK) {
-        assign_literal(tokens.token[1], tokens.token[3], num, whole_count, chara, symbol_count, decimal, real_count, str, string_count, truth, bool_count, line_number);
+        assign_literal(tokens.token[1], tokens.token[3], table, line_number);
         return;
     }
 
     if(tokens.count == 6 && tokens.token[5].type == TOK_END) {
         if(is_not_exp(tokens) == ASSIGN_OK) {
-            assign_not(tokens.token[1], tokens.token[4], num, whole_count, decimal, real_count, chara, symbol_count, str, string_count, truth, bool_count, line_number);
+            assign_not(tokens.token[1], tokens.token[4], table, line_number);
             return;
         }
     }
@@ -145,27 +145,27 @@ void set_ez(TokenList tokens, int line_number, whole num[], int *whole_count, sy
     if(tokens.count == 7 && tokens.token[6].type == TOK_END) {
 
         if(is_arithmetic_exp_copy(tokens) == ASSIGN_OK) {
-            assign_variable_arithemitic_exp(tokens.token[1], tokens.token[3], tokens.token[4], tokens.token[5], num, whole_count, chara, symbol_count, decimal, real_count, str, string_count, truth, bool_count, line_number);
+            assign_variable_arithemitic_exp(tokens.token[1], tokens.token[3], tokens.token[4], tokens.token[5], table, line_number);
             return;
         }
 
         if(is_literal_arithmetic_exp(tokens) == ASSIGN_OK) {
-            assign_literal_arithemitic_exp(tokens.token[1], tokens.token[3], tokens.token[4], tokens.token[5], num, whole_count, chara, symbol_count, decimal, real_count, str, string_count, truth, bool_count, line_number);
+            assign_literal_arithemitic_exp(tokens.token[1], tokens.token[3], tokens.token[4], tokens.token[5], table, line_number);
             return;
         }
 
         if(is_mixed_arthmetic_exp(tokens) == ASSIGN_OK) {
-            assign_variable_arithemitic_exp(tokens.token[1], tokens.token[3], tokens.token[4], tokens.token[5], num, whole_count, chara, symbol_count, decimal, real_count, str, string_count, truth, bool_count, line_number);
+            assign_variable_arithemitic_exp(tokens.token[1], tokens.token[3], tokens.token[4], tokens.token[5], table, line_number);
             return;
         }
 
         if(is_variable_comparison_exp(tokens) == ASSIGN_OK) {
-            assign_variable_comparison(tokens.token[1], tokens.token[3], tokens.token[4], tokens.token[5], num, whole_count, decimal, real_count, chara, symbol_count, str, string_count, truth, bool_count, line_number);
+            assign_variable_comparison(tokens.token[1], tokens.token[3], tokens.token[4], tokens.token[5], table, line_number);
             return;
         }
 
         if(is_logical_exp(tokens) == ASSIGN_OK) {
-            assign_logical_exp(tokens.token[1], tokens.token[3], tokens.token[4], tokens.token[5], num, whole_count, decimal, real_count, chara, symbol_count, str, string_count, truth, bool_count, line_number);
+            assign_logical_exp(tokens.token[1], tokens.token[3], tokens.token[4], tokens.token[5], table, line_number);
             return;
         }
     }
@@ -175,7 +175,7 @@ void set_ez(TokenList tokens, int line_number, whole num[], int *whole_count, sy
 } 
 
 // Functions to Take [Input] from the user [scanf -----> take]
-void take_ez(TokenList tokens, int line_number, whole num[], int *whole_count, symbol chara[], int *symbol_count, real decimal[], int *real_count, string str[], int *string_count, bool truth[], int *bool_count) {
+void take_ez(TokenList tokens, int line_number, SymbolTable *table) {
 
     if(tokens.count < 3) {
         error_ez(E_SYNTAX_TAKE_INCOMPLETE, line_number, "\0", "\0", '\0');
@@ -185,7 +185,7 @@ void take_ez(TokenList tokens, int line_number, whole num[], int *whole_count, s
     Token data_type = tokens.token[1];
     Token name = tokens.token[2];
 
-    if(!variable_exists(name.text, num, *whole_count, chara, *symbol_count, decimal, *real_count, str, *string_count, truth, *bool_count)) {
+    if(!variable_exists(name.text, table)) {
         error_ez(E_NAME_NOT_DEFINED_TAKE, line_number, "\0", "\0", '\0');
         exit(1);
     }
@@ -193,27 +193,27 @@ void take_ez(TokenList tokens, int line_number, whole num[], int *whole_count, s
     
     // Store the variable for type whole [int]
     if(data_type.type == TOK_WHOLE) {
-        for(int i = 0; i < *whole_count; i++) {
-            if(strcmp(num[i].name, name.text) == 0) {
-                scanf("%d", &num[i].value);
+        for(int i = 0; i < table->whole_count; i++) {
+            if(strcmp(table->num[i].name, name.text) == 0) {
+                scanf("%d", &table->num[i].value);
                 return;
             }
         }
     }
     // Store the variable for type symbol [char]
     if(data_type.type == TOK_SYMBOL) {
-        for(int i = 0; i < *symbol_count; i++) {
-            if(strcmp(chara[i].name, name.text) == 0) {
-                scanf(" %c", &chara[i].value);
+        for(int i = 0; i < table->symbol_count; i++) {
+            if(strcmp(table->chara[i].name, name.text) == 0) {
+                scanf(" %c", &table->chara[i].value);
                 return;
             }
         }
     }
     // Store the variable for type real [double]
     if(data_type.type == TOK_REAL) {
-        for(int i = 0; i < *real_count; i++) {
-            if(strcmp(decimal[i].name, name.text) == 0) {
-                scanf("%lf", &decimal[i].value);
+        for(int i = 0; i < table->real_count; i++) {
+            if(strcmp(table->decimal[i].name, name.text) == 0) {
+                scanf("%lf", &table->decimal[i].value);
                 return;
             }
         }
@@ -225,19 +225,19 @@ void take_ez(TokenList tokens, int line_number, whole num[], int *whole_count, s
             ungetc(c, stdin);
         }
 
-        for(int i = 0; i < *string_count; i++) {
-            if(strcmp(str[i].name, name.text) == 0) {
-                fgets(str[i].value, 400, stdin);
-                str[i].value[strcspn(str[i].value, "\n")] = '\0';
+        for(int i = 0; i < table->string_count; i++) {
+            if(strcmp(table->str[i].name, name.text) == 0) {
+                fgets(table->str[i].value, 400, stdin);
+                table->str[i].value[strcspn(table->str[i].value, "\n")] = '\0';
                 return;
             }
         }
     }
     // Store the variable for type bool [0|1]
     if(data_type.type == TOK_BOOL) {
-        for(int i = 0; i < *bool_count; i++) {
-            if(strcmp(truth[i].name, name.text) == 0) {
-                scanf("%d", &truth[i].value);
+        for(int i = 0; i < table->bool_count; i++) {
+            if(strcmp(table->truth[i].name, name.text) == 0) {
+                scanf("%d", &table->truth[i].value);
                 return;
             }
         }
@@ -247,7 +247,7 @@ void take_ez(TokenList tokens, int line_number, whole num[], int *whole_count, s
 }
 
 // Function to Print [printf -----> print]
-void print_ez(TokenList tokens, int line_number, whole num[], int *whole_count, symbol chara[], int *symbol_count, real decimal[], int *real_count, string str[], int *string_count, bool truth[], int *bool_count) {
+void print_ez(TokenList tokens, int line_number, SymbolTable *table) {
     if(tokens.count < 2) {
         error_ez(E_SYNTAX_PRINT_MISSING_ARG, line_number, "\0", "\0", '\0');
         exit(1);
@@ -320,41 +320,41 @@ void print_ez(TokenList tokens, int line_number, whole num[], int *whole_count, 
 
             int found = 0;
 
-            for(int k = 0; k < *whole_count; k++) {       // Print the value of the whole [int] variable
-                if(strcmp(num[k].name, var_name) == 0) {
-                    printf("%d", num[k].value);
+            for(int k = 0; k < table->whole_count; k++) {       // Print the value of the whole [int] variable
+                if(strcmp(table->num[k].name, var_name) == 0) {
+                    printf("%d", table->num[k].value);
                     found = 1;
                     break;
                 }
             }
 
-            for(int k = 0; k < *symbol_count; k++) {      // Print the value of the whole [char] variable
-                if(strcmp(chara[k].name, var_name) == 0) {
-                    printf("%c", chara[k].value);
+            for(int k = 0; k < table->symbol_count; k++) {      // Print the value of the whole [char] variable
+                if(strcmp(table->chara[k].name, var_name) == 0) {
+                    printf("%c", table->chara[k].value);
                     found = 1;
                     break;
                 }
             }
 
-            for(int k = 0; k < *real_count; k++) {        // Print the value of real [float] variable
-                if(strcmp(decimal[k].name, var_name) == 0)  {
-                    printf("%g", decimal[k].value);
+            for(int k = 0; k < table->real_count; k++) {        // Print the value of real [float] variable
+                if(strcmp(table->decimal[k].name, var_name) == 0)  {
+                    printf("%g", table->decimal[k].value);
                     found = 1;
                     break;
                 }
             }
 
-            for(int k = 0; k < *string_count; k++) {      // Print the value of string [char str[]] variable  
-                if(strcmp(str[k].name, var_name) == 0) {
-                    printf("%s", str[k].value);
+            for(int k = 0; k < table->string_count; k++) {      // Print the value of string [char str[]] variable  
+                if(strcmp(table->str[k].name, var_name) == 0) {
+                    printf("%s", table->str[k].value);
                     found = 1;
                     break;
                 }
             }
 
-            for(int k = 0; k < *bool_count; k++) {      // Print the value of bool [True | False] variable       
-                if(strcmp(truth[k].name, var_name) == 0) {
-                    printf("%s", truth[k].value ? "true" : "false");
+            for(int k = 0; k < table->bool_count; k++) {      // Print the value of bool [True | False] variable       
+                if(strcmp(table->truth[k].name, var_name) == 0) {
+                    printf("%s", table->truth[k].value ? "true" : "false");
                     found = 1;
                     break;
                 }
@@ -377,84 +377,84 @@ void print_ez(TokenList tokens, int line_number, whole num[], int *whole_count, 
 //------------------------------------------ CONTROL FLOW FUNCTIONS ------------------------------------------
 
 // Function to Dispatch different If statements
-void if_ez(TokenList tokens, FILE *file, int *line_number, whole num[], int *whole_count, symbol chara[], int *symbol_count, real decimal[], int *real_count, string str[], int *string_count, bool truth[], int *bool_count) {
+void if_ez(TokenList tokens, Context *ctx, SymbolTable *table) {
     if(tokens.count < 3) {
-       error_ez(E_SYNTAX_IF_INCOMPLETE, *line_number, NULL, NULL, '\0');
+       error_ez(E_SYNTAX_IF_INCOMPLETE, ctx->line_number, NULL, NULL, '\0');
         exit(1);
     }
 
     if(tokens.count == 4) {
-        handle_bool_if(tokens, file, line_number, truth, bool_count);
+        handle_bool_if(tokens, ctx, table);
     }
     else if(tokens.count == 6) {
 
         if(tokens.token[2].type == TOK_AND || tokens.token[2].type == TOK_OR) {
-            handle_bool_if(tokens, file, line_number, truth, bool_count);
+            handle_bool_if(tokens, ctx, table);
         }
-        else handle_comparison_if(tokens, file, line_number, num, whole_count, decimal, real_count, chara, symbol_count, str, string_count, truth, bool_count);
+        else handle_comparison_if(tokens, ctx, table);
     }
     else if(tokens.count == 10) {
-        handle_logical_if(tokens, file, line_number, num, whole_count, decimal, real_count, chara, symbol_count, str, string_count, truth, bool_count);
+        handle_logical_if(tokens, ctx, table);
     }
     else {
-        error_ez(E_SYNTAX_IF_INVALID_STRUCTURE, *line_number, "\0", "\0", '\0');
+        error_ez(E_SYNTAX_IF_INVALID_STRUCTURE, ctx->line_number, "\0", "\0", '\0');
         exit(1);
     }
 }
 
 // Function to Dispatch different While statements
-void while_ez(TokenList tokens, FILE *file, int *line_number, whole num[], int *whole_count, symbol chara[], int *symbol_count, real decimal[], int *real_count, string str[], int *string_count, bool truth[], int *bool_count) {
-    if(tokens.count < 3) { error_ez(E_SYNTAX_WHILE_INCOMPLETE, *line_number, NULL, NULL, '\0'); exit(1); }
+void while_ez(TokenList tokens, Context *ctx, SymbolTable *table) {
+    if(tokens.count < 3) { error_ez(E_SYNTAX_WHILE_INCOMPLETE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
-    if(tokens.count == 4) { handle_bool_while(tokens, file, line_number, truth, bool_count, num, whole_count, chara, symbol_count, decimal, real_count, str, string_count); }
+    if(tokens.count == 4) { handle_bool_while(tokens, ctx, table); }
     else if(tokens.count == 6) {
         int comparison_op = (tokens.token[2].type == TOK_EQUAL_EQUAL || tokens.token[2].type == TOK_NOT_EQUAL || tokens.token[2].type == TOK_GREATER || tokens.token[2].type == TOK_LESS || tokens.token[2].type == TOK_GREATER_EQUAL || tokens.token[2].type == TOK_LESS_EQUAL);
 
         if(tokens.token[2].type == TOK_AND || tokens.token[2].type == TOK_OR) {
-            handle_bool_while(tokens, file, line_number, truth, bool_count, num, whole_count, chara, symbol_count, decimal, real_count, str, string_count);
+            handle_bool_while(tokens, ctx, table);
         }
         else if(comparison_op) {
-            handle_comparsion_while(tokens, file, line_number, num, whole_count, decimal, real_count, chara, symbol_count, str, string_count, truth, bool_count);
+            handle_comparsion_while(tokens, ctx, table);
         }
-        else { error_ez(E_SYNTAX_WHILE_INVALID_CONDITION, *line_number, NULL, NULL, '\0'); exit(1); }
+        else { error_ez(E_SYNTAX_WHILE_INVALID_CONDITION, ctx->line_number, NULL, NULL, '\0'); exit(1); }
     }
-    else if(tokens.count == 10) {handle_logical_while(tokens, file, line_number, num, whole_count, decimal, real_count, chara, symbol_count, str, string_count, truth, bool_count); }
-    else { error_ez(E_SYNTAX_WHILE_INVALID_STRUCTURE, *line_number, "\0", "\0", '\0'); exit(1); }
+    else if(tokens.count == 10) {handle_logical_while(tokens, ctx, table); }
+    else { error_ez(E_SYNTAX_WHILE_INVALID_STRUCTURE, ctx->line_number, "\0", "\0", '\0'); exit(1); }
 }
 
 // Function to Dispatch different Repeat statements
-void repeat_ez(TokenList tokens, FILE *file, int *line_number, whole num[], int *whole_count, symbol chara[], int *symbol_count, real decimal[], int *real_count, string str[], int *string_count, bool truth[], int *bool_count) {
-    if(tokens.count < 3) { error_ez(E_SYNTAX_REPEAT_INCOMPLETE, *line_number, NULL, NULL, '\0'); exit(1); }
+void repeat_ez(TokenList tokens, Context *ctx, SymbolTable *table) {
+    if(tokens.count < 3) { error_ez(E_SYNTAX_REPEAT_INCOMPLETE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
-    if(tokens.count == 4) { handle_simple_repeat(tokens, file, line_number, num, whole_count, decimal, real_count, chara, symbol_count, str, string_count, truth, bool_count); }
+    if(tokens.count == 4) { handle_simple_repeat(tokens, ctx, table); }
     else if(tokens.count == 6) {
         int arthmetic_op = (tokens.token[2].type == TOK_PLUS || tokens.token[2].type == TOK_MINUS || tokens.token[2].type == TOK_STAR || tokens.token[2].type == TOK_SLASH || tokens.token[2].type == TOK_MODULO);
 
-        if(!arthmetic_op) { error_ez(E_SYNTAX_REPEAT_INVALID_EXPRESSION, *line_number, NULL, NULL, '\0'); exit(1); }
-        handle_arthmetic_repeat(tokens, file, line_number, num, whole_count, decimal, real_count, chara, symbol_count, str, string_count, truth, bool_count);
+        if(!arthmetic_op) { error_ez(E_SYNTAX_REPEAT_INVALID_EXPRESSION, ctx->line_number, NULL, NULL, '\0'); exit(1); }
+        handle_arthmetic_repeat(tokens, ctx, table);
     }
-    else { error_ez(E_SYNTAX_REPEAT_INVALID_STRUCTURE, *line_number, "\0", "\0", '\0'); exit(1); }
+    else { error_ez(E_SYNTAX_REPEAT_INVALID_STRUCTURE, ctx->line_number, "\0", "\0", '\0'); exit(1); }
 }
 
 
 //------------------------------------------ HELPER FUNCTIONS ------------------------------------------
 
-double get_value(char *token, whole num[], int whole_count, real decimal[], int real_count, bool truth[], int bool_count, int line_number) {
+double get_value(char *token, SymbolTable *table, int line_number) {
 
-    for(int i = 0; i < whole_count; i++) {
-        if(strcmp(num[i].name, token) == 0) {
-            return (double)num[i].value;
+    for(int i = 0; i < table->whole_count; i++) {
+        if(strcmp(table->num[i].name, token) == 0) {
+            return (double)table->num[i].value;
         }
     }
 
-    for(int i = 0; i < real_count; i++) {
-        if(strcmp(decimal[i].name, token) == 0) {
-            return decimal[i].value;
+    for(int i = 0; i < table->real_count; i++) {
+        if(strcmp(table->decimal[i].name, token) == 0) {
+            return table->decimal[i].value;
         }
     }
 
-    for(int i = 0; i < bool_count; i++) {
-        if(strcmp(truth[i].name, token) == 0) {
+    for(int i = 0; i < table->bool_count; i++) {
+        if(strcmp(table->truth[i].name, token) == 0) {
             error_ez(E_TYPE_INVALID_BOOL_OPERATION, line_number, "\0", "\0", '\0');
             exit(1);
         }
@@ -464,10 +464,10 @@ double get_value(char *token, whole num[], int whole_count, real decimal[], int 
     exit(1);
 }
 
-char get_char_value(Token character, symbol chara[], int *symbol_count, int line_number) {
-    for(int i = 0; i < *symbol_count; i++) {
-        if(strcmp(chara[i].name, character.text) == 0) {
-            return chara[i].value;
+char get_char_value(Token character, SymbolTable *table, int line_number) {
+    for(int i = 0; i < table->symbol_count; i++) {
+        if(strcmp(table->chara[i].name, character.text) == 0) {
+            return table->chara[i].value;
         }
     }
 
@@ -475,10 +475,10 @@ char get_char_value(Token character, symbol chara[], int *symbol_count, int line
     exit(1);
 }
 
-char *get_string_value(Token value, string str[], int *string_count, int line_number) {
-    for(int i = 0; i < *string_count; i++) {
-        if(strcmp(str[i].name, value.text) == 0) {
-            return str[i].value;
+char *get_string_value(Token value, SymbolTable *table, int line_number) {
+    for(int i = 0; i < table->string_count; i++) {
+        if(strcmp(table->str[i].name, value.text) == 0) {
+            return table->str[i].value;
         }
     }
 

@@ -193,48 +193,48 @@ assign_check_list is_not_exp(TokenList tokens) {
     return ASSIGN_NOT;
 }
 
-void assign_literal(Token varToken, Token valueToken, whole num[], int *whole_count, symbol chara[], int *symbol_count, real decimal[], int *real_count, string str[], int *string_count, bool truth[], int *bool_count, int line_number) {
+void assign_literal(Token varToken, Token valueToken, SymbolTable *table, int line_number) {
     
-    if(!variable_exists(varToken.text, num, *whole_count, chara, *symbol_count, decimal, *real_count, str, *string_count, truth, *bool_count)) {
+    if(!variable_exists(varToken.text, table)) {
         error_ez(E_NAME_NOT_DEFINED, line_number, varToken.text, "\0", '\0');
         exit(1);
     }
 
-    for(int i = 0; i < *whole_count; i++) {
-        if(strcmp(num[i].name, varToken.text) == 0) {
-            if(valueToken.type == TOK_NUMBER) { num[i].value = atoi(valueToken.text); return; }
-            if(valueToken.type == TOK_CHAR) { num[i].value = (int)valueToken.text[0]; return; }
+    for(int i = 0; i < table->whole_count; i++) {
+        if(strcmp(table->num[i].name, varToken.text) == 0) {
+            if(valueToken.type == TOK_NUMBER) { table->num[i].value = atoi(valueToken.text); return; }
+            if(valueToken.type == TOK_CHAR) { table->num[i].value = (int)valueToken.text[0]; return; }
 
             error_ez(E_TYPE_ASSIGN_WHOLE, line_number, valueToken.text, varToken.text, '\0');
             exit(1);
         }
     }
 
-    for(int i = 0; i < *real_count; i++) {
-        if(strcmp(decimal[i].name, varToken.text) == 0) {
-            if(valueToken.type == TOK_NUMBER) { decimal[i].value = atof(valueToken.text); return; }
-            if(valueToken.type == TOK_CHAR) { decimal[i].value = (double)valueToken.text[0]; return; }
+    for(int i = 0; i < table->real_count; i++) {
+        if(strcmp(table->decimal[i].name, varToken.text) == 0) {
+            if(valueToken.type == TOK_NUMBER) { table->decimal[i].value = atof(valueToken.text); return; }
+            if(valueToken.type == TOK_CHAR) { table->decimal[i].value = (double)valueToken.text[0]; return; }
 
             error_ez(E_TYPE_ASSIGN_REAL, line_number, valueToken.text, varToken.text, '\0');
             exit(1);
         }
     }
 
-    for(int i = 0; i < *symbol_count; i++) {
-        if(strcmp(chara[i].name, varToken.text) == 0) {
-            if(valueToken.type == TOK_CHAR) { chara[i].value = valueToken.text[0]; return; }
-            if(valueToken.type == TOK_NUMBER) { chara[i].value = (char)atoi(valueToken.text); return; }
+    for(int i = 0; i < table->symbol_count; i++) {
+        if(strcmp(table->chara[i].name, varToken.text) == 0) {
+            if(valueToken.type == TOK_CHAR) { table->chara[i].value = valueToken.text[0]; return; }
+            if(valueToken.type == TOK_NUMBER) { table->chara[i].value = (char)atoi(valueToken.text); return; }
 
             error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, valueToken.text, varToken.text, '\0');
             exit(1);
         }
     }
 
-    for(int i = 0; i < *string_count; i++) {
-        if(strcmp(str[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->string_count; i++) {
+        if(strcmp(table->str[i].name, varToken.text) == 0) {
 
             if(valueToken.type == TOK_STRING) {
-                strcpy(str[i].value, valueToken.text);
+                strcpy(table->str[i].value, valueToken.text);
                 return;
             }
 
@@ -243,16 +243,16 @@ void assign_literal(Token varToken, Token valueToken, whole num[], int *whole_co
         }
     }
 
-    for(int i = 0; i < *bool_count; i++) {
-        if(strcmp(truth[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->bool_count; i++) {
+        if(strcmp(table->truth[i].name, varToken.text) == 0) {
 
             if(valueToken.type == TOK_TRUE) {
-                truth[i].value = 1;
+                table->truth[i].value = 1;
                 return;
             }
             
             if(valueToken.type == TOK_FALSE) {
-                truth[i].value = 0;
+                table->truth[i].value = 0;
                 return;
             }
 
@@ -262,33 +262,33 @@ void assign_literal(Token varToken, Token valueToken, whole num[], int *whole_co
     }
 }
 
-void assign_copy(Token varToken, Token valueToken, whole num[], int *whole_count, symbol chara[], int *symbol_count, real decimal[], int *real_count, string str[], int *string_count, bool truth[], int *bool_count, int line_number) {
+void assign_copy(Token varToken, Token valueToken, SymbolTable *table, int line_number) {
 
-    if(!variable_exists(varToken.text, num, *whole_count, chara, *symbol_count, decimal, *real_count, str, *string_count, truth, *bool_count)) {
+    if(!variable_exists(varToken.text, table)) {
         error_ez(E_NAME_NOT_DEFINED, line_number, varToken.text, "\0", '\0');
         exit(1);
     }
 
-    if(!variable_exists(valueToken.text, num, *whole_count, chara, *symbol_count, decimal, *real_count, str, *string_count, truth, *bool_count)) {
+    if(!variable_exists(valueToken.text, table)) {
         error_ez(E_NAME_NOT_FOUND_VALUE, line_number, valueToken.text, "\0", '\0');
         exit(1);
     }
 
     int whole_found = 0, real_found = 0, symbol_found = 0, string_found = 0, bool_found = 0;
 
-    for(int i = 0; i < *whole_count; i++) {
-        if(strcmp(num[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->whole_count; i++) {
+        if(strcmp(table->num[i].name, varToken.text) == 0) {
 
-            for(int j = 0; j < *whole_count; j++) {
-                if(strcmp(num[j].name, valueToken.text) == 0) {
-                    num[i].value = num[j].value;
+            for(int j = 0; j < table->whole_count; j++) {
+                if(strcmp(table->num[j].name, valueToken.text) == 0) {
+                    table->num[i].value = table->num[j].value;
                     return;
                 }
             }
 
-            for(int j = 0; j < *real_count; j++) {
-                if(strcmp(decimal[j].name, valueToken.text) == 0) {
-                    num[i].value = (int)decimal[j].value;
+            for(int j = 0; j < table->real_count; j++) {
+                if(strcmp(table->decimal[j].name, valueToken.text) == 0) {
+                    table->num[i].value = (int)table->decimal[j].value;
                     return;
                 }
             }
@@ -298,19 +298,19 @@ void assign_copy(Token varToken, Token valueToken, whole num[], int *whole_count
         }
     }
 
-    for(int i = 0; i < *real_count; i++) {
-        if(strcmp(decimal[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->real_count; i++) {
+        if(strcmp(table->decimal[i].name, varToken.text) == 0) {
 
-            for(int j = 0; j < *real_count; j++) {
-                if(strcmp(decimal[j].name, valueToken.text) == 0) {
-                    decimal[i].value = decimal[j].value;
+            for(int j = 0; j < table->real_count; j++) {
+                if(strcmp(table->decimal[j].name, valueToken.text) == 0) {
+                    table->decimal[i].value = table->decimal[j].value;
                     return;
                 }
             }
 
-            for(int j = 0; j < *whole_count; j++) {
-                if(strcmp(num[j].name, valueToken.text) == 0) {
-                    decimal[i].value = (double)num[j].value;
+            for(int j = 0; j < table->whole_count; j++) {
+                if(strcmp(table->num[j].name, valueToken.text) == 0) {
+                    table->decimal[i].value = (double)table->num[j].value;
                     return;
                 }
             }
@@ -320,12 +320,12 @@ void assign_copy(Token varToken, Token valueToken, whole num[], int *whole_count
         }
     }
 
-    for(int i = 0; i < *symbol_count; i++) {
-        if(strcmp(chara[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->symbol_count; i++) {
+        if(strcmp(table->chara[i].name, varToken.text) == 0) {
             
-            for(int j = 0; j < *symbol_count; j++) {
-                if(strcmp(chara[j].name, valueToken.text) == 0) {
-                    chara[i].value = chara[j].value;
+            for(int j = 0; j < table->symbol_count; j++) {
+                if(strcmp(table->chara[j].name, valueToken.text) == 0) {
+                    table->chara[i].value = table->chara[j].value;
                     return;
                 }
             }
@@ -335,12 +335,12 @@ void assign_copy(Token varToken, Token valueToken, whole num[], int *whole_count
         }
     }
 
-    for(int i = 0; i < *string_count; i++) {
-        if(strcmp(str[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->string_count; i++) {
+        if(strcmp(table->str[i].name, varToken.text) == 0) {
 
-            for(int j = 0; j < *string_count; j++) {
-                if(strcmp(str[j].name, valueToken.text) == 0) {
-                    strcpy(str[i].value, str[j].value);
+            for(int j = 0; j < table->string_count; j++) {
+                if(strcmp(table->str[j].name, valueToken.text) == 0) {
+                    strcpy(table->str[i].value, table->str[j].value);
                     return;
                 }
             }
@@ -350,12 +350,12 @@ void assign_copy(Token varToken, Token valueToken, whole num[], int *whole_count
         }
     }
 
-    for(int i = 0; i < *bool_count; i++) {
-        if(strcmp(truth[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->bool_count; i++) {
+        if(strcmp(table->truth[i].name, varToken.text) == 0) {
 
-            for(int j = 0; j < *bool_count; j++) {
-                if(strcmp(truth[j].name, valueToken.text) == 0) {
-                    truth[i].value = truth[j].value;
+            for(int j = 0; j < table->bool_count; j++) {
+                if(strcmp(table->truth[j].name, valueToken.text) == 0) {
+                    table->truth[i].value = table->truth[j].value;
                     return;
                 }
             }
@@ -366,10 +366,10 @@ void assign_copy(Token varToken, Token valueToken, whole num[], int *whole_count
     }
 }
 
-void assign_literal_arithemitic_exp(Token varToken, Token left, Token op, Token right, whole num[], int *whole_count, symbol chara[], int *symbol_count, real decimal[], int *real_count, string str[], int *string_count, bool truth[], int *bool_count, int line_number) {
+void assign_literal_arithemitic_exp(Token varToken, Token left, Token op, Token right, SymbolTable *table, int line_number) {
 
-    for(int i = 0; i < *whole_count; i++) {
-        if(strcmp(num[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->whole_count; i++) {
+        if(strcmp(table->num[i].name, varToken.text) == 0) {
             int v1 = 0, v2 = 0;
 
             if(left.type == TOK_NUMBER) v1 = atoi(left.text);
@@ -379,16 +379,16 @@ void assign_literal_arithemitic_exp(Token varToken, Token left, Token op, Token 
             else if(right.type == TOK_CHAR) v2 = (int)right.text[0];
 
             switch(op.type) {
-                case TOK_PLUS : num[i].value = v1 + v2; return;
-                case TOK_MINUS : num[i].value = v1 - v2; return;
-                case TOK_STAR : num[i].value = v1 * v2; return;
+                case TOK_PLUS : table->num[i].value = v1 + v2; return;
+                case TOK_MINUS : table->num[i].value = v1 - v2; return;
+                case TOK_STAR : table->num[i].value = v1 * v2; return;
                 case TOK_SLASH : {
                     if(v2 == 0) {
                         error_ez(E_RUNTIME_DIV_BY_ZERO, line_number, "\0", "\0", '\0');
                         exit(1);
                     }
 
-                    num[i].value = v1 / v2;
+                    table->num[i].value = v1 / v2;
                     return;
                 }
                 case TOK_MODULO : {
@@ -397,7 +397,7 @@ void assign_literal_arithemitic_exp(Token varToken, Token left, Token op, Token 
                         exit(1);
                     }
 
-                    num[i].value = v1 % v2;
+                    table->num[i].value = v1 % v2;
                     return;
                 }
                 default : {
@@ -409,8 +409,8 @@ void assign_literal_arithemitic_exp(Token varToken, Token left, Token op, Token 
             return;
         }
     }
-    for(int i = 0; i < *real_count; i++) {
-        if(strcmp(decimal[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->real_count; i++) {
+        if(strcmp(table->decimal[i].name, varToken.text) == 0) {
             double v1 = 0.0, v2 = 0.0;
 
             if(left.type == TOK_NUMBER) v1 = atof(left.text);
@@ -420,16 +420,16 @@ void assign_literal_arithemitic_exp(Token varToken, Token left, Token op, Token 
             else if(right.type == TOK_CHAR) v2 = (double)right.text[0];
 
             switch(op.type) {
-                case TOK_PLUS : decimal[i].value = v1 + v2; return;
-                case TOK_MINUS : decimal[i].value = v1 - v2; return;
-                case TOK_STAR : decimal[i].value = v1 * v2; return;
+                case TOK_PLUS : table->decimal[i].value = v1 + v2; return;
+                case TOK_MINUS : table->decimal[i].value = v1 - v2; return;
+                case TOK_STAR : table->decimal[i].value = v1 * v2; return;
                 case TOK_SLASH : {
                     if(v2 == 0) {
                         error_ez(E_RUNTIME_DIV_BY_ZERO, line_number, "\0", "\0", '\0');
                         exit(1);
                     }
 
-                    decimal[i].value = v1 / v2;
+                    table->decimal[i].value = v1 / v2;
                     return;
                 }
                 case TOK_MODULO : error_ez(E_TYPE_REAL_MODULO, line_number, "\0", "\0", '\0'); exit(1);
@@ -442,8 +442,8 @@ void assign_literal_arithemitic_exp(Token varToken, Token left, Token op, Token 
             return;
         }
     }
-    for(int i = 0; i < *symbol_count; i++) {
-        if(strcmp(chara[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->symbol_count; i++) {
+        if(strcmp(table->chara[i].name, varToken.text) == 0) {
             int v1 = 0, v2 = 0;
 
             if(left.type == TOK_CHAR) v1 = (unsigned char)left.text[0];
@@ -482,25 +482,25 @@ void assign_literal_arithemitic_exp(Token varToken, Token left, Token op, Token 
                 }
             }
 
-            chara[i].value = (char)result;
+            table->chara[i].value = (char)result;
 
             return;
         }
     }
 
-    for(int i = 0; i < *string_count; i++) {
-        if(strcmp(str[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->string_count; i++) {
+        if(strcmp(table->str[i].name, varToken.text) == 0) {
             
             switch(op.type) {
                 case TOK_PLUS : {
 
-                    if(strlen(left.text) + strlen(right.text) + 1 > sizeof(str[0].value)) {
+                    if(strlen(left.text) + strlen(right.text) + 1 > sizeof(table->str[0].value)) {
                         error_ez(E_RUNTIME_STRING_OVERFLOW, line_number, "\0", "\0", '\0');
                         exit(1);
                     }
                     
-                    strcpy(str[i].value, left.text);
-                    strcat(str[i].value, right.text);
+                    strcpy(table->str[i].value, left.text);
+                    strcat(table->str[i].value, right.text);
                     return;
                 }
                 case TOK_MINUS : error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0'); exit(1);
@@ -520,15 +520,15 @@ void assign_literal_arithemitic_exp(Token varToken, Token left, Token op, Token 
     exit(1);
 }
 
-void assign_variable_arithemitic_exp(Token varToken, Token left, Token op, Token right, whole num[], int *whole_count, symbol chara[], int *symbol_count, real decimal[], int *real_count, string str[], int *string_count, bool truth[], int *bool_count, int line_number) {
+void assign_variable_arithemitic_exp(Token varToken, Token left, Token op, Token right, SymbolTable *table, int line_number) {
 
-    if( is_bool_variable(left.text, truth, *bool_count) || is_bool_variable(right.text, truth, *bool_count)) {
+    if( is_bool_variable(left.text, table) || is_bool_variable(right.text, table)) {
         error_ez(E_TYPE_INVALID_BOOL_OPERATION, line_number, "\0", "\0", '\0');
         exit(1);
     }
 
-    for(int i = 0; i < *whole_count; i++) {
-        if(strcmp(num[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->whole_count; i++) {
+        if(strcmp(table->num[i].name, varToken.text) == 0) {
 
             double v1 = 0.0, v2 = 0.0;
 
@@ -536,27 +536,27 @@ void assign_variable_arithemitic_exp(Token varToken, Token left, Token op, Token
                 v1 = atof(left.text);
             }
             else {
-                v1 = get_value(left.text, num, *whole_count, decimal, *real_count, truth, *bool_count, line_number);
+                v1 = get_value(left.text, table, line_number);
             }
 
             if(right.type == TOK_NUMBER) {
                 v2 = atof(right.text);
             }
             else {
-                v2 = get_value(right.text, num, *whole_count, decimal, *real_count, truth, *bool_count, line_number);
+                v2 = get_value(right.text, table, line_number);
             }
 
             switch (op.type) {
-                case TOK_PLUS : num[i].value = (int)(v1 + v2); break;
-                case TOK_MINUS : num[i].value = (int)(v1 - v2); break;
-                case TOK_STAR : num[i].value = (int)(v1 * v2); break;
+                case TOK_PLUS : table->num[i].value = (int)(v1 + v2); break;
+                case TOK_MINUS : table->num[i].value = (int)(v1 - v2); break;
+                case TOK_STAR : table->num[i].value = (int)(v1 * v2); break;
                 case TOK_SLASH : {
                     if(v2 == 0.0) {
                         error_ez(E_RUNTIME_DIV_BY_ZERO, line_number, "\0", "\0", '\0');
                         exit(1);
                     }
 
-                    num[i].value = (int)(v1 / v2); 
+                    table->num[i].value = (int)(v1 / v2); 
                     break;}
                 case TOK_MODULO : {
                     if(v2 == 0.0) {
@@ -567,7 +567,7 @@ void assign_variable_arithemitic_exp(Token varToken, Token left, Token op, Token
                     int a = (int)v1;
                     int b = (int)v2;
 
-                    num[i].value = a % b;
+                    table->num[i].value = a % b;
                     break;
                 }
                 default : {
@@ -580,8 +580,8 @@ void assign_variable_arithemitic_exp(Token varToken, Token left, Token op, Token
         }
     }
 
-    for(int i = 0; i < *real_count; i++) {
-        if(strcmp(decimal[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->real_count; i++) {
+        if(strcmp(table->decimal[i].name, varToken.text) == 0) {
 
             double v1 = 0.0, v2 = 0.0;
 
@@ -589,27 +589,27 @@ void assign_variable_arithemitic_exp(Token varToken, Token left, Token op, Token
                 v1 = atof(left.text);
             }
             else {
-                v1 = get_value(left.text, num, *whole_count, decimal, *real_count, truth, *bool_count, line_number);
+                v1 = get_value(left.text, table, line_number);
             }
 
             if(right.type == TOK_NUMBER) {
                 v2 = atof(right.text);
             }
             else {
-                v2 = get_value(right.text, num, *whole_count, decimal, *real_count, truth, *bool_count, line_number);
+                v2 = get_value(right.text, table, line_number);
             }
 
             switch (op.type) {
-                case TOK_PLUS : decimal[i].value = v1 + v2; break;
-                case TOK_MINUS : decimal[i].value = v1 - v2; break;
-                case TOK_STAR : decimal[i].value = v1 * v2; break;
+                case TOK_PLUS : table->decimal[i].value = v1 + v2; break;
+                case TOK_MINUS : table->decimal[i].value = v1 - v2; break;
+                case TOK_STAR : table->decimal[i].value = v1 * v2; break;
                 case TOK_SLASH : {
                     if(v2 == 0.0) {
                         error_ez(E_RUNTIME_DIV_BY_ZERO, line_number, "\0", "\0", '\0');
                         exit(1);
                     }
 
-                    decimal[i].value = v1 / v2; 
+                    table->decimal[i].value = v1 / v2; 
                     break;
                 }
                 case TOK_MODULO : error_ez(E_TYPE_REAL_MODULO, line_number, "\0", "\0", '\0'); exit(1);
@@ -623,22 +623,22 @@ void assign_variable_arithemitic_exp(Token varToken, Token left, Token op, Token
         }
     }
 
-    for(int i = 0; i < *symbol_count; i++) {
-        if(strcmp(chara[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->symbol_count; i++) {
+        if(strcmp(table->chara[i].name, varToken.text) == 0) {
             int v1 = 0, v2 = 0;
 
             if(left.type == TOK_CHAR) {
                 v1 = (unsigned char)left.text[0];
             }
             else {
-                v1 = (unsigned char)get_char_value(left, chara, symbol_count, line_number);
+                v1 = (unsigned char)get_char_value(left, table, line_number);
             }
 
             if(right.type == TOK_CHAR) {
                 v2 = (unsigned char)right.text[0];
             }
             else {
-                v2 = (unsigned char)get_char_value(right, chara, symbol_count, line_number);
+                v2 = (unsigned char)get_char_value(right, table, line_number);
             }
 
             unsigned char result;
@@ -671,7 +671,7 @@ void assign_variable_arithemitic_exp(Token varToken, Token left, Token op, Token
                 }
             }
 
-            chara[i].value = (char)result;
+            table->chara[i].value = (char)result;
 
             return;
         }
@@ -684,28 +684,28 @@ void assign_variable_arithemitic_exp(Token varToken, Token left, Token op, Token
         v1 = left.text;
     }
     else {
-        v1 = get_string_value(left, str, string_count, line_number);
+        v1 = get_string_value(left, table, line_number);
     }
 
     if(right.type == TOK_STRING) {
         v2 = right.text;
     }
     else {
-        v2 = get_string_value(right, str, string_count, line_number);
+        v2 = get_string_value(right, table, line_number);
     }
 
-    if(strlen(v1) + strlen(v2) + 1 > sizeof(str[0].value)) {
+    if(strlen(v1) + strlen(v2) + 1 > sizeof(table->str[0].value)) {
         error_ez(E_RUNTIME_STRING_OVERFLOW, line_number, "\0", "\0", '\0');
         exit(1);
     } 
     
-    for(int i = 0; i < *string_count; i++) {
-        if(strcmp(str[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->string_count; i++) {
+        if(strcmp(table->str[i].name, varToken.text) == 0) {
 
             switch(op.type) {
                 case TOK_PLUS : {
-                    strcpy(str[i].value, v1);
-                    strcat(str[i].value, v2);
+                    strcpy(table->str[i].value, v1);
+                    strcat(table->str[i].value, v2);
                     return;
                 }
                 case TOK_MINUS : error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0'); exit(1);
@@ -723,26 +723,26 @@ void assign_variable_arithemitic_exp(Token varToken, Token left, Token op, Token
     }
 }
 
-void assign_variable_comparison(Token varToken, Token left, Token op, Token right, whole num[], int *whole_count, real decimal[], int *real_count, symbol chara[], int*symbol_count, string str[], int *string_count, bool truth[], int *bool_count, int line_number) {
+void assign_variable_comparison(Token varToken, Token left, Token op, Token right, SymbolTable *table, int line_number) {
 
     double v1 = 0.0, v2 = 0.0;
     char *s1 = NULL, *s2 = NULL;
 
-    get_variable_value(left, right, &v1, &v2, &s1, &s2, num, whole_count, decimal, real_count, chara, symbol_count, str, string_count, line_number);
+    get_variable_value(left, right, &v1, &v2, &s1, &s2, table, line_number);
 
-    for(int i = 0; i < *bool_count; i++) {
-        if(strcmp(truth[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->bool_count; i++) {
+        if(strcmp(table->truth[i].name, varToken.text) == 0) {
 
             if(s1 && s2) {
                 int cmp = strcmp(s1, s2);
 
                 switch(op.type) {
-                    case TOK_EQUAL_EQUAL : truth[i].value = (cmp == 0); return;
-                    case TOK_NOT_EQUAL : truth[i].value = (cmp != 0); return;
-                    case TOK_GREATER : truth[i].value = (cmp > 0);  return;
-                    case TOK_LESS : truth[i].value = (cmp < 0);  return;
-                    case TOK_GREATER_EQUAL : truth[i].value = (cmp >= 0); return;
-                    case TOK_LESS_EQUAL : truth[i].value = (cmp <= 0); return;
+                    case TOK_EQUAL_EQUAL : table->truth[i].value = (cmp == 0); return;
+                    case TOK_NOT_EQUAL : table->truth[i].value = (cmp != 0); return;
+                    case TOK_GREATER : table->truth[i].value = (cmp > 0);  return;
+                    case TOK_LESS : table->truth[i].value = (cmp < 0);  return;
+                    case TOK_GREATER_EQUAL : table->truth[i].value = (cmp >= 0); return;
+                    case TOK_LESS_EQUAL : table->truth[i].value = (cmp <= 0); return;
                     default: error_ez(E_COMPARE_INVALID_OPERATION, line_number,op.text, "\0", '\0'); exit(1);
                 }
             }
@@ -750,12 +750,12 @@ void assign_variable_comparison(Token varToken, Token left, Token op, Token righ
             if(left.type == TOK_NUMBER || left.type == TOK_CHAR || left.type == TOK_IDENTIFIER) {
 
                 switch(op.type) {
-                    case TOK_EQUAL_EQUAL : truth[i].value = (v1 == v2); return;
-                    case TOK_NOT_EQUAL : truth[i].value = (v1 != v2); return;
-                    case TOK_GREATER : truth[i].value = (v1 > v2); return;
-                    case TOK_LESS : truth[i].value = (v1 < v2); return;
-                    case TOK_GREATER_EQUAL : truth[i].value = (v1 >= v2); return;
-                    case TOK_LESS_EQUAL : truth[i].value = (v1 <= v2); return;
+                    case TOK_EQUAL_EQUAL : table->truth[i].value = (v1 == v2); return;
+                    case TOK_NOT_EQUAL : table->truth[i].value = (v1 != v2); return;
+                    case TOK_GREATER : table->truth[i].value = (v1 > v2); return;
+                    case TOK_LESS : table->truth[i].value = (v1 < v2); return;
+                    case TOK_GREATER_EQUAL : table->truth[i].value = (v1 >= v2); return;
+                    case TOK_LESS_EQUAL : table->truth[i].value = (v1 <= v2); return;
                     default : error_ez(E_COMPARE_INVALID_OPERATION, line_number, op.text, "\0", '\0'); exit(1);
                 }
             }
@@ -766,20 +766,20 @@ void assign_variable_comparison(Token varToken, Token left, Token op, Token righ
     exit(1);
 }
 
-void assign_logical_exp(Token varToken, Token left, Token op, Token right, whole num[], int *whole_count, real decimal[], int *real_count, symbol chara[], int*symbol_count, string str[], int *string_count, bool truth[], int *bool_count, int line_number) {
+void assign_logical_exp(Token varToken, Token left, Token op, Token right, SymbolTable *table, int line_number) {
 
     double v1 = 0.0, v2 = 0.0;
 
-    get_variable_value(left, right, &v1, &v2, NULL, NULL, num, whole_count, decimal, real_count, chara, symbol_count, str, string_count, line_number);
+    get_variable_value(left, right, &v1, &v2, NULL, NULL, table, line_number);
 
-    for(int i = 0; i < *bool_count; i++) {
-        if(strcmp(truth[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->bool_count; i++) {
+        if(strcmp(table->truth[i].name, varToken.text) == 0) {
 
             if(left.type == TOK_NUMBER || left.type == TOK_CHAR || left.type == TOK_IDENTIFIER) {
                 
                 switch(op.type) {
-                    case TOK_AND : truth[i].value = (v1 && v2); return;
-                    case TOK_OR : truth[i].value = (v1 || v2); return;
+                    case TOK_AND : table->truth[i].value = (v1 && v2); return;
+                    case TOK_OR : table->truth[i].value = (v1 || v2); return;
                     default : error_ez(E_LOGICAL_INVALID_OPERATOR, line_number, op.text, NULL, '\0'); exit(1);
                 }
             }
@@ -794,33 +794,33 @@ void assign_logical_exp(Token varToken, Token left, Token op, Token right, whole
     exit(1);
 }
 
-void assign_not(Token varToken, Token right, whole num[], int *whole_count, real decimal[], int *real_count, symbol chara[], int *symbol_count, string str[], int *string_count, bool truth[], int *bool_count, int line_number) {
+void assign_not(Token varToken, Token right, SymbolTable *table, int line_number) {
 
     double v1 = 0.0;
     Token fake = {0};
     int found = 0;
 
-    get_variable_value(right, fake, &v1, NULL, NULL, NULL, num, whole_count, decimal, real_count, chara, symbol_count, str, string_count, line_number);
+    get_variable_value(right, fake, &v1, NULL, NULL, NULL, table, line_number);
 
-    for(int i = 0; i < *bool_count; i++) {
-        if(strcmp(truth[i].name, varToken.text) == 0) {
+    for(int i = 0; i < table->bool_count; i++) {
+        if(strcmp(table->truth[i].name, varToken.text) == 0) {
 
             found = 1;
 
-            for(int j = 0; j < *string_count; j++) {
-                if(strcmp(str[j].name, right.text) == 0) {
-                    truth[i].value = !(strlen(str[j].value) > 0);
+            for(int j = 0; j < table->string_count; j++) {
+                if(strcmp(table->str[j].name, right.text) == 0) {
+                    table->truth[i].value = !(strlen(table->str[j].value) > 0);
                     return;
                 }
             }
 
             if(right.type == TOK_STRING) {
-                truth[i].value = !(strlen(right.text) > 0);
+                table->truth[i].value = !(strlen(right.text) > 0);
                 return;
             }
 
             if(right.type == TOK_NUMBER || right.type == TOK_CHAR || right.type == TOK_IDENTIFIER) {
-                truth[i].value = !(v1 != 0);
+                table->truth[i].value = !(v1 != 0);
                 return;
             }
 
@@ -836,7 +836,7 @@ void assign_not(Token varToken, Token right, whole num[], int *whole_count, real
     }
 }
 
-void get_variable_value(Token left, Token right, double *v1, double *v2, char **s1, char **s2, whole num[], int *whole_count, real decimal[], int *real_count, symbol chara[], int *symbol_count, string str[], int *string_count, int line_number) {
+void get_variable_value(Token left, Token right, double *v1, double *v2, char **s1, char **s2, SymbolTable *table, int line_number) {
     TokenType left_type = left.type;
     TokenType right_type = right.type;
 
@@ -856,33 +856,33 @@ void get_variable_value(Token left, Token right, double *v1, double *v2, char **
 
     if(left_type == TOK_IDENTIFIER) {
         
-        for(int i = 0; i < *whole_count; i++) {
-            if(strcmp(num[i].name, left.text) == 0) {
-                *v1 = num[i].value;
+        for(int i = 0; i < table->whole_count; i++) {
+            if(strcmp(table->num[i].name, left.text) == 0) {
+                *v1 = table->num[i].value;
                 *s1 = NULL;
                 break;
             }
         }
 
-        for(int i = 0; i < *real_count; i++) {
-            if(strcmp(decimal[i].name, left.text) == 0) {
-                *v1 = decimal[i].value;
+        for(int i = 0; i < table->real_count; i++) {
+            if(strcmp(table->decimal[i].name, left.text) == 0) {
+                *v1 = table->decimal[i].value;
                 *s1 = NULL;
                 break;
             }
         }
 
-        for(int i = 0; i < *symbol_count; i++) {
-            if(strcmp(chara[i].name, left.text) == 0) {
-                *v1 = chara[i].value;
+        for(int i = 0; i < table->symbol_count; i++) {
+            if(strcmp(table->chara[i].name, left.text) == 0) {
+                *v1 = table->chara[i].value;
                 *s1 = NULL;
                 break;
             }
         }
 
-        for(int i = 0; i < *string_count; i++) {
-            if(strcmp(str[i].name, left.text) == 0) {
-                *s1 = str[i].value;
+        for(int i = 0; i < table->string_count; i++) {
+            if(strcmp(table->str[i].name, left.text) == 0) {
+                *s1 = table->str[i].value;
                 break;
             }
         }
@@ -907,33 +907,33 @@ void get_variable_value(Token left, Token right, double *v1, double *v2, char **
     
     if(right_type == TOK_IDENTIFIER) {
 
-        for(int i = 0; i < *whole_count; i++) {
-            if(strcmp(num[i].name, right.text) == 0) {
-                *v2 = num[i].value;
+        for(int i = 0; i < table->whole_count; i++) {
+            if(strcmp(table->num[i].name, right.text) == 0) {
+                *v2 = table->num[i].value;
                 *s2 = NULL;
                 break;
             }
         }
 
-        for(int i = 0; i < *real_count; i++) {
-            if(strcmp(decimal[i].name, right.text) == 0) {
-                *v2 = decimal[i].value;
+        for(int i = 0; i < table->real_count; i++) {
+            if(strcmp(table->decimal[i].name, right.text) == 0) {
+                *v2 = table->decimal[i].value;
                 *s2 = NULL;
                 break;
             }
         }
 
-        for(int i = 0; i < *symbol_count; i++) {
-            if(strcmp(chara[i].name, right.text) == 0) {
-                *v2 = chara[i].value;
+        for(int i = 0; i < table->symbol_count; i++) {
+            if(strcmp(table->chara[i].name, right.text) == 0) {
+                *v2 = table->chara[i].value;
                 *s2 = NULL;
                 break;
             }
         }
 
-        for(int i = 0; i < *string_count; i++) {
-            if(strcmp(str[i].name, right.text) == 0) {
-                *s2 = str[i].value;
+        for(int i = 0; i < table->string_count; i++) {
+            if(strcmp(table->str[i].name, right.text) == 0) {
+                *s2 = table->str[i].value;
                 break;
             }
         }
@@ -943,9 +943,9 @@ void get_variable_value(Token left, Token right, double *v1, double *v2, char **
     }
 }
 
-int is_bool_variable(char *name, bool truth[], int bool_count) {
-    for(int i = 0; i < bool_count; i++) {
-        if(strcmp(truth[i].name, name) == 0) {
+int is_bool_variable(char *name, SymbolTable *table) {
+    for(int i = 0; i < table->bool_count; i++) {
+        if(strcmp(table->truth[i].name, name) == 0) {
             return 1;
         }
     }

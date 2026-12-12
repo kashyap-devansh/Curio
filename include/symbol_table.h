@@ -30,6 +30,25 @@ typedef struct boolean {
 
 #define bool boolVar
 
-int variable_exists(char *name, whole num[], int whole_count, symbol chara[], int symbol_count, real decimal[], int real_count, string str[], int string_count, bool truth[], int bool_count);  // Function to check if the variable name already exists or not
+//---------------------------------------------- SYMBOL TABLE ---------------------------------
+
+typedef struct SymbolTable {
+    whole num[100];     // all whole [int] variables
+    int whole_count;
+
+    symbol chara[100];  // all symbol [char] variables
+    int symbol_count;
+
+    real decimal[100];  // all real [float] variables
+    int real_count;
+
+    string str[100];    // all string [char str[]] variables
+    int string_count;
+
+    bool truth[100];    // all bool [true | false] variables
+    int bool_count;
+} SymbolTable;  // holds every variable of the program in one place
+
+int variable_exists(char *name, SymbolTable *table);  // Function to check if the variable name already exists or not
 
 #endif

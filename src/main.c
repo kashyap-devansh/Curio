@@ -28,44 +28,40 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    int line_number = 1;
+    Context ctx;
 
-    whole num[100];
-    int count_whole = 0;
+    ctx.file = file;
+    ctx.line_number = 1;
 
-    symbol chara[100];
-    int count_symbol = 0;
+    SymbolTable table;
 
-    real decimal[100];
-    int count_real = 0;
-
-    string str[100];
-    int count_string = 0;
-
-    bool truth[100];
-    int count_bool = 0;
+    table.whole_count = 0;
+    table.symbol_count = 0;
+    table.real_count = 0;
+    table.string_count = 0;
+    table.bool_count = 0;
 
     char line[500];
 
     //----------------------------------------------------- Interpreter Loop --------------------------------------------------------    
-    while(fgets(line, sizeof(line), file)) {
+    while(fgets(line, sizeof(line), ctx.file)) {
         line[strcspn(line, "\n")] = '\0';
 
         if(line[0] == '#') {
-            line_number++;
+            ctx.line_number++;
             continue;
         }
 
         if(strlen(line) == 0) {
-            line_number++;
+            ctx.line_number++;
             continue;
         }
 
         TokenList tokens = tokenize_line(line);
 
-        interpret(tokens, line, file, &line_number, num, &count_whole, chara, &count_symbol, decimal, &count_real, str, &count_string, truth, &count_bool);
+        interpret(tokens, line, &ctx, &table);
 
-        line_number++;
+        ctx.line_number++;
     }
     
     fclose(file);
