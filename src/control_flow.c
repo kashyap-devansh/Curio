@@ -36,11 +36,11 @@ void handle_bool_if(const TokenList *tokens, Context *ctx, SymbolTable *table) {
 
         if(!condition) {
             int block_end = skip_until_else_or_endif(ctx);
-            
+
             if(block_end == -1) {
-                error_ez(E_SYNTAX_IF_MISSING_THEN, ctx->line_number, NULL, NULL, '\0'); exit(1);
+                error_ez(E_SYNTAX_IF_MISSING_END, ctx->line_number, NULL, NULL, '\0'); exit(1);
             }
-            else if(skip_until_else_or_endif(ctx) == TOK_ELSE) return;
+            else if(block_end == TOK_ELSE) return;
         }
 
         return;
