@@ -107,7 +107,7 @@ assign_check_list is_mixed_arthmetic_exp(const TokenList *tokens) {
     }
 
     int left_ok = (left_type == TOK_IDENTIFIER || left_type == TOK_NUMBER || left_type == TOK_STRING || left_type == TOK_CHAR);
-    int right_ok = (right_type == TOK_IDENTIFIER || right_type == TOK_NUMBER || left_type == TOK_STRING || right_type == TOK_CHAR);
+    int right_ok = (right_type == TOK_IDENTIFIER || right_type == TOK_NUMBER || right_type == TOK_STRING || right_type == TOK_CHAR);
 
     if(left_ok && right_ok) {
         return ASSIGN_OK;
