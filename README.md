@@ -5,6 +5,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/C-GCC%208+-00599C?style=flat-square&logo=c&logoColor=white" alt="C" />
+  <img src="https://img.shields.io/badge/Version-0.6.0-8b5cf6?style=flat-square" alt="Version 0.6.0" />
   <img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square" alt="MIT License" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Status-Active-22c55e?style=flat-square" alt="Active" />
@@ -244,6 +245,14 @@ cd curio
 ```bash
 gcc src/*.c -I include -o curio -O3 -Wall
 ```
+
+### Check the Version
+
+```bash
+./curio --version
+```
+
+Every release and what changed in it is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ### Run a Script
 

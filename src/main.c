@@ -8,11 +8,17 @@
 #include "control_flow.h"
 #include "program.h"
 #include "error.h"
+#include "version.h"
 
 int main(int argc, char *argv[]) {
     if(argc < 2) {
         error_ez(E_FILE_NO_INPUT, 0, argv[0], "\0", '\0');
         return 1;
+    }
+
+    if(strcmp(argv[1], "--version") == 0 || strcmp(argv[1], "-v") == 0) {      // curio --version
+        printf("Curio %s (released %s)\n", CURIO_VERSION, CURIO_RELEASE_DATE);
+        return 0;
     }
 
     size_t len = strlen(argv[1]);

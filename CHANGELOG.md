@@ -1,0 +1,106 @@
+# Changelog
+
+All notable changes to Curio are listed here, newest first.
+
+Curio uses [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`.
+
+- **MAJOR** goes up when old `.cuo` programs could stop working.
+- **MINOR** goes up when something new is added and old programs still work.
+- **PATCH** goes up for bug fixes only.
+
+While the version starts with `0.`, Curio is still young and its syntax may change between minor versions.
+
+Check which version you have with:
+
+```bash
+./curio --version
+```
+
+---
+
+## [0.6.0] - 2026-12-13
+
+### Added
+- `curio --version` (or `-v`) prints the version and release date.
+- This changelog.
+
+### Fixed
+- `if a && b then ... else ... endif`: when the condition was false, the `else` part never ran and the lines after `endif` were skipped too.
+- A missing `endif` after `if a && b then` is now reported as a missing `endif` instead of a missing `then`.
+- `bool` variables were always read as `false` inside `set` with `&&`, `||`, `!`, `==` and `!=`. For example, `set f = g || h` gave `false` even when `g` was `true`.
+
+## [0.5.0] - 2026-12-13
+
+### Added
+- A minus sign before a variable: `set x = -a` (for `whole` and `real` variables).
+- Subtraction without spaces: `set x = 10-3`, `set x = a-3` and `set x = a -3` now work. Before, `-3` was always read as a negative number, so these failed.
+- `repeat 4-2 times` works for the same reason.
+
+### Fixed
+- Comments now work everywhere, as the README always said: indented comments, comments inside loops and comments after code (`set age = 25   # the age`). Before, only a `#` at the very start of a line outside loops worked; anywhere else the comment text could run as code or break the line.
+
+### Changed
+- About 2.5x faster than 0.4.0:
+  - numbers are converted from text once, when the program is loaded;
+  - each variable is looked up only once per statement;
+  - the kind of each `set` line is worked out once, when the program is loaded.
+
+## [0.4.0] - 2026-12-13
+
+### Changed
+- Much faster: a loop that took 1.8 s in 0.3.0 now takes 0.09 s (about 20x).
+  - Variables are stored in a hash table, so finding one takes the same time with 5 or 500 variables.
+  - The whole file is read and tokenized once at the start. Loops no longer re-read and re-tokenize their lines on every pass.
+  - Lines are passed to the interpreter by pointer instead of being copied.
+- The source code uses clear names (`left_number`, `line_tokens`, `loop_start`, ...) instead of short ones (`v1`, `t`, `while_pos`, ...).
+
+### Added
+- New error `E-RUNTIME-OUT-OF-MEMORY` if a program is too big to load.
+
+## [0.3.0] - 2026-12-12
+
+### Changed
+- All variables are kept in one table instead of one table per type.
+- A program can declare up to 500 variables of any mix of types. Before, each type had a fixed limit of 100, and going over it crashed the interpreter.
+
+### Added
+- New error `E-RUNTIME-TOO-MANY-VARIABLES` when the 500-variable limit is reached.
+
+### Fixed
+- `set f = ! x`, `set f = a && b` and `set f = a || b` crashed the interpreter.
+- `take bool` could overwrite the memory next to the variable.
+- `set t = s + t` (adding a string to itself) gave the wrong result.
+- Two memory errors in comparisons that could give wrong results.
+
+## [0.2.0] - 2026-05-23
+
+### Added
+- Comments: a line starting with `#` is ignored. Before, a `#` line was read as code: `# print "hi"` printed `hi`, and `# set the score` stopped with an error.
+- Comment syntax added to the README.
+
+## [0.1.1] - 2026-03-09
+
+### Fixed
+- The `.cuo` extension check is stricter: a file like `test.cuo.txt` is no longer accepted.
+
+## [0.1.0] - 2026-03-02
+
+First release.
+
+### Added
+- Five types: `whole`, `real`, `symbol`, `string` and `bool`.
+- Declaring and assigning variables: `make` and `set`.
+- Arithmetic (`+ - * / %`), comparisons (`== != > < >= <=`) and logic (`&& || !`).
+- Output with `print`, including `{variable}` interpolation and escapes like `<nl>`.
+- Input with `take`.
+- Control flow: `if / else / endif`, `while ... do / endwhile`, `repeat <n> times / endrepeat`, `break` and `continue`.
+- Clear error messages with an error code and line number.
+- The MIT License and the README.
+
+[0.6.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.6.0
+[0.5.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.5.0
+[0.4.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.4.0
+[0.3.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.3.0
+[0.2.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.2.0
+[0.1.1]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.1.1
+[0.1.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.1.0
