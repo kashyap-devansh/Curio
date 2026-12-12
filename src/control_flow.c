@@ -71,8 +71,8 @@ void handle_comparison_if(TokenList tokens, Context *ctx, SymbolTable *table) {
 
     int value = 0;
 
-    resolve_value(tokens.token[1], &v1, &found1, &s1, &is_string, table, ctx->line_number);
-    resolve_value(tokens.token[3], &v2, &found2, &s2, &is_string, table, ctx->line_number);
+    resolve_value(&tokens.token[1], &v1, &found1, &s1, &is_string, table, ctx->line_number);
+    resolve_value(&tokens.token[3], &v2, &found2, &s2, &is_string, table, ctx->line_number);
 
     if(is_string) {
         if(s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[1].text, "\0", '\0'); exit(1); }
@@ -125,8 +125,8 @@ void handle_logical_if(TokenList tokens, Context *ctx, SymbolTable *table) {
 
     int value_left = 0, value_right = 0;
 
-    resolve_value(tokens.token[1], &left_v1, &found_left_v1, &left_s1, &is_left_string, table, ctx->line_number);
-    resolve_value(tokens.token[3], &left_v2, &found_left_v2, &left_s2, &is_left_string, table, ctx->line_number);
+    resolve_value(&tokens.token[1], &left_v1, &found_left_v1, &left_s1, &is_left_string, table, ctx->line_number);
+    resolve_value(&tokens.token[3], &left_v2, &found_left_v2, &left_s2, &is_left_string, table, ctx->line_number);
 
     if(is_left_string) {
         if(left_s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[1].text, NULL, '\0'); exit(1); }
@@ -146,8 +146,8 @@ void handle_logical_if(TokenList tokens, Context *ctx, SymbolTable *table) {
     if(is_left_string) value_left = evalute_comparison_srting(left_s1, left_s2, tokens.token[2].type, &ctx->line_number);
     else value_left = evaluate_comparison_numeric(left_v1, left_v2, tokens.token[2].type, &ctx->line_number);
 
-    resolve_value(tokens.token[5], &right_v1, &found_right_v1, &right_s1, &is_right_string, table, ctx->line_number);
-    resolve_value(tokens.token[7], &right_v2, &found_right_v2, &right_s2, &is_right_string, table, ctx->line_number);
+    resolve_value(&tokens.token[5], &right_v1, &found_right_v1, &right_s1, &is_right_string, table, ctx->line_number);
+    resolve_value(&tokens.token[7], &right_v2, &found_right_v2, &right_s2, &is_right_string, table, ctx->line_number);
 
     if(is_right_string) {
         if(right_s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[5].text, NULL, '\0'); exit(1); }
@@ -350,8 +350,8 @@ void handle_comparsion_while(TokenList tokens, Context *ctx, SymbolTable *table)
 
         int value = 0;
 
-        resolve_value(tokens.token[1], &v1, &found1, &s1, &is_string, table, ctx->line_number);
-        resolve_value(tokens.token[3], &v2, &found2, &s2, &is_string, table, ctx->line_number);
+        resolve_value(&tokens.token[1], &v1, &found1, &s1, &is_string, table, ctx->line_number);
+        resolve_value(&tokens.token[3], &v2, &found2, &s2, &is_string, table, ctx->line_number);
 
         if(is_string) {
             if(s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[1].text, "\0", '\0'); exit(1); }
@@ -472,8 +472,8 @@ void handle_logical_while(TokenList tokens, Context *ctx, SymbolTable *table) {
 
         int value_left = 0, value_right = 0;
 
-        resolve_value(tokens.token[1], &left_v1, &found_left_v1, &left_s1, &is_left_string, table,ctx->line_number);
-        resolve_value(tokens.token[3], &left_v2, &found_left_v2, &left_s2, &is_left_string, table, ctx->line_number);
+        resolve_value(&tokens.token[1], &left_v1, &found_left_v1, &left_s1, &is_left_string, table,ctx->line_number);
+        resolve_value(&tokens.token[3], &left_v2, &found_left_v2, &left_s2, &is_left_string, table, ctx->line_number);
 
         if(is_left_string) {
             if(left_s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[1].text, NULL, '\0'); exit(1); }
@@ -493,8 +493,8 @@ void handle_logical_while(TokenList tokens, Context *ctx, SymbolTable *table) {
         if(is_left_string) value_left = evalute_comparison_srting(left_s1, left_s2, tokens.token[2].type, &ctx->line_number);
         else value_left = evaluate_comparison_numeric(left_v1, left_v2, tokens.token[2].type, &ctx->line_number);
 
-        resolve_value(tokens.token[5], &right_v1, &found_right_v1, &right_s1, &is_right_string, table, ctx->line_number);
-        resolve_value(tokens.token[7], &right_v2, &found_right_v2, &right_s2, &is_right_string, table, ctx->line_number);
+        resolve_value(&tokens.token[5], &right_v1, &found_right_v1, &right_s1, &is_right_string, table, ctx->line_number);
+        resolve_value(&tokens.token[7], &right_v2, &found_right_v2, &right_s2, &is_right_string, table, ctx->line_number);
 
         if(is_right_string) {
             if(right_s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[5].text, NULL, '\0'); exit(1); }
@@ -832,10 +832,10 @@ int get_repeat_value(Token value, SymbolTable *table, int line_number) {
     if(value.type == TOK_NUMBER) return atoi(value.text);
     
     if(value.type == TOK_IDENTIFIER) {
-        for(int i = 0; i < table->whole_count; i++) {
-            if(strcmp(table->num[i].name, value.text) == 0) {
-                return table->num[i].value;
-            }
+        Variable *var = find_variable(table, value.text);
+
+        if(var != NULL && var->type == TOK_WHOLE) {
+            return var->value.whole;
         }
 
         error_ez(E_NAME_NOT_DEFINED, line_number, value.text, NULL, '\0'); exit(1);
@@ -867,7 +867,6 @@ int control_loop(Context *ctx, TokenType loop) {
 
 int resolve_bool_value(Token token, SymbolTable *table, int *line_number) {
     int value = 0;
-    int found = 0;
 
     if(token.type == TOK_NUMBER) {
         value = atof(token.text);
@@ -881,10 +880,10 @@ int resolve_bool_value(Token token, SymbolTable *table, int *line_number) {
     }
 
     if(token.type == TOK_IDENTIFIER) {
-        for(int i = 0; i < table->bool_count; i++) {
-            if(strcmp(table->truth[i].name, token.text) == 0) {
-                return table->truth[i].value;
-            }
+        Variable *var = find_variable(table, token.text);
+
+        if(var != NULL && var->type == TOK_BOOL) {
+            return var->value.boolean;
         }
 
         error_ez(E_LOGICAL_BOOL_NOT_DECLARED, *line_number, token.text, NULL, '\0'); exit(1);
@@ -931,80 +930,72 @@ int evalute_logical_op(int left, int right, Token op, int *line_number) {
     return 0;
 }
 
-void resolve_value(Token token, double *out_num, int *found_num, const char **out_str, int *is_string, SymbolTable *table,int line_number) {
+void resolve_value(const Token *token, double *out_num, int *found_num, const char **out_str, int *is_string, SymbolTable *table,int line_number) {
 
     *out_str = NULL;
     *found_num = 0;
     *is_string = 0;
 
-    if(token.type == TOK_STRING) {
-        *out_str = token.text;
+    if(token->type == TOK_STRING) {
+        *out_str = token->text;
         *is_string = 1;
         return;
     }
-    else if(token.type == TOK_NUMBER) {
-        *out_num = atof(token.text);
+    else if(token->type == TOK_NUMBER) {
+        *out_num = atof(token->text);
         *found_num = 1;
         return;
     }
-    else if(token.type == TOK_CHAR) {
-        *out_num = (double)token.text[0];
+    else if(token->type == TOK_CHAR) {
+        *out_num = (double)token->text[0];
         *found_num = 1;
         return;
     }
-    else if(token.type == TOK_TRUE) {
+    else if(token->type == TOK_TRUE) {
         *out_num = 1.0;
         *found_num = 1;
         return;
     }
-    else if(token.type == TOK_FALSE) {
+    else if(token->type == TOK_FALSE) {
         *out_num = 0.0;
         *found_num = 1;
         return;
     }
-    else if(token.type == TOK_IDENTIFIER) {
+    else if(token->type == TOK_IDENTIFIER) {
+        Variable *var = find_variable(table, token->text);
 
-        for(int i = 0; i < table->string_count; i++) {
-            if(strcmp(table->str[i].name, token.text) == 0) {
-                *out_str = table->str[i].value;
-                *is_string = 1;
-                return;
+        if(var != NULL) {
+            switch(var->type) {
+                case TOK_STRING_TYPE:
+                    *out_str = var->value.string;
+                    *is_string = 1;
+                    return;
+                
+                case TOK_WHOLE:
+                    *out_num = var->value.whole;
+                    *found_num = 1;
+                    return;
+                
+                case TOK_REAL:
+                    *out_num = var->value.real;
+                    *found_num = 1;
+                    return;
+
+                case TOK_SYMBOL:
+                    *out_num = (double)var->value.symbol;
+                    *found_num = 1;
+                    return;
+                
+                case TOK_BOOL:
+                    *out_num = var->value.boolean;
+                    *found_num = 1;
+                    return;
+                    
+                default: break;
             }
         }
 
-        for(int i = 0; i < table->whole_count; i++) {
-            if(strcmp(table->num[i].name, token.text) == 0) {
-                *out_num = table->num[i].value;
-                *found_num = 1;
-                return;
-            }
-        }
-
-        for(int i = 0; i < table->real_count; i++) {
-            if(strcmp(table->decimal[i].name, token.text) == 0) {
-                *out_num = table->decimal[i].value;
-                *found_num = 1;
-                return;
-            }
-        }
-
-        for(int i = 0; i < table->symbol_count; i++) {
-            if(strcmp(table->chara[i].name, token.text) == 0) {
-                *out_num = (double)table->chara[i].value;
-                *found_num = 1;
-                return;
-            }
-        }
-
-        for(int i = 0; i < table->bool_count; i++) {
-            if(strcmp(table->truth[i].name, token.text) == 0) {
-                *out_num = table->truth[i].value;
-                *found_num = 1;
-                return;
-            }
-        }
-
-        error_ez(E_NAME_NOT_DEFINED, line_number, token.text, NULL, '\0'); exit(1);
+        error_ez(E_NAME_NOT_DEFINED, line_number, token->text, NULL, '\0'); exit(1);
     }
 
     error_ez(E_LOGICAL_INVALID_OPERAND, line_number, NULL, NULL, '\0'); exit(1);

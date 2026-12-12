@@ -34,12 +34,7 @@ int main(int argc, char *argv[]) {
     ctx.line_number = 1;
 
     SymbolTable table;
-
-    table.whole_count = 0;
-    table.symbol_count = 0;
-    table.real_count = 0;
-    table.string_count = 0;
-    table.bool_count = 0;
+    table.count = 0;
 
     char line[500];
 

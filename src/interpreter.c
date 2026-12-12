@@ -75,40 +75,16 @@ void make_ez(TokenList tokens, int line_number, SymbolTable *table) {
         exit(1);
     }
 
+    TokenType type = data_type.type;
 
-    // Declare the variable for type whole [int]
-    if(data_type.type == TOK_WHOLE) {
-        strcpy(table->num[table->whole_count].name, name.text);
-        table->num[table->whole_count].value = 0;
-        (table->whole_count)++;
-    }
-    // Declare the variable for type real [double]
-    else if(data_type.type == TOK_REAL) {
-        strcpy(table->decimal[table->real_count].name, name.text);
-        table->decimal[table->real_count].value = 0.0;
-        (table->real_count)++;
-    }
-    // Declare the variable for type symbol [char]
-    else if(data_type.type == TOK_SYMBOL) {
-        strcpy(table->chara[table->symbol_count].name, name.text);
-        table->chara[table->symbol_count].value = '\0';
-        (table->symbol_count)++;
-    }
-    // Declare the variable for type string [char str[]]
-    else if(data_type.type == TOK_STRING_TYPE) {
-        strcpy(table->str[table->string_count].name, name.text);
-        table->str[table->string_count].value[0] = '\0';
-        (table->string_count)++;
-    } 
-    // Declare the variable for type for bool [1|0]
-    else if(data_type.type == TOK_BOOL) {
-        strcpy(table->truth[table->bool_count].name, name.text);
-        table->truth[table->bool_count].value = 0;
-        (table->bool_count)++;
-    }   
-    else {
+    if(type != TOK_WHOLE && type != TOK_REAL && type != TOK_SYMBOL && type != TOK_STRING_TYPE && type != TOK_BOOL) {
         error_ez(E_SYNTAX_UNKNOWN_TYPE, line_number, data_type.text, "\0", '\0');
         exit(1);
+    }
+
+    if(add_variable(table, name.text, type) == NULL) {
+        error_ez(E_RUNTIME_TOO_MANY_VARIABLES, line_number, NULL, NULL, '\0');
+        exit(1); // table is full 
     }
 }
 
@@ -190,57 +166,29 @@ void take_ez(TokenList tokens, int line_number, SymbolTable *table) {
         exit(1);
     }
 
-    
-    // Store the variable for type whole [int]
-    if(data_type.type == TOK_WHOLE) {
-        for(int i = 0; i < table->whole_count; i++) {
-            if(strcmp(table->num[i].name, name.text) == 0) {
-                scanf("%d", &table->num[i].value);
-                return;
-            }
-        }
-    }
-    // Store the variable for type symbol [char]
-    if(data_type.type == TOK_SYMBOL) {
-        for(int i = 0; i < table->symbol_count; i++) {
-            if(strcmp(table->chara[i].name, name.text) == 0) {
-                scanf(" %c", &table->chara[i].value);
-                return;
-            }
-        }
-    }
-    // Store the variable for type real [double]
-    if(data_type.type == TOK_REAL) {
-        for(int i = 0; i < table->real_count; i++) {
-            if(strcmp(table->decimal[i].name, name.text) == 0) {
-                scanf("%lf", &table->decimal[i].value);
-                return;
-            }
-        }
-    }
-    // Store the variable for type string [char str[]]
-    if(data_type.type == TOK_STRING_TYPE) {
-        int c = getchar();
-        if(c != '\n' && c != EOF) {
-            ungetc(c, stdin);
-        }
+    Variable *var = find_variable(table, name.text);
 
-        for(int i = 0; i < table->string_count; i++) {
-            if(strcmp(table->str[i].name, name.text) == 0) {
-                fgets(table->str[i].value, 400, stdin);
-                table->str[i].value[strcspn(table->str[i].value, "\n")] = '\0';
-                return;
-            }
-        }
+    if(var->type != data_type.type) {
+        error_ez(E_TYPE_INVALID_TAKE, line_number, "\0", "\0", '\0');
+        return;
     }
-    // Store the variable for type bool [0|1]
-    if(data_type.type == TOK_BOOL) {
-        for(int i = 0; i < table->bool_count; i++) {
-            if(strcmp(table->truth[i].name, name.text) == 0) {
-                scanf("%d", &table->truth[i].value);
-                return;
+
+    switch(var->type) {
+        case TOK_WHOLE: scanf("%d", &var->value.whole); return;
+        case TOK_SYMBOL: scanf(" %c", &var->value.symbol); return;
+        case TOK_REAL: scanf("%lf", &var->value.real); return;
+        case TOK_BOOL: scanf("%hd", &var->value.boolean); return;
+        case TOK_STRING_TYPE: {
+            int ch = getchar();
+            if(ch != '\n' && ch != EOF) {
+                ungetc(ch, stdin);
             }
+
+            fgets(var->value.string, sizeof(var->value.string), stdin);
+            var->value.string[strcspn(var->value.string, "\n")] = '\0';
+            return;
         }
+        default: break;
     }
 
     error_ez(E_TYPE_INVALID_TAKE, line_number ,"\0", "\0", '\0');
@@ -318,51 +266,19 @@ void print_ez(TokenList tokens, int line_number, SymbolTable *table) {
                 i++;
             }
 
-            int found = 0;
-
-            for(int k = 0; k < table->whole_count; k++) {       // Print the value of the whole [int] variable
-                if(strcmp(table->num[k].name, var_name) == 0) {
-                    printf("%d", table->num[k].value);
-                    found = 1;
-                    break;
-                }
-            }
-
-            for(int k = 0; k < table->symbol_count; k++) {      // Print the value of the whole [char] variable
-                if(strcmp(table->chara[k].name, var_name) == 0) {
-                    printf("%c", table->chara[k].value);
-                    found = 1;
-                    break;
-                }
-            }
-
-            for(int k = 0; k < table->real_count; k++) {        // Print the value of real [float] variable
-                if(strcmp(table->decimal[k].name, var_name) == 0)  {
-                    printf("%g", table->decimal[k].value);
-                    found = 1;
-                    break;
-                }
-            }
-
-            for(int k = 0; k < table->string_count; k++) {      // Print the value of string [char str[]] variable  
-                if(strcmp(table->str[k].name, var_name) == 0) {
-                    printf("%s", table->str[k].value);
-                    found = 1;
-                    break;
-                }
-            }
-
-            for(int k = 0; k < table->bool_count; k++) {      // Print the value of bool [True | False] variable       
-                if(strcmp(table->truth[k].name, var_name) == 0) {
-                    printf("%s", table->truth[k].value ? "true" : "false");
-                    found = 1;
-                    break;
-                }
-            }
-
-            if(!found) {
+            Variable *var = find_variable(table, var_name);
+            if(var == NULL) {
                 error_ez(E_NAME_NOT_FOUND_PRINT, line_number, var_name, "\0", '\0');
                 exit(1);
+            }
+
+            switch(var->type) {
+                case TOK_WHOLE: printf("%d", var->value.whole); break;
+                case TOK_SYMBOL: printf("%c", var->value.symbol); break;
+                case TOK_REAL: printf("%g", var->value.real); break;
+                case TOK_STRING_TYPE: printf("%s", var->value.string); break;
+                case TOK_BOOL: printf("%s", var->value.boolean ? "true" : "false"); break;
+                default: break;
             }
 
             continue;
@@ -440,21 +356,13 @@ void repeat_ez(TokenList tokens, Context *ctx, SymbolTable *table) {
 //------------------------------------------ HELPER FUNCTIONS ------------------------------------------
 
 double get_value(char *token, SymbolTable *table, int line_number) {
+    Variable *var = find_variable(table, token);
 
-    for(int i = 0; i < table->whole_count; i++) {
-        if(strcmp(table->num[i].name, token) == 0) {
-            return (double)table->num[i].value;
-        }
-    }
+    if(var != NULL) {
+        if(var->type == TOK_WHOLE) return (double)var->value.whole;
+        if(var->type == TOK_REAL) return var->value.real;
 
-    for(int i = 0; i < table->real_count; i++) {
-        if(strcmp(table->decimal[i].name, token) == 0) {
-            return table->decimal[i].value;
-        }
-    }
-
-    for(int i = 0; i < table->bool_count; i++) {
-        if(strcmp(table->truth[i].name, token) == 0) {
+        if(var->type == TOK_BOOL) {
             error_ez(E_TYPE_INVALID_BOOL_OPERATION, line_number, "\0", "\0", '\0');
             exit(1);
         }
@@ -465,10 +373,10 @@ double get_value(char *token, SymbolTable *table, int line_number) {
 }
 
 char get_char_value(Token character, SymbolTable *table, int line_number) {
-    for(int i = 0; i < table->symbol_count; i++) {
-        if(strcmp(table->chara[i].name, character.text) == 0) {
-            return table->chara[i].value;
-        }
+    Variable *var = find_variable(table, character.text);
+
+    if(var != NULL && var->type == TOK_SYMBOL) {
+        return var->value.symbol;
     }
 
     error_ez(E_NAME_NOT_DEFINED, line_number, character.text, "\0", '\0');
@@ -476,10 +384,10 @@ char get_char_value(Token character, SymbolTable *table, int line_number) {
 }
 
 char *get_string_value(Token value, SymbolTable *table, int line_number) {
-    for(int i = 0; i < table->string_count; i++) {
-        if(strcmp(table->str[i].name, value.text) == 0) {
-            return table->str[i].value;
-        }
+    Variable *var = find_variable(table, value.text);
+
+    if(var != NULL && var->type == TOK_STRING_TYPE) {
+        return var->value.string;
     }
 
     error_ez(E_NAME_NOT_DEFINED, line_number, value.text, "\0", '\0');

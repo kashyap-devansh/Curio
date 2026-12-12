@@ -45,6 +45,6 @@ void assign_numeric_result(Token varToken, double result, SymbolTable *table, in
 
 int is_bool_variable(char *name, SymbolTable *table);
 
-void get_variable_value(Token left, Token right, double *v1, double *v2, char **s1, char **s2, SymbolTable *table, int line_number);
+void get_variable_value(Token *left, Token *right, double *v1, double *v2, char **s1, char **s2, SymbolTable *table, int line_number);
 
 #endif

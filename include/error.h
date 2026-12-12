@@ -71,7 +71,8 @@ typedef enum {
     //----- Runtime Errors (actual evaluatiion / operations issues) -----
     E_RUNTIME_DIV_BY_ZERO,
     E_RUNTIME_UNKNOWN_OPERATOR,
-    E_RUNTIME_STRING_OVERFLOW
+    E_RUNTIME_STRING_OVERFLOW,
+    E_RUNTIME_TOO_MANY_VARIABLES
 }ErrorCode;
 
 void error_ez(ErrorCode error_type, int line_number, const char *detail_1, const char *detail_2, char bad_char);

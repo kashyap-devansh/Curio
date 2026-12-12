@@ -323,5 +323,11 @@ void error_ez(ErrorCode error_type, int line_number, const char *detail_1, const
             exit(1);
             break;
         }
+
+        case E_RUNTIME_TOO_MANY_VARIABLES : {
+            printf("\n" DIVIDER "\nRUNTIME ERROR: Too many variables\nCODE: E-RUNTIME-TOO-MANY-VARIABLES\nMESSAGE: Variable limit reached. No more variables can be declared.\nLINE NUMBER: %d\n" DIVIDER "\n", line_number);
+            exit(1);
+            break;
+        }
     }
 }

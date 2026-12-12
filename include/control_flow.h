@@ -42,6 +42,6 @@ int evalute_comparison_srting(const char *v1, const char *v2, TokenType op, int 
 
 int evalute_logical_op(int left, int right, Token op, int *line_number);
 
-void resolve_value(Token token, double *out_num, int *found_num, const char **out_str, int *is_string, SymbolTable *table,int line_number);
+void resolve_value(const Token *token, double *out_num, int *found_num, const char **out_str, int *is_string, SymbolTable *table,int line_number);
 
 #endif

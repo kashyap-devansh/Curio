@@ -1,54 +1,32 @@
 #ifndef SYMBOL_TABLE_H
 #define SYMBOL_TABLE_H
 
+#include "tokenizer.h"
+#define MAX_VARIABLES 500
+
 //---------------------------------------------- DATA TYPES ---------------------------------
 
-typedef struct number{
+typedef struct Variable {
     char name[100];
-    int value;
-} whole;  // for integers
-
-typedef struct symbol{
-    char name[100];
-    char value;
-} symbol;  // for characters
-
-typedef struct real{
-    char name[100];
-    double value;
-} real;  // for float
-
-typedef struct string {
-    char name[100];
-    char value[400];
-} string;  // for strings
-
-typedef struct boolean {
-    char name[100];
-    short int value;
-} boolVar;  // for boolean
-
-#define bool boolVar
+    TokenType type;
+    union {
+        int whole; // for integers
+        double real; // for float
+        char symbol; // for char
+        char string[400]; // for strings
+        short boolean; // for bool
+    } value;
+} Variable;
 
 //---------------------------------------------- SYMBOL TABLE ---------------------------------
 
 typedef struct SymbolTable {
-    whole num[100];     // all whole [int] variables
-    int whole_count;
+    Variable vars[MAX_VARIABLES];
+    int count;
+} SymbolTable;
 
-    symbol chara[100];  // all symbol [char] variables
-    int symbol_count;
-
-    real decimal[100];  // all real [float] variables
-    int real_count;
-
-    string str[100];    // all string [char str[]] variables
-    int string_count;
-
-    bool truth[100];    // all bool [true | false] variables
-    int bool_count;
-} SymbolTable;  // holds every variable of the program in one place
-
-int variable_exists(char *name, SymbolTable *table);  // Function to check if the variable name already exists or not
+Variable *find_variable(SymbolTable *table, const char *name);
+Variable *add_variable(SymbolTable *table, const char *name, TokenType type);
+int variable_exists(const char *name, SymbolTable *table);  // Function to check if the variable name already exists or not
 
 #endif
