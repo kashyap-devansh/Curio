@@ -64,6 +64,30 @@ int is_keyword(const char *word, TokenType *out_type) {
     return 0;
 }
 
+// 1 if the '-' at this position is the sign of a negative number, 0 if it is the minus operator
+static int is_negative_sign(const char *line, int position, const TokenList *list) {
+    if(line[position] != '-' || !isdigit(line[position + 1])) {
+        return 0;       // a sign must be directly followed by a digit: -5
+    }
+
+    if(list->count == 0) {
+        return 1;       // nothing before it: -5 ...
+    }
+
+    switch(list->token[list->count - 1].type) {
+        case TOK_NUMBER:
+        case TOK_IDENTIFIER:
+        case TOK_STRING:
+        case TOK_CHAR:
+        case TOK_TRUE:
+        case TOK_FALSE:
+        case TOK_RBRACE:
+            return 0;   // after a value it is subtraction: 10-5, a -5
+        default:
+            return 1;   // after an operator, '=' or a keyword it is a sign: = -5, + -5, > -5, repeat -5
+    }
+}
+
 TokenList tokenize_line(const char *line) {
     TokenList list;
     list.count = 0;
@@ -116,7 +140,7 @@ TokenList tokenize_line(const char *line) {
             continue;
         }
 
-        if(isdigit(line[position]) || (line[position] == '-' && isdigit(line[position + 1]))) {      // Temp fix for -ve but need to change later
+        if(isdigit(line[position]) || is_negative_sign(line, position, &list)) {      // Tokenize numbers, with their '-' sign if they have one
             char number_text[100];
             int length = 0;
 
