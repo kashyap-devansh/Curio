@@ -18,6 +18,15 @@ Check which version you have with:
 
 ---
 
+## [0.7.0] - 2026-12-13
+
+### Added
+- A variable can now be joined with a string written in quotes on its right side: `set t = s + "!"`. Before, this always stopped with `E-SYNTAX-COMPLEX-EXPRESSION` because of a typo in the check.
+
+### Changed
+- About 2x faster on loops. Each variable name in the code now remembers which variable it is after the first time its line runs, so a line inside a loop no longer searches the variable table on every pass.
+- Tokens are passed to functions by pointer instead of being copied every time.
+
 ## [0.6.1] - 2026-12-13
 
 ### Fixed
@@ -109,6 +118,7 @@ First release.
 - Clear error messages with an error code and line number.
 - The MIT License and the README.
 
+[0.7.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.7.0
 [0.6.1]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.6.1
 [0.6.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.6.0
 [0.5.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.5.0
