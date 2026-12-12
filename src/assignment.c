@@ -960,6 +960,7 @@ void get_variable_value(Token *left, Token *right, double *out_left_number, doub
                 case TOK_REAL : *out_left_number = variable->value.real; *out_left_text = NULL; break;
                 case TOK_SYMBOL : *out_left_number = variable->value.symbol; *out_left_text = NULL; break;
                 case TOK_STRING_TYPE : *out_left_text = variable->value.string; break;
+                case TOK_BOOL : *out_left_number = variable->value.boolean; *out_left_text = NULL; break;
                 default : break;
             }
         }
@@ -992,6 +993,7 @@ void get_variable_value(Token *left, Token *right, double *out_left_number, doub
                 case TOK_REAL : *out_right_number = variable->value.real; *out_right_text = NULL; break;
                 case TOK_SYMBOL : *out_right_number = variable->value.symbol; *out_right_text = NULL; break;
                 case TOK_STRING_TYPE : *out_right_text = variable->value.string; break;
+                case TOK_BOOL : *out_right_number = variable->value.boolean; *out_right_text = NULL; break;
                 default : break;
             }
         }
