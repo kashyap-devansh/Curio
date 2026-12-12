@@ -36,6 +36,18 @@ Variable *find_variable(SymbolTable *table, const char *name) {
     return NULL;
 }
 
+// Finds the variable a name token refers to. The first time, it searches the table and the token remembers
+// the answer, so every later run of the same line skips the search.
+// This is safe because a variable never moves to another slot and is never deleted.
+Variable *find_token_variable(SymbolTable *table, const Token *token) {
+    if(token->variable == NULL) {
+        Token *changeable_token = (Token *)token;   // tokens are read-only everywhere else; only this remembered pointer is written
+        changeable_token->variable = find_variable(table, token->text);
+    }
+
+    return token->variable;
+}
+
 Variable *add_variable(SymbolTable *table, const char *name, TokenType type) {
     if(table->count >= MAX_VARIABLES) return NULL;
 

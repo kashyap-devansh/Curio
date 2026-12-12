@@ -278,7 +278,7 @@ set_kind_list find_set_kind(const TokenList *tokens) {
 
 void assign_literal(const Token *variable_token, const Token *value_token, SymbolTable *table, int line_number) {
 
-    Variable *target = find_variable(table, variable_token->text);
+    Variable *target = find_token_variable(table, variable_token);
 
     if(target == NULL) {
         error_ez(E_NAME_NOT_DEFINED, line_number, variable_token->text, "\0", '\0');
@@ -339,14 +339,14 @@ void assign_literal(const Token *variable_token, const Token *value_token, Symbo
 
 void assign_copy(const Token *variable_token, const Token *value_token, SymbolTable *table, int line_number) {
 
-    Variable *target = find_variable(table, variable_token->text);
+    Variable *target = find_token_variable(table, variable_token);
 
     if(target == NULL) {
         error_ez(E_NAME_NOT_DEFINED, line_number, variable_token->text, "\0", '\0');
         exit(1);
     }
 
-    Variable *source = find_variable(table, value_token->text);
+    Variable *source = find_token_variable(table, value_token);
 
     if(source == NULL) {
         error_ez(E_NAME_NOT_FOUND_VALUE, line_number, value_token->text, "\0", '\0');
@@ -421,7 +421,7 @@ void assign_copy(const Token *variable_token, const Token *value_token, SymbolTa
 
 void assign_literal_arithemitic_exp(const Token *variable_token, const Token *left, const Token *operator_token, const Token *right, SymbolTable *table, int line_number) {
 
-    Variable *target = find_variable(table, variable_token->text);
+    Variable *target = find_token_variable(table, variable_token);
 
     if(target != NULL && target->type == TOK_WHOLE) {
         int left_value = 0, right_value = 0;
@@ -573,11 +573,11 @@ void assign_variable_arithemitic_exp(const Token *variable_token, const Token *l
     Variable *right_variable = NULL;    // variable on the right of the operator, searched only once
 
     if(left->type != TOK_NUMBER) {       // a number can never be a variable name, so it is not searched
-        left_variable = find_variable(table, left->text);
+        left_variable = find_token_variable(table, left);
     }
 
     if(right->type != TOK_NUMBER) {
-        right_variable = find_variable(table, right->text);
+        right_variable = find_token_variable(table, right);
     }
 
     if((left_variable != NULL && left_variable->type == TOK_BOOL) || (right_variable != NULL && right_variable->type == TOK_BOOL)) {
@@ -585,7 +585,7 @@ void assign_variable_arithemitic_exp(const Token *variable_token, const Token *l
         exit(1);
     }
 
-    Variable *target = find_variable(table, variable_token->text);
+    Variable *target = find_token_variable(table, variable_token);
 
     if(target != NULL && target->type == TOK_WHOLE) {
 
@@ -785,7 +785,7 @@ void assign_variable_comparison(const Token *variable_token, const Token *left, 
 
     get_variable_value(left, right, &left_number, &right_number, &left_text, &right_text, table, line_number);
 
-    Variable *target = find_variable(table, variable_token->text);
+    Variable *target = find_token_variable(table, variable_token);
 
     if(target != NULL && target->type == TOK_BOOL) {
 
@@ -828,7 +828,7 @@ void assign_logical_exp(const Token *variable_token, const Token *left, const To
 
     get_variable_value(left, right, &left_number, &right_number, &left_text, &right_text, table, line_number);
 
-    Variable *target = find_variable(table, variable_token->text);
+    Variable *target = find_token_variable(table, variable_token);
 
     if(target != NULL && target->type == TOK_BOOL) {
 
@@ -859,13 +859,13 @@ void assign_not(const Token *variable_token, const Token *operand, SymbolTable *
 
     get_variable_value(operand, &no_second_operand, &operand_number, &unused_number, &operand_text, &unused_text, table, line_number);
 
-    Variable *target = find_variable(table, variable_token->text);
+    Variable *target = find_token_variable(table, variable_token);
 
     if(target != NULL && target->type == TOK_BOOL) {
 
         target_found = 1;
 
-        Variable *source = find_variable(table, operand->text);
+        Variable *source = find_token_variable(table, operand);
 
         if(source != NULL && source->type == TOK_STRING_TYPE) {
             target->value.boolean = !(strlen(source->value.string) > 0);
@@ -895,14 +895,14 @@ void assign_not(const Token *variable_token, const Token *operand, SymbolTable *
 
 void assign_negate(const Token *variable_token, const Token *operand, SymbolTable *table, int line_number) {
 
-    Variable *target = find_variable(table, variable_token->text);
+    Variable *target = find_token_variable(table, variable_token);
 
     if(target == NULL) {
         error_ez(E_NAME_NOT_DEFINED, line_number, variable_token->text, "\0", '\0');
         exit(1);
     }
 
-    Variable *operand_variable = find_variable(table, operand->text);
+    Variable *operand_variable = find_token_variable(table, operand);
 
     double value = get_value(operand_variable, operand->text, line_number);     // value of the variable after '-'
 
@@ -952,7 +952,7 @@ void get_variable_value(const Token *left, const Token *right, double *out_left_
 
     if(left_type == TOK_IDENTIFIER) {
 
-        Variable *variable = find_variable(table, left->text);
+        Variable *variable = find_token_variable(table, left);
 
         if(variable != NULL) {
             switch(variable->type) {
@@ -985,7 +985,7 @@ void get_variable_value(const Token *left, const Token *right, double *out_left_
 
     if(right_type == TOK_IDENTIFIER) {
 
-        Variable *variable = find_variable(table, right->text);
+        Variable *variable = find_token_variable(table, right);
 
         if(variable != NULL) {
             switch(variable->type) {

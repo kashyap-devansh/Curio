@@ -30,6 +30,7 @@ typedef struct SymbolTable {
 
 void init_table(SymbolTable *table);
 Variable *find_variable(SymbolTable *table, const char *name);
+Variable *find_token_variable(SymbolTable *table, const Token *token);    // Same as find_variable, but the token remembers the answer
 Variable *add_variable(SymbolTable *table, const char *name, TokenType type);
 int variable_exists(const char *name, SymbolTable *table);  // Function to check if the variable name already exists or not
 

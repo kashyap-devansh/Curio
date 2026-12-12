@@ -832,7 +832,7 @@ int get_repeat_value(const Token *count_token, SymbolTable *table, int line_numb
     if(count_token->type == TOK_NUMBER) return (int)count_token->number_value;
     
     if(count_token->type == TOK_IDENTIFIER) {
-        Variable *variable = find_variable(table, count_token->text);
+        Variable *variable = find_token_variable(table, count_token);
 
         if(variable != NULL && variable->type == TOK_WHOLE) {
             return variable->value.whole;
@@ -879,7 +879,7 @@ int resolve_bool_value(const Token *token, SymbolTable *table, int *line_number)
     }
 
     if(token->type == TOK_IDENTIFIER) {
-        Variable *variable = find_variable(table, token->text);
+        Variable *variable = find_token_variable(table, token);
 
         if(variable != NULL && variable->type == TOK_BOOL) {
             return variable->value.boolean;
@@ -961,7 +961,7 @@ void resolve_value(const Token *token, double *out_num, int *found_num, const ch
         return;
     }
     else if(token->type == TOK_IDENTIFIER) {
-        Variable *variable = find_variable(table, token->text);
+        Variable *variable = find_token_variable(table, token);
 
         if(variable != NULL) {
             switch(variable->type) {

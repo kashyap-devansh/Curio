@@ -128,7 +128,7 @@ void take_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
     const Token *data_type = &tokens->token[1];
     const Token *name = &tokens->token[2];
 
-    Variable *variable = find_variable(table, name->text);
+    Variable *variable = find_token_variable(table, name);
 
     if(variable == NULL) {
         error_ez(E_NAME_NOT_DEFINED_TAKE, line_number, "\0", "\0", '\0');

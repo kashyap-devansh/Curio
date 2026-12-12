@@ -9,6 +9,7 @@
 void add_token(TokenList *list, TokenType type, const char *text) {
     Token *new_token = &list->token[list->count++];
     new_token->type = type;
+    new_token->variable = NULL;
     strcpy(new_token->text, text);
 
     if(type == TOK_NUMBER) {    // convert the text to numbers now, so they are not converted again every time the line runs

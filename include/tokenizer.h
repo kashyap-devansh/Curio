@@ -71,6 +71,7 @@ typedef struct {
     TokenType type;
     char text[MAX_TOKEN_LENGTH];
     double number_value;    // TOK_NUMBER only: the number, converted from text once by the tokenizer
+    struct Variable *variable;  // names only: the variable this name refers to, remembered after the first lookup (NULL until then)
 } Token;
 
 typedef struct {
