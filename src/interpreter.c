@@ -54,6 +54,7 @@ void interpret(const TokenList *tokens, Context *ctx, SymbolTable *table) {
         case TOK_ELSE : skip_until_endif(ctx); return;
         case TOK_WHILE_LOOP : while_ez(tokens, ctx, table); return;
         case TOK_REPEAT_LOOP : repeat_ez(tokens, ctx, table); return;
+        default : break;        // other lines (blank lines, comments, ...) do nothing
     }
 }
 
