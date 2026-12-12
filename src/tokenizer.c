@@ -68,7 +68,11 @@ TokenList tokenize_line(const char *line) {
             position++;
             continue;
         }
- 
+
+        if(line[position] == '#') {     // Comment: ignore everything after '#'
+            break;
+        }
+
         if(line[position] == '\"') {       // Tokenize strings
             position++;
             
