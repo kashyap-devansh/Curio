@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <ctype.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "tokenizer.h"
@@ -8,6 +9,15 @@ void add_token(TokenList *list, TokenType type, const char *text) {
     Token *new_token = &list->token[list->count++];
     new_token->type = type;
     strcpy(new_token->text, text);
+
+    if(type == TOK_NUMBER) {    // convert the text to numbers now, so they are not converted again every time the line runs
+        new_token->whole_value = atoi(text);
+        new_token->real_value = atof(text);
+    }
+    else {
+        new_token->whole_value = 0;
+        new_token->real_value = 0.0;
+    }
 };
 
 static const Keyword keyword_table[] = {
