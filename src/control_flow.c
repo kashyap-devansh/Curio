@@ -8,6 +8,15 @@
 #include "tokenizer.h"
 #include "error.h"
 
+// 1 while the program still has lines after the current position
+static int has_next_line(const Context *ctx) {
+    return ctx->next_line < ctx->program->line_count;
+}
+
+// Gives the next line (already tokenized) and moves the position forward by one
+static const TokenList *read_next_line(Context *ctx) {
+    return &ctx->program->lines[ctx->next_line++].tokens;
+}
 
 //------------------------------------------ IF STATEMENTS FUNCTIONS ------------------------------------------
 
@@ -187,24 +196,23 @@ void handle_logical_if(const TokenList *tokens, Context *ctx, SymbolTable *table
 
 int skip_until_else_or_endif(Context *ctx) {
     int depth = 1;
-    char line[500];
 
-    while(fgets(line, sizeof(line), ctx->file)) {
+    while(has_next_line(ctx)) {
         (ctx->line_number)++;
 
-        TokenList t = tokenize_line(line);
+        const TokenList *t = read_next_line(ctx);
 
-        if(t.count == 0) continue;
+        if(t->count == 0) continue;
 
-        if(t.token[0].type == TOK_IF) {
+        if(t->token[0].type == TOK_IF) {
             depth++;
         }
 
-        if(t.token[0].type == TOK_END_IF) {
+        if(t->token[0].type == TOK_END_IF) {
             depth--;
         }
 
-        if(depth == 1 && t.token[0].type == TOK_ELSE) {
+        if(depth == 1 && t->token[0].type == TOK_ELSE) {
             return TOK_ELSE;
         }
 
@@ -218,17 +226,16 @@ int skip_until_else_or_endif(Context *ctx) {
 
 int skip_until_endif(Context *ctx) {
     int depth = 1;
-    char line[500];
 
-    while (fgets(line, sizeof(line), ctx->file)) {
+    while(has_next_line(ctx)) {
         (ctx->line_number)++;
 
-        TokenList t = tokenize_line(line);
-        if(t.count == 0) continue;
+        const TokenList *t = read_next_line(ctx);
+        if(t->count == 0) continue;
 
-        if(t.token[0].type == TOK_IF) depth++;
+        if(t->token[0].type == TOK_IF) depth++;
 
-        if(t.token[0].type == TOK_END_IF) depth--;
+        if(t->token[0].type == TOK_END_IF) depth--;
 
         if(depth == 0) return TOK_END_IF;
     }
@@ -240,7 +247,7 @@ int skip_until_endif(Context *ctx) {
 //------------------------------------------ WHILE STATEMENTS FUNCTIONS ------------------------------------------
 
 void handle_bool_while(const TokenList *tokens, Context *ctx, SymbolTable *table) {
-    long while_pos = ftell(ctx->file);
+    int while_pos = ctx->next_line;
     int while_line = ctx->line_number;
 
     while(1) {
@@ -267,31 +274,30 @@ void handle_bool_while(const TokenList *tokens, Context *ctx, SymbolTable *table
             return;
         }
 
-        char line[500];
         int depth = 1;
         int found_end = 0;
         int found_break = 0;
         int found_continue = 0;
 
-        while(fgets(line, sizeof(line), ctx->file)) {
+        while(has_next_line(ctx)) {
             (ctx->line_number)++;
 
-            TokenList t = tokenize_line(line);
-            if(t.count == 0) continue;
+            const TokenList *t = read_next_line(ctx);
+            if(t->count == 0) continue;
 
-            if(t.token[0].type == TOK_BREAK) {
+            if(t->token[0].type == TOK_BREAK) {
                 found_break = 1;
                 break;
             }
 
-            if(t.token[0].type == TOK_CONTINUE) {
+            if(t->token[0].type == TOK_CONTINUE) {
                 found_continue = 1;
                 break;
             }
 
-            if(t.token[0].type == TOK_WHILE_LOOP) depth++;
+            if(t->token[0].type == TOK_WHILE_LOOP) depth++;
 
-            if(t.token[0].type == TOK_END_WHILE) {
+            if(t->token[0].type == TOK_END_WHILE) {
                 depth--;
 
                 if (depth == 0) {
@@ -301,7 +307,7 @@ void handle_bool_while(const TokenList *tokens, Context *ctx, SymbolTable *table
                 continue;
             }
 
-            interpret(&t, line, ctx, table);
+            interpret(t, ctx, table);
         }
 
         if(found_break) {
@@ -321,7 +327,7 @@ void handle_bool_while(const TokenList *tokens, Context *ctx, SymbolTable *table
                 }
             } 
 
-            fseek(ctx->file, while_pos, SEEK_SET);
+            ctx->next_line = while_pos;
             ctx->line_number = while_line;
             continue;
         }
@@ -331,13 +337,13 @@ void handle_bool_while(const TokenList *tokens, Context *ctx, SymbolTable *table
             exit(1);
         }
 
-        fseek(ctx->file, while_pos, SEEK_SET);
+        ctx->next_line = while_pos;
         ctx->line_number = while_line;
     }
 }
 
 void handle_comparsion_while(const TokenList *tokens, Context *ctx, SymbolTable *table) {
-    long while_pos = ftell(ctx->file);
+    int while_pos = ctx->next_line;
     int while_line = ctx->line_number;
 
     while(1) {
@@ -383,32 +389,31 @@ void handle_comparsion_while(const TokenList *tokens, Context *ctx, SymbolTable 
             return;
         }
 
-        char line[500];
         int depth = 1;
         int found_end = 0;
         int found_break = 0;
         int found_continue = 0;
 
-        while(fgets(line, sizeof(line), ctx->file)) {
+        while(has_next_line(ctx)) {
             (ctx->line_number)++;
 
-            TokenList t = tokenize_line(line);
+            const TokenList *t = read_next_line(ctx);
 
-            if(t.count == 0) continue;
+            if(t->count == 0) continue;
 
-            if(t.token[0].type == TOK_BREAK) {
+            if(t->token[0].type == TOK_BREAK) {
                 found_break = 1;
                 break;
             }
 
-            if(t.token[0].type == TOK_CONTINUE) {
+            if(t->token[0].type == TOK_CONTINUE) {
                 found_continue = 1;
                 break;
             }
 
-            if(t.token[0].type == TOK_WHILE_LOOP) depth++;
+            if(t->token[0].type == TOK_WHILE_LOOP) depth++;
 
-            if(t.token[0].type == TOK_END_WHILE) {
+            if(t->token[0].type == TOK_END_WHILE) {
                 depth--;
 
                 if(depth == 0) {
@@ -418,7 +423,7 @@ void handle_comparsion_while(const TokenList *tokens, Context *ctx, SymbolTable 
                 continue;
             }
 
-            interpret(&t, line, ctx, table);
+            interpret(t, ctx, table);
         }
 
         if(found_break) {
@@ -439,20 +444,20 @@ void handle_comparsion_while(const TokenList *tokens, Context *ctx, SymbolTable 
                 }
             }
 
-            fseek(ctx->file, while_pos, SEEK_SET);
+            ctx->next_line = while_pos;
             ctx->line_number = while_line;
             continue;
         }
 
         if(!found_end) { error_ez(E_SYNTAX_WHILE_MISSING_END, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
-        fseek(ctx->file, while_pos, SEEK_SET);
+        ctx->next_line = while_pos;
         ctx->line_number = while_line;
     }
 }
 
 void handle_logical_while(const TokenList *tokens, Context *ctx, SymbolTable *table) {
-    long while_pos = ftell(ctx->file);
+    int while_pos = ctx->next_line;
     int while_line = ctx->line_number;
 
     while(1) {
@@ -528,32 +533,31 @@ void handle_logical_while(const TokenList *tokens, Context *ctx, SymbolTable *ta
             return;
         }
 
-        char line[500];
         int depth = 1;
         int found_end = 0;
         int found_break = 0;
         int found_continue = 0;
 
-        while(fgets(line, sizeof(line), ctx->file)) {
+        while(has_next_line(ctx)) {
             (ctx->line_number)++;
 
-            TokenList t = tokenize_line(line);
+            const TokenList *t = read_next_line(ctx);
 
-            if(t.count == 0) continue;
+            if(t->count == 0) continue;
 
-            if(t.token[0].type == TOK_BREAK) {
+            if(t->token[0].type == TOK_BREAK) {
                 found_break = 1;
                 break;
             }
 
-            if(t.token[0].type == TOK_CONTINUE) {
+            if(t->token[0].type == TOK_CONTINUE) {
                 found_continue = 1;
                 break;
             }
             
-            if(t.token[0].type == TOK_WHILE_LOOP) depth++;
+            if(t->token[0].type == TOK_WHILE_LOOP) depth++;
 
-            if(t.token[0].type == TOK_END_WHILE) {
+            if(t->token[0].type == TOK_END_WHILE) {
                 depth--;
 
                 if(depth == 0) {
@@ -563,7 +567,7 @@ void handle_logical_while(const TokenList *tokens, Context *ctx, SymbolTable *ta
                 continue;
             }
 
-            interpret(&t, line, ctx, table);
+            interpret(t, ctx, table);
         }
 
         if(found_break) {
@@ -584,42 +588,41 @@ void handle_logical_while(const TokenList *tokens, Context *ctx, SymbolTable *ta
                 }
             }
 
-            fseek(ctx->file, while_pos, SEEK_SET);
+            ctx->next_line = while_pos;
             ctx->line_number = while_line;
             continue;
         }
 
         if(!found_end) { error_ez(E_SYNTAX_WHILE_MISSING_END, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
-        fseek(ctx->file, while_pos, SEEK_SET);
+        ctx->next_line = while_pos;
         ctx->line_number = while_line;
     }
 }
 
 int skip_until_endwhile(Context *ctx) {
     int depth = 1;
-    char line[500];
-    long pos;
+    int pos;
 
     while (1) {
-        pos = ftell(ctx->file);
+        pos = ctx->next_line;
 
-        if (!fgets(line, sizeof(line), ctx->file))
+        if (!has_next_line(ctx))
             return -1;
 
         (ctx->line_number)++;
 
-        TokenList t = tokenize_line(line);
-        if (t.count == 0) continue;
+        const TokenList *t = read_next_line(ctx);
+        if (t->count == 0) continue;
 
-        if (t.token[0].type == TOK_WHILE_LOOP)
+        if (t->token[0].type == TOK_WHILE_LOOP)
             depth++;
 
-        if (t.token[0].type == TOK_END_WHILE) {
+        if (t->token[0].type == TOK_END_WHILE) {
             depth--;
 
             if (depth == 0) {
-                fseek(ctx->file, pos, SEEK_SET);
+                ctx->next_line = pos;
                 (ctx->line_number)--;
                 return TOK_END_WHILE;
             }
@@ -631,7 +634,7 @@ int skip_until_endwhile(Context *ctx) {
 //------------------------------------------ REPEAT STATEMENTS FUNCTIONS ------------------------------------------
 
 void handle_simple_repeat(const TokenList *tokens, Context *ctx, SymbolTable *table) {
-    long repeat_pos = ftell(ctx->file);
+    int repeat_pos = ctx->next_line;
     int repeat_line = ctx->line_number;
     int found_break = 0;
     
@@ -656,35 +659,34 @@ void handle_simple_repeat(const TokenList *tokens, Context *ctx, SymbolTable *ta
 
     for(int iteration = 0; iteration < value; iteration++) {
 
-        fseek(ctx->file, repeat_pos, SEEK_SET);
+        ctx->next_line = repeat_pos;
         ctx->line_number = repeat_line;
 
-        char line[500];
         int found_end = 0;
         int found_continue = 0;
 
-        while(fgets(line, sizeof(line), ctx->file)) {
+        while(has_next_line(ctx)) {
             (ctx->line_number)++;
 
-            TokenList t = tokenize_line(line);
-            if(t.count == 0) continue;
+            const TokenList *t = read_next_line(ctx);
+            if(t->count == 0) continue;
 
-            if(t.token[0].type == TOK_BREAK) {
+            if(t->token[0].type == TOK_BREAK) {
                 found_break = 1;
                 break;
             }
 
-            if(t.token[0].type == TOK_CONTINUE) {
+            if(t->token[0].type == TOK_CONTINUE) {
                 found_continue = 1;
                 break;
             }
 
-            if(t.token[0].type == TOK_END_REPEAT) {
+            if(t->token[0].type == TOK_END_REPEAT) {
                 found_end = 1;
                 break;
             }
 
-            interpret(&t, line, ctx, table);
+            interpret(t, ctx, table);
         }
 
         if(found_break) break;
@@ -713,7 +715,7 @@ void handle_simple_repeat(const TokenList *tokens, Context *ctx, SymbolTable *ta
 }
 
 void handle_arthmetic_repeat(const TokenList *tokens, Context *ctx, SymbolTable *table) {
-    long repeat_pos = ftell(ctx->file);
+    int repeat_pos = ctx->next_line;
     int repeat_line = ctx->line_number;
     int found_break = 0;
     
@@ -751,35 +753,34 @@ void handle_arthmetic_repeat(const TokenList *tokens, Context *ctx, SymbolTable 
 
     for(int iteration = 0; iteration < value; iteration++) {
 
-        fseek(ctx->file, repeat_pos, SEEK_SET);
+        ctx->next_line = repeat_pos;
         ctx->line_number = repeat_line;
 
-        char line[500];
         int found_end = 0;
         int found_continue = 0;
 
-        while(fgets(line, sizeof(line), ctx->file)) {
+        while(has_next_line(ctx)) {
             (ctx->line_number)++;
 
-            TokenList t = tokenize_line(line);
-            if(t.count == 0) continue;
+            const TokenList *t = read_next_line(ctx);
+            if(t->count == 0) continue;
 
-            if(t.token[0].type == TOK_BREAK) {
+            if(t->token[0].type == TOK_BREAK) {
                 found_break = 1;
                 break;
             }
 
-            if(t.token[0].type == TOK_CONTINUE) {
+            if(t->token[0].type == TOK_CONTINUE) {
                 found_continue = 1;
                 break;
             }
 
-            if(t.token[0].type == TOK_END_REPEAT) {
+            if(t->token[0].type == TOK_END_REPEAT) {
                 found_end = 1;
                 break;
             }
 
-            interpret(&t, line, ctx, table);
+            interpret(t, ctx, table);
         }
 
         if(found_break) break;
@@ -809,18 +810,17 @@ void handle_arthmetic_repeat(const TokenList *tokens, Context *ctx, SymbolTable 
 
 int skip_until_endrepeat(Context *ctx) {
     int depth = 1;
-    char line[500];
 
-    while(fgets(line, sizeof(line), ctx->file)) {
+    while(has_next_line(ctx)) {
         (ctx->line_number)++;
 
-        TokenList t = tokenize_line(line);
+        const TokenList *t = read_next_line(ctx);
 
-        if(t.count == 0) continue;;
+        if(t->count == 0) continue;;
 
-        if(t.token[0].type == TOK_REPEAT_LOOP) depth++;
+        if(t->token[0].type == TOK_REPEAT_LOOP) depth++;
 
-        if(t.token[0].type == TOK_END_REPEAT) depth--;
+        if(t->token[0].type == TOK_END_REPEAT) depth--;
 
         if(depth == 0) return TOK_END_REPEAT;
     }
@@ -845,18 +845,17 @@ int get_repeat_value(Token value, SymbolTable *table, int line_number) {
 }
 
 int control_loop(Context *ctx, TokenType loop) {
-    char line[500];
 
-    while(fgets(line, sizeof(line), ctx->file)) {
+    while(has_next_line(ctx)) {
         (ctx->line_number)++;
 
-        TokenList t = tokenize_line(line);
+        const TokenList *t = read_next_line(ctx);
 
-        if(t.count == 0) continue;
+        if(t->count == 0) continue;
 
-        if(t.token[0].type == TOK_END_REPEAT && loop == TOK_REPEAT_LOOP) return TOK_END_REPEAT;
+        if(t->token[0].type == TOK_END_REPEAT && loop == TOK_REPEAT_LOOP) return TOK_END_REPEAT;
 
-        if(t.token[0].type == TOK_END_WHILE && loop == TOK_WHILE_LOOP) return TOK_END_WHILE;
+        if(t->token[0].type == TOK_END_WHILE && loop == TOK_WHILE_LOOP) return TOK_END_WHILE;
     }
 
     return -1;

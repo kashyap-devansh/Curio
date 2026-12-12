@@ -329,5 +329,11 @@ void error_ez(ErrorCode error_type, int line_number, const char *detail_1, const
             exit(1);
             break;
         }
+
+        case E_RUNTIME_OUT_OF_MEMORY : {
+            printf("\n" DIVIDER "\nRUNTIME ERROR: Out of memory\nCODE: E-RUNTIME-OUT-OF-MEMORY\nMESSAGE: Not enough memory to load the program.\nLINE NUMBER: %d\n" DIVIDER "\n", line_number);
+            exit(1);
+            break;
+        }
     }
 }

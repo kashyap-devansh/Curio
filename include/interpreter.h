@@ -8,7 +8,7 @@
 #include "context.h"
 
 // Function to dispatch execution based on the first token
-void interpret(const TokenList *tokens, const char *line, Context *ctx, SymbolTable *table);
+void interpret(const TokenList *tokens, Context *ctx, SymbolTable *table);
 
 // Function to Make [declare] the variable
 void make_ez(const TokenList *tokens, int line_number, SymbolTable *table);

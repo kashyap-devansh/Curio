@@ -6,6 +6,7 @@
 #include "symbol_table.h"
 #include "tokenizer.h"
 #include "control_flow.h"
+#include "program.h"
 #include "error.h"
 
 int main(int argc, char *argv[]) {
@@ -28,38 +29,35 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
+    Program program;
+    load_program(file, &program);    // read and tokenize the whole file once
+
+    fclose(file);
+
     Context ctx;
 
-    ctx.file = file;
+    ctx.program = &program;
+    ctx.next_line = 0;
     ctx.line_number = 1;
 
     static SymbolTable table;
     init_table(&table);
-    
-    char line[500];
 
     //----------------------------------------------------- Interpreter Loop --------------------------------------------------------    
-    while(fgets(line, sizeof(line), ctx.file)) {
-        line[strcspn(line, "\n")] = '\0';
+    while(ctx.next_line < program.line_count) {
+        const ProgramLine *current_line = &program.lines[ctx.next_line++];
 
-        if(line[0] == '#') {
+        if(current_line->is_comment_or_blank) {
             ctx.line_number++;
             continue;
         }
 
-        if(strlen(line) == 0) {
-            ctx.line_number++;
-            continue;
-        }
-
-        TokenList tokens = tokenize_line(line);
-
-        interpret(&tokens, line, &ctx, &table);
+        interpret(&current_line->tokens, &ctx, &table);
 
         ctx.line_number++;
     }
     
-    fclose(file);
+    free_program(&program);
 
     return 0;
 }

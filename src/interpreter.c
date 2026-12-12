@@ -44,7 +44,7 @@ char *operators[] = {"+", "-", "*", "/", "%", "="};
 //------------------------------------------ CORE STATEMENTS FUNCTIONS ------------------------------------------
 
 // Function to Dispatch execution based on the first token
-void interpret(const TokenList *tokens, const char *line, Context *ctx, SymbolTable *table) {
+void interpret(const TokenList *tokens, Context *ctx, SymbolTable *table) {
     TokenType first = tokens->token[0].type;
 
     switch(tokens->token[0].type) {

@@ -1,0 +1,46 @@
+#include <stdlib.h>
+#include <string.h>
+
+#include "program.h"
+#include "error.h"
+
+#define MAX_LINE_LENGTH 500
+#define FIRST_CAPACITY 64
+
+// Reads the whole .cuo file once and tokenizes every line, so loops never have to read or tokenize a line again
+void load_program(FILE *source_file, Program *program) {
+    char line_text[MAX_LINE_LENGTH];
+    int capacity = 0;
+
+    program->lines = NULL;
+    program->line_count = 0;
+
+    while(fgets(line_text, sizeof(line_text), source_file)) {
+        if(program->line_count == capacity) {      // array is full: make it twice as big
+            int bigger_capacity = (capacity == 0) ? FIRST_CAPACITY : capacity * 2;
+            ProgramLine *bigger_lines = realloc(program->lines, bigger_capacity * sizeof(ProgramLine));
+
+            if(bigger_lines == NULL) {
+                error_ez(E_RUNTIME_OUT_OF_MEMORY, program->line_count + 1, NULL, NULL, '\0');
+                exit(1);
+            }
+
+            program->lines = bigger_lines;
+            capacity = bigger_capacity;
+        }
+
+        line_text[strcspn(line_text, "\n")] = '\0';
+
+        ProgramLine *new_line = &program->lines[program->line_count++];
+
+        new_line->is_comment_or_blank = (line_text[0] == '#' || line_text[0] == '\0');
+        new_line->tokens = tokenize_line(line_text);
+    }
+}
+
+void free_program(Program *program) {
+    free(program->lines);
+
+    program->lines = NULL;
+    program->line_count = 0;
+}
