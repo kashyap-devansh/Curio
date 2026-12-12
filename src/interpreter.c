@@ -114,6 +114,11 @@ void set_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
             assign_not(tokens->token[1], tokens->token[4], table, line_number);
             return;
         }
+
+        if(is_negate_exp(tokens) == ASSIGN_OK) {
+            assign_negate(tokens->token[1], tokens->token[4], table, line_number);
+            return;
+        }
     }
 
     if(tokens->count == 7 && tokens->token[6].type == TOK_END) {

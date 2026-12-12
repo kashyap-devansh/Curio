@@ -27,6 +27,8 @@ assign_check_list is_logical_exp(const TokenList *tokens);
 
 assign_check_list is_not_exp(const TokenList *tokens);
 
+assign_check_list is_negate_exp(const TokenList *tokens);
+
 void assign_literal(Token variable_token, Token value_token, SymbolTable *table, int line_number);
 
 void assign_copy(Token variable_token, Token value_token, SymbolTable *table, int line_number);
@@ -40,6 +42,8 @@ void assign_variable_comparison(Token variable_token, Token left, Token operator
 void assign_logical_exp(Token variable_token, Token left, Token operator_token, Token right, SymbolTable *table, int line_number);
 
 void assign_not(Token variable_token, Token operand, SymbolTable *table, int line_number);
+
+void assign_negate(Token variable_token, Token operand, SymbolTable *table, int line_number);
 
 void assign_numeric_result(Token variable_token, double result, SymbolTable *table, int line_number);
 

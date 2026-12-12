@@ -188,7 +188,35 @@ assign_check_list is_not_exp(const TokenList *tokens) {
 
     if(operand_type == TOK_IDENTIFIER || operand_type == TOK_NUMBER || operand_type == TOK_CHAR || operand_type == TOK_STRING) {
         return ASSIGN_OK;
-    } 
+    }
+
+    return ASSIGN_NOT;
+}
+
+assign_check_list is_negate_exp(const TokenList *tokens) {
+
+    if(tokens->count != 6) {
+        return ASSIGN_NOT;
+    }
+
+    if(tokens->token[2].type != TOK_EQUAL) {
+        return EQUAL_NOT;
+    }
+
+    if(tokens->token[5].type != TOK_END) {
+        return ASSIGN_NOT;
+    }
+
+    TokenType operator_type = tokens->token[3].type;
+    TokenType operand_type = tokens->token[4].type;
+
+    if(operator_type != TOK_MINUS) {
+        return ASSIGN_NOT;
+    }
+
+    if(operand_type == TOK_IDENTIFIER) {
+        return ASSIGN_OK;
+    }
 
     return ASSIGN_NOT;
 }
@@ -794,6 +822,43 @@ void assign_not(Token variable_token, Token operand, SymbolTable *table, int lin
 
     if(!target_found) {
         error_ez(E_NAME_NOT_DEFINED, line_number, variable_token.text, NULL, '\0');
+        exit(1);
+    }
+}
+
+void assign_negate(Token variable_token, Token operand, SymbolTable *table, int line_number) {
+
+    if(!variable_exists(variable_token.text, table)) {
+        error_ez(E_NAME_NOT_DEFINED, line_number, variable_token.text, "\0", '\0');
+        exit(1);
+    }
+
+    double value = get_value(operand.text, table, line_number);     // value of the variable after '-'
+
+    Variable *target = find_variable(table, variable_token.text);
+
+    if(target->type == TOK_WHOLE) {
+        target->value.whole = -(int)value;
+        return;
+    }
+
+    if(target->type == TOK_REAL) {
+        target->value.real = -value;
+        return;
+    }
+
+    if(target->type == TOK_SYMBOL) {
+        error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, operand.text, variable_token.text, '\0');
+        exit(1);
+    }
+
+    if(target->type == TOK_STRING_TYPE) {
+        error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0');
+        exit(1);
+    }
+
+    if(target->type == TOK_BOOL) {
+        error_ez(E_TYPE_INVALID_BOOL_OPERATION, line_number, "\0", "\0", '\0');
         exit(1);
     }
 }
