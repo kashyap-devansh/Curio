@@ -18,6 +18,18 @@ Check which version you have with:
 
 ---
 
+## [0.6.1] - 2026-12-13
+
+### Fixed
+- Going over a limit no longer overflows memory (which could crash Curio or silently corrupt data). Curio now stops with a clear error instead:
+  - `E-FILE-LINE-TOO-LONG`: a line has more than 499 characters. Before, a longer line was silently cut into two lines.
+  - `E-TOKEN-TOO-MANY-TOKENS`: a line has more than 199 words, numbers and symbols.
+  - `E-TOKEN-TOO-LONG`: a string, name or number has more than 99 characters.
+- Building with `-Wall` no longer shows 39 `-Wswitch` warnings.
+
+### Note
+- Strings longer than 99 characters, like a long `print "..."`, now give `E-TOKEN-TOO-LONG`. Before, they could seem to work while writing past the end of their memory. Split a long message into several `print` lines.
+
 ## [0.6.0] - 2026-12-13
 
 ### Added
@@ -97,6 +109,7 @@ First release.
 - Clear error messages with an error code and line number.
 - The MIT License and the README.
 
+[0.6.1]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.6.1
 [0.6.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.6.0
 [0.5.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.5.0
 [0.4.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.4.0
