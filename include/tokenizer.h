@@ -69,8 +69,7 @@ typedef enum {
 typedef struct {
     TokenType type;
     char text[100];
-    int whole_value;    // TOK_NUMBER only: the number as a whole [int], converted once by the tokenizer
-    double real_value;  // TOK_NUMBER only: the number as a real [double], converted once by the tokenizer
+    double number_value;    // TOK_NUMBER only: the number, converted from text once by the tokenizer
 } Token;
 
 typedef struct {

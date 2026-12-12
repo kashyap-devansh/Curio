@@ -11,12 +11,10 @@ void add_token(TokenList *list, TokenType type, const char *text) {
     strcpy(new_token->text, text);
 
     if(type == TOK_NUMBER) {    // convert the text to numbers now, so they are not converted again every time the line runs
-        new_token->whole_value = atoi(text);
-        new_token->real_value = atof(text);
+        new_token->number_value = atof(text);
     }
     else {
-        new_token->whole_value = 0;
-        new_token->real_value = 0.0;
+        new_token->number_value = 0.0;
     }
 };
 

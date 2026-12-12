@@ -829,7 +829,7 @@ int skip_until_endrepeat(Context *ctx) {
 }
 
 int get_repeat_value(Token count_token, SymbolTable *table, int line_number) {
-    if(count_token.type == TOK_NUMBER) return count_token.whole_value;
+    if(count_token.type == TOK_NUMBER) return (int)count_token.number_value;
     
     if(count_token.type == TOK_IDENTIFIER) {
         Variable *variable = find_variable(table, count_token.text);
@@ -868,7 +868,7 @@ int resolve_bool_value(Token token, SymbolTable *table, int *line_number) {
     int bool_value = 0;
 
     if(token.type == TOK_NUMBER) {
-        bool_value = token.real_value;
+        bool_value = token.number_value;
 
         if(!(bool_value == 0 || bool_value == 1)) {
             error_ez(E_TYPE_INVALID_NUMERIC_BOOL, *line_number, "\0", "\0", '\0');
@@ -941,7 +941,7 @@ void resolve_value(const Token *token, double *out_num, int *found_num, const ch
         return;
     }
     else if(token->type == TOK_NUMBER) {
-        *out_num = token->real_value;
+        *out_num = token->number_value;
         *found_num = 1;
         return;
     }

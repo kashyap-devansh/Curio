@@ -203,7 +203,7 @@ void assign_literal(Token variable_token, Token value_token, SymbolTable *table,
     Variable *target = find_variable(table, variable_token.text);
 
     if(target->type == TOK_WHOLE) {
-        if(value_token.type == TOK_NUMBER) { target->value.whole = value_token.whole_value; return; }
+        if(value_token.type == TOK_NUMBER) { target->value.whole = (int)value_token.number_value; return; }
         if(value_token.type == TOK_CHAR) { target->value.whole = (int)value_token.text[0]; return; }
 
         error_ez(E_TYPE_ASSIGN_WHOLE, line_number, value_token.text, variable_token.text, '\0');
@@ -211,7 +211,7 @@ void assign_literal(Token variable_token, Token value_token, SymbolTable *table,
     }
 
     if(target->type == TOK_REAL) {
-        if(value_token.type == TOK_NUMBER) { target->value.real = value_token.real_value; return; }
+        if(value_token.type == TOK_NUMBER) { target->value.real = value_token.number_value; return; }
         if(value_token.type == TOK_CHAR) { target->value.real = (double)value_token.text[0]; return; }
 
         error_ez(E_TYPE_ASSIGN_REAL, line_number, value_token.text, variable_token.text, '\0');
@@ -220,7 +220,7 @@ void assign_literal(Token variable_token, Token value_token, SymbolTable *table,
 
     if(target->type == TOK_SYMBOL) {
         if(value_token.type == TOK_CHAR) { target->value.symbol = value_token.text[0]; return; }
-        if(value_token.type == TOK_NUMBER) { target->value.symbol = (char)value_token.whole_value; return; }
+        if(value_token.type == TOK_NUMBER) { target->value.symbol = (char)(int)value_token.number_value; return; }
 
         error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, value_token.text, variable_token.text, '\0');
         exit(1);
@@ -342,10 +342,10 @@ void assign_literal_arithemitic_exp(Token variable_token, Token left, Token oper
     if(target != NULL && target->type == TOK_WHOLE) {
         int left_value = 0, right_value = 0;
 
-        if(left.type == TOK_NUMBER) left_value = left.whole_value;
+        if(left.type == TOK_NUMBER) left_value = (int)left.number_value;
         else if(left.type == TOK_CHAR) left_value = (int)left.text[0];
 
-        if(right.type == TOK_NUMBER) right_value = right.whole_value;
+        if(right.type == TOK_NUMBER) right_value = (int)right.number_value;
         else if(right.type == TOK_CHAR) right_value = (int)right.text[0];
 
         switch(operator_token.type) {
@@ -381,10 +381,10 @@ void assign_literal_arithemitic_exp(Token variable_token, Token left, Token oper
     if(target != NULL && target->type == TOK_REAL) {
         double left_value = 0.0, right_value = 0.0;
 
-        if(left.type == TOK_NUMBER) left_value = left.real_value;
+        if(left.type == TOK_NUMBER) left_value = left.number_value;
         else if(left.type == TOK_CHAR) left_value = (double)left.text[0];
 
-        if(right.type == TOK_NUMBER) right_value = right.real_value;
+        if(right.type == TOK_NUMBER) right_value = right.number_value;
         else if(right.type == TOK_CHAR) right_value = (double)right.text[0];
 
         switch(operator_token.type) {
@@ -413,10 +413,10 @@ void assign_literal_arithemitic_exp(Token variable_token, Token left, Token oper
         int left_value = 0, right_value = 0;
 
         if(left.type == TOK_CHAR) left_value = (unsigned char)left.text[0];
-        else if(left.type == TOK_NUMBER) left_value = (unsigned char)left.whole_value;
+        else if(left.type == TOK_NUMBER) left_value = (unsigned char)(int)left.number_value;
 
         if(right.type == TOK_CHAR) right_value = (unsigned char)right.text[0];
-        else if(right.type == TOK_NUMBER) right_value = (unsigned char)right.whole_value;
+        else if(right.type == TOK_NUMBER) right_value = (unsigned char)(int)right.number_value;
 
         unsigned char result;
 
@@ -497,14 +497,14 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
         double left_value = 0.0, right_value = 0.0;
 
         if(left.type == TOK_NUMBER) {
-            left_value = left.real_value;
+            left_value = left.number_value;
         }
         else {
             left_value = get_value(left.text, table, line_number);
         }
 
         if(right.type == TOK_NUMBER) {
-            right_value = right.real_value;
+            right_value = right.number_value;
         }
         else {
             right_value = get_value(right.text, table, line_number);
@@ -548,14 +548,14 @@ void assign_variable_arithemitic_exp(Token variable_token, Token left, Token ope
         double left_value = 0.0, right_value = 0.0;
 
         if(left.type == TOK_NUMBER) {
-            left_value = left.real_value;
+            left_value = left.number_value;
         }
         else {
             left_value = get_value(left.text, table, line_number);
         }
 
         if(right.type == TOK_NUMBER) {
-            right_value = right.real_value;
+            right_value = right.number_value;
         }
         else {
             right_value = get_value(right.text, table, line_number);
@@ -803,7 +803,7 @@ void get_variable_value(Token *left, Token *right, double *out_left_number, doub
     TokenType right_type = right->type;
 
     if(left_type == TOK_NUMBER) {
-        *out_left_number = left->real_value;
+        *out_left_number = left->number_value;
         *out_left_text = NULL;
     }
 
@@ -835,7 +835,7 @@ void get_variable_value(Token *left, Token *right, double *out_left_number, doub
     }
 
     if(right_type == TOK_NUMBER) {
-        *out_right_number = right->real_value;
+        *out_right_number = right->number_value;
         *out_right_text = NULL;
     }
 
