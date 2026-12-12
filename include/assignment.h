@@ -11,6 +11,21 @@ typedef enum {
     EQUAL_NOT
 } assign_check_list;
 
+typedef enum {
+    SET_NOT_CHECKED,            // the line is not a 'set' line
+    SET_COPY,                   // set x = y
+    SET_LITERAL,                // set x = 5
+    SET_NOT,                    // set x = ! y
+    SET_NEGATE,                 // set x = -y
+    SET_VARIABLE_ARITHMETIC,    // set x = a + b   or   set x = a + 1
+    SET_LITERAL_ARITHMETIC,     // set x = 1 + 2
+    SET_COMPARISON,             // set b = a < 5
+    SET_LOGICAL,                // set b = a && c
+    SET_COMPLEX                 // none of the above
+} set_kind_list;
+
+set_kind_list find_set_kind(const TokenList *tokens);    // Finds which kind of 'set' a line is, once, when the program is loaded
+
 assign_check_list is_literal_assignment(const TokenList *tokens);
 
 assign_check_list is_variable_copy(const TokenList *tokens);

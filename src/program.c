@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "program.h"
+#include "assignment.h"
 #include "error.h"
 
 #define MAX_LINE_LENGTH 500
@@ -35,6 +36,11 @@ void load_program(FILE *source_file, Program *program) {
 
         new_line->is_comment_or_blank = (line_text[0] == '#' || line_text[0] == '\0');
         new_line->tokens = tokenize_line(line_text);
+        new_line->tokens.set_kind = SET_NOT_CHECKED;
+
+        if(new_line->tokens.token[0].type == TOK_SET) {     // find the kind of 'set' now, so set_ez doesn't work it out every time the line runs
+            new_line->tokens.set_kind = find_set_kind(&new_line->tokens);
+        }
     }
 }
 

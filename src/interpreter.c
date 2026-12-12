@@ -99,54 +99,17 @@ void set_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
         exit(1);
     }
     
-    if(is_variable_copy(tokens) == ASSIGN_OK) {
-        assign_copy(tokens->token[1], tokens->token[3], table, line_number);
-        return;
-    }
-    
-    if(is_literal_assignment(tokens) == ASSIGN_OK) {
-        assign_literal(tokens->token[1], tokens->token[3], table, line_number);
-        return;
-    }
-
-    if(tokens->count == 6 && tokens->token[5].type == TOK_END) {
-        if(is_not_exp(tokens) == ASSIGN_OK) {
-            assign_not(tokens->token[1], tokens->token[4], table, line_number);
-            return;
-        }
-
-        if(is_negate_exp(tokens) == ASSIGN_OK) {
-            assign_negate(tokens->token[1], tokens->token[4], table, line_number);
-            return;
-        }
-    }
-
-    if(tokens->count == 7 && tokens->token[6].type == TOK_END) {
-
-        if(is_arithmetic_exp_copy(tokens) == ASSIGN_OK) {
-            assign_variable_arithemitic_exp(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number);
-            return;
-        }
-
-        if(is_literal_arithmetic_exp(tokens) == ASSIGN_OK) {
-            assign_literal_arithemitic_exp(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number);
-            return;
-        }
-
-        if(is_mixed_arthmetic_exp(tokens) == ASSIGN_OK) {
-            assign_variable_arithemitic_exp(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number);
-            return;
-        }
-
-        if(is_variable_comparison_exp(tokens) == ASSIGN_OK) {
-            assign_variable_comparison(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number);
-            return;
-        }
-
-        if(is_logical_exp(tokens) == ASSIGN_OK) {
-            assign_logical_exp(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number);
-            return;
-        }
+    // set_kind was found once by find_set_kind when the program was loaded, so the checks don't run again here
+    switch(tokens->set_kind) {
+        case SET_COPY : assign_copy(tokens->token[1], tokens->token[3], table, line_number); return;
+        case SET_LITERAL : assign_literal(tokens->token[1], tokens->token[3], table, line_number); return;
+        case SET_NOT : assign_not(tokens->token[1], tokens->token[4], table, line_number); return;
+        case SET_NEGATE : assign_negate(tokens->token[1], tokens->token[4], table, line_number); return;
+        case SET_VARIABLE_ARITHMETIC : assign_variable_arithemitic_exp(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number); return;
+        case SET_LITERAL_ARITHMETIC : assign_literal_arithemitic_exp(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number); return;
+        case SET_COMPARISON : assign_variable_comparison(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number); return;
+        case SET_LOGICAL : assign_logical_exp(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number); return;
+        default : break;
     }
 
     error_ez(E_SYNTAX_COMPLEX_EXPRESSION, line_number, "\0", "\0", '\0');

@@ -75,6 +75,7 @@ typedef struct {
 typedef struct {
     Token token[MAX_TOKENS];
     int count;
+    int set_kind;       // 'set' lines only: which kind of set it is (set_kind_list in assignment.h), found once when the program is loaded
 } TokenList;
 
 typedef struct {

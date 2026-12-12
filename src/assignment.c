@@ -221,6 +221,61 @@ assign_check_list is_negate_exp(const TokenList *tokens) {
     return ASSIGN_NOT;
 }
 
+// Runs the checks above in the same order set_ez used to, but only once per line, when the program is loaded
+set_kind_list find_set_kind(const TokenList *tokens) {
+
+    if(tokens->count < 5) {
+        return SET_COMPLEX;     // set_ez shows the error for this line
+    }
+
+    if(tokens->token[2].type != TOK_EQUAL) {
+        return SET_COMPLEX;     // set_ez shows the error for this line
+    }
+
+    if(is_variable_copy(tokens) == ASSIGN_OK) {
+        return SET_COPY;
+    }
+
+    if(is_literal_assignment(tokens) == ASSIGN_OK) {
+        return SET_LITERAL;
+    }
+
+    if(tokens->count == 6 && tokens->token[5].type == TOK_END) {
+        if(is_not_exp(tokens) == ASSIGN_OK) {
+            return SET_NOT;
+        }
+
+        if(is_negate_exp(tokens) == ASSIGN_OK) {
+            return SET_NEGATE;
+        }
+    }
+
+    if(tokens->count == 7 && tokens->token[6].type == TOK_END) {
+
+        if(is_arithmetic_exp_copy(tokens) == ASSIGN_OK) {
+            return SET_VARIABLE_ARITHMETIC;
+        }
+
+        if(is_literal_arithmetic_exp(tokens) == ASSIGN_OK) {
+            return SET_LITERAL_ARITHMETIC;
+        }
+
+        if(is_mixed_arthmetic_exp(tokens) == ASSIGN_OK) {
+            return SET_VARIABLE_ARITHMETIC;
+        }
+
+        if(is_variable_comparison_exp(tokens) == ASSIGN_OK) {
+            return SET_COMPARISON;
+        }
+
+        if(is_logical_exp(tokens) == ASSIGN_OK) {
+            return SET_LOGICAL;
+        }
+    }
+
+    return SET_COMPLEX;
+}
+
 void assign_literal(Token variable_token, Token value_token, SymbolTable *table, int line_number) {
 
     Variable *target = find_variable(table, variable_token.text);
