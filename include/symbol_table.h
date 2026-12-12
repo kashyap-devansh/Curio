@@ -3,10 +3,13 @@
 
 #include "tokenizer.h"
 #define MAX_VARIABLES 500
+#define TABLE_SIZE 1024
 
 //---------------------------------------------- DATA TYPES ---------------------------------
 
 typedef struct Variable {
+    int used;
+    unsigned int hash;
     char name[100];
     TokenType type;
     union {
@@ -21,10 +24,11 @@ typedef struct Variable {
 //---------------------------------------------- SYMBOL TABLE ---------------------------------
 
 typedef struct SymbolTable {
-    Variable vars[MAX_VARIABLES];
+    Variable vars[TABLE_SIZE];
     int count;
 } SymbolTable;
 
+void init_table(SymbolTable *table);
 Variable *find_variable(SymbolTable *table, const char *name);
 Variable *add_variable(SymbolTable *table, const char *name, TokenType type);
 int variable_exists(const char *name, SymbolTable *table);  // Function to check if the variable name already exists or not

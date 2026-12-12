@@ -8,17 +8,17 @@
 #include "error.h"
 #include "interpreter.h"
 
-assign_check_list is_literal_assignment(TokenList tokens) {
+assign_check_list is_literal_assignment(const TokenList *tokens) {
     
-    if(tokens.token[2].type != TOK_EQUAL) {
+    if(tokens->token[2].type != TOK_EQUAL) {
         return EQUAL_NOT;
     }
 
-    if(tokens.token[4].type != TOK_END) {
+    if(tokens->token[4].type != TOK_END) {
         return ASSIGN_NOT;
     }
 
-    TokenType t = tokens.token[3].type;
+    TokenType t = tokens->token[3].type;
 
     if(t == TOK_NUMBER || t == TOK_STRING || t == TOK_CHAR || t == TOK_TRUE || t == TOK_FALSE) {
         return ASSIGN_OK;
@@ -27,17 +27,17 @@ assign_check_list is_literal_assignment(TokenList tokens) {
     return ASSIGN_NOT;
 }
 
-assign_check_list is_variable_copy(TokenList tokens) {
+assign_check_list is_variable_copy(const TokenList *tokens) {
     
-    if(tokens.token[2].type != TOK_EQUAL) {
+    if(tokens->token[2].type != TOK_EQUAL) {
         return EQUAL_NOT;
     }
 
-    if(tokens.token[4].type != TOK_END) {
+    if(tokens->token[4].type != TOK_END) {
         return ASSIGN_NOT;
     }
 
-    TokenType t = tokens.token[3].type;
+    TokenType t = tokens->token[3].type;
 
     if(t == TOK_IDENTIFIER) {
         return ASSIGN_OK;
@@ -46,14 +46,14 @@ assign_check_list is_variable_copy(TokenList tokens) {
     return ASSIGN_NOT;
 }
 
-assign_check_list is_literal_arithmetic_exp(TokenList tokens) {
-    if(tokens.token[2].type != TOK_EQUAL) {
+assign_check_list is_literal_arithmetic_exp(const TokenList *tokens) {
+    if(tokens->token[2].type != TOK_EQUAL) {
         return EQUAL_NOT;
     }
 
-    TokenType left = tokens.token[3].type;
-    TokenType op = tokens.token[4].type;
-    TokenType right = tokens.token[5].type;
+    TokenType left = tokens->token[3].type;
+    TokenType op = tokens->token[4].type;
+    TokenType right = tokens->token[5].type;
 
     if( !(op == TOK_PLUS || op == TOK_MINUS || op == TOK_STAR || op == TOK_SLASH || op == TOK_MODULO)) {
         return ASSIGN_NOT;
@@ -73,14 +73,14 @@ assign_check_list is_literal_arithmetic_exp(TokenList tokens) {
     return ASSIGN_NOT;
 }
 
-assign_check_list is_arithmetic_exp_copy(TokenList tokens) {
-    if(tokens.token[2].type != TOK_EQUAL) {
+assign_check_list is_arithmetic_exp_copy(const TokenList *tokens) {
+    if(tokens->token[2].type != TOK_EQUAL) {
         return EQUAL_NOT;
     }
 
-    TokenType left = tokens.token[3].type;
-    TokenType op = tokens.token[4].type;
-    TokenType right = tokens.token[5].type;
+    TokenType left = tokens->token[3].type;
+    TokenType op = tokens->token[4].type;
+    TokenType right = tokens->token[5].type;
 
     if( !(op == TOK_PLUS || op == TOK_MINUS || op == TOK_STAR || op == TOK_SLASH || op == TOK_MODULO)) {
         return ASSIGN_NOT;
@@ -93,14 +93,14 @@ assign_check_list is_arithmetic_exp_copy(TokenList tokens) {
     return ASSIGN_NOT;
 }
 
-assign_check_list is_mixed_arthmetic_exp(TokenList tokens) {
-    if(tokens.token[2].type != TOK_EQUAL) {
+assign_check_list is_mixed_arthmetic_exp(const TokenList *tokens) {
+    if(tokens->token[2].type != TOK_EQUAL) {
         return EQUAL_NOT;
     }
 
-    TokenType left = tokens.token[3].type;
-    TokenType op = tokens.token[4].type;
-    TokenType right = tokens.token[5].type;
+    TokenType left = tokens->token[3].type;
+    TokenType op = tokens->token[4].type;
+    TokenType right = tokens->token[5].type;
 
     if( !(op == TOK_PLUS || op == TOK_MINUS || op == TOK_STAR || op == TOK_SLASH || op == TOK_MODULO)) {
         return ASSIGN_NOT;
@@ -117,14 +117,14 @@ assign_check_list is_mixed_arthmetic_exp(TokenList tokens) {
     }
 }
 
-assign_check_list is_variable_comparison_exp(TokenList tokens) {
-    if(tokens.token[2].type != TOK_EQUAL) {
+assign_check_list is_variable_comparison_exp(const TokenList *tokens) {
+    if(tokens->token[2].type != TOK_EQUAL) {
         return EQUAL_NOT;
     }
 
-    TokenType left = tokens.token[3].type;
-    TokenType op = tokens.token[4].type;
-    TokenType right = tokens.token[5].type;
+    TokenType left = tokens->token[3].type;
+    TokenType op = tokens->token[4].type;
+    TokenType right = tokens->token[5].type;
 
     if( !(op == TOK_EQUAL_EQUAL || op == TOK_NOT_EQUAL || op == TOK_GREATER || op == TOK_LESS || op == TOK_GREATER_EQUAL || op == TOK_LESS_EQUAL)) {
         return ASSIGN_NOT;
@@ -141,14 +141,14 @@ assign_check_list is_variable_comparison_exp(TokenList tokens) {
     }
 }
 
-assign_check_list is_logical_exp(TokenList tokens) {
-    if(tokens.token[2].type != TOK_EQUAL) {
+assign_check_list is_logical_exp(const TokenList *tokens) {
+    if(tokens->token[2].type != TOK_EQUAL) {
         return EQUAL_NOT;
     }
 
-    TokenType left = tokens.token[3].type;
-    TokenType op = tokens.token[4].type;
-    TokenType right = tokens.token[5].type;
+    TokenType left = tokens->token[3].type;
+    TokenType op = tokens->token[4].type;
+    TokenType right = tokens->token[5].type;
 
     if( !(op == TOK_AND || op == TOK_OR)) {
         return ASSIGN_NOT;
@@ -165,22 +165,22 @@ assign_check_list is_logical_exp(TokenList tokens) {
     }
 }
 
-assign_check_list is_not_exp(TokenList tokens) {
+assign_check_list is_not_exp(const TokenList *tokens) {
 
-    if(tokens.count != 6) {
+    if(tokens->count != 6) {
         return ASSIGN_NOT;
     }
 
-    if(tokens.token[2].type != TOK_EQUAL) {
+    if(tokens->token[2].type != TOK_EQUAL) {
         return EQUAL_NOT;
     }
 
-    if(tokens.token[5].type != TOK_END) {
+    if(tokens->token[5].type != TOK_END) {
         return ASSIGN_NOT;
     }
 
-    TokenType t = tokens.token[3].type;
-    TokenType test = tokens.token[4].type;
+    TokenType t = tokens->token[3].type;
+    TokenType test = tokens->token[4].type;
 
     if(t != TOK_NOT) {
         return ASSIGN_NOT;

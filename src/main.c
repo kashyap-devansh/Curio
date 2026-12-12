@@ -33,9 +33,9 @@ int main(int argc, char *argv[]) {
     ctx.file = file;
     ctx.line_number = 1;
 
-    SymbolTable table;
-    table.count = 0;
-
+    static SymbolTable table;
+    init_table(&table);
+    
     char line[500];
 
     //----------------------------------------------------- Interpreter Loop --------------------------------------------------------    
@@ -54,7 +54,7 @@ int main(int argc, char *argv[]) {
 
         TokenList tokens = tokenize_line(line);
 
-        interpret(tokens, line, &ctx, &table);
+        interpret(&tokens, line, &ctx, &table);
 
         ctx.line_number++;
     }

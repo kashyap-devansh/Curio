@@ -1,11 +1,36 @@
 #include <string.h>
 #include "symbol_table.h"
 
+static unsigned int hash_name(const char *name) {
+    unsigned int hash = 5381;
+
+    for(int i = 0; name[i] != '\0'; i++) {
+        hash = hash * 33 + (unsigned char)name[i];
+    }
+
+    return hash;
+}
+
+void init_table(SymbolTable *table) {
+    for(int i = 0; i < TABLE_SIZE; i++) {
+        table->vars[i].used = 0;
+    }
+
+    table->count = 0;
+}
+
 Variable *find_variable(SymbolTable *table, const char *name) {
-    for(int i = 0; i < table->count; i++) {
-        if(strcmp(table->vars[i].name, name) == 0) {
-            return &table->vars[i];
+    unsigned int hash = hash_name(name);
+    unsigned int index = hash & (TABLE_SIZE - 1);
+
+    while(table->vars[index].used) {
+        Variable *var = &table->vars[index];
+
+        if(var->hash == hash && strcmp(var->name, name) == 0) {
+            return var;
         }
+
+        index = (index + 1) & (TABLE_SIZE - 1);
     }
 
     return NULL;
@@ -14,11 +39,21 @@ Variable *find_variable(SymbolTable *table, const char *name) {
 Variable *add_variable(SymbolTable *table, const char *name, TokenType type) {
     if(table->count >= MAX_VARIABLES) return NULL;
 
-    Variable *var = &table->vars[table->count++];
+    unsigned int hash = hash_name(name);
+    unsigned int index = hash & (TABLE_SIZE - 1);
+
+    while(table->vars[index].used) {
+        index = (index + 1) & (TABLE_SIZE - 1);
+    }
+
+    Variable *var = &table->vars[index];
+    var->used = 1;
+    var->hash = hash;
     strcpy(var->name, name);
     var->type = type;
     memset(&var->value, 0, sizeof(var->value));
 
+    table->count++;
     return var;
 }
 

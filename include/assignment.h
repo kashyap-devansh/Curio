@@ -11,21 +11,21 @@ typedef enum {
     EQUAL_NOT
 } assign_check_list;
 
-assign_check_list is_literal_assignment(TokenList tokens);
+assign_check_list is_literal_assignment(const TokenList *tokens);
 
-assign_check_list is_variable_copy(TokenList tokens);
+assign_check_list is_variable_copy(const TokenList *tokens);
 
-assign_check_list is_literal_arithmetic_exp(TokenList tokens);
+assign_check_list is_literal_arithmetic_exp(const TokenList *tokens);
 
-assign_check_list is_arithmetic_exp_copy(TokenList tokens);
+assign_check_list is_arithmetic_exp_copy(const TokenList *tokens);
 
-assign_check_list is_mixed_arthmetic_exp(TokenList tokens);
+assign_check_list is_mixed_arthmetic_exp(const TokenList *tokens);
 
-assign_check_list is_variable_comparison_exp(TokenList tokens);
+assign_check_list is_variable_comparison_exp(const TokenList *tokens);
 
-assign_check_list is_logical_exp(TokenList tokens);
+assign_check_list is_logical_exp(const TokenList *tokens);
 
-assign_check_list is_not_exp(TokenList tokens);
+assign_check_list is_not_exp(const TokenList *tokens);
 
 void assign_literal(Token varToken, Token valueToken, SymbolTable *table, int line_number);
 

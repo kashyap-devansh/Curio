@@ -44,10 +44,10 @@ char *operators[] = {"+", "-", "*", "/", "%", "="};
 //------------------------------------------ CORE STATEMENTS FUNCTIONS ------------------------------------------
 
 // Function to Dispatch execution based on the first token
-void interpret(TokenList tokens, const char *line, Context *ctx, SymbolTable *table) {
-    TokenType first = tokens.token[0].type;
+void interpret(const TokenList *tokens, const char *line, Context *ctx, SymbolTable *table) {
+    TokenType first = tokens->token[0].type;
 
-    switch(tokens.token[0].type) {
+    switch(tokens->token[0].type) {
         case TOK_MAKE : make_ez(tokens, ctx->line_number, table); return;
         case TOK_SET : set_ez(tokens, ctx->line_number, table); return;
         case TOK_TAKE : take_ez(tokens, ctx->line_number, table); return;
@@ -60,15 +60,15 @@ void interpret(TokenList tokens, const char *line, Context *ctx, SymbolTable *ta
 }
 
 // Function to Make [declare] the variables
-void make_ez(TokenList tokens, int line_number, SymbolTable *table) {
+void make_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
 
-    if(tokens.count < 3) {
+    if(tokens->count < 3) {
         error_ez(E_SYNTAX_MAKE_INCOMPLETE, line_number, "\0", "\0", '\0');
         exit(1);
     }
 
-    Token data_type = tokens.token[1];
-    Token name = tokens.token[2];
+    Token data_type = tokens->token[1];
+    Token name = tokens->token[2];
 
     if(variable_exists(name.text, table)) {
         error_ez(E_NAME_ALREADY_EXISTS, line_number, name.text, "\0", '\0');
@@ -89,59 +89,59 @@ void make_ez(TokenList tokens, int line_number, SymbolTable *table) {
 }
 
 // Function to Set [assign] the value for variables
-void set_ez(TokenList tokens, int line_number, SymbolTable *table) {
+void set_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
 
-    if (tokens.token[2].type != TOK_EQUAL) {
-        error_ez(E_SYNTAX_MISSING_EQUAL, line_number, tokens.token[1].text, "\0", '\0');
+    if (tokens->token[2].type != TOK_EQUAL) {
+        error_ez(E_SYNTAX_MISSING_EQUAL, line_number, tokens->token[1].text, "\0", '\0');
         exit(1);
     }
 
-    if(tokens.count < 5) {
+    if(tokens->count < 5) {
         error_ez(E_SYNTAX_SET_INCOMPLETE, line_number, "\0", "\0", '\0');
         exit(1);
     }
     
     if(is_variable_copy(tokens) == ASSIGN_OK) {
-        assign_copy(tokens.token[1], tokens.token[3], table, line_number);
+        assign_copy(tokens->token[1], tokens->token[3], table, line_number);
         return;
     }
     
     if(is_literal_assignment(tokens) == ASSIGN_OK) {
-        assign_literal(tokens.token[1], tokens.token[3], table, line_number);
+        assign_literal(tokens->token[1], tokens->token[3], table, line_number);
         return;
     }
 
-    if(tokens.count == 6 && tokens.token[5].type == TOK_END) {
+    if(tokens->count == 6 && tokens->token[5].type == TOK_END) {
         if(is_not_exp(tokens) == ASSIGN_OK) {
-            assign_not(tokens.token[1], tokens.token[4], table, line_number);
+            assign_not(tokens->token[1], tokens->token[4], table, line_number);
             return;
         }
     }
 
-    if(tokens.count == 7 && tokens.token[6].type == TOK_END) {
+    if(tokens->count == 7 && tokens->token[6].type == TOK_END) {
 
         if(is_arithmetic_exp_copy(tokens) == ASSIGN_OK) {
-            assign_variable_arithemitic_exp(tokens.token[1], tokens.token[3], tokens.token[4], tokens.token[5], table, line_number);
+            assign_variable_arithemitic_exp(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number);
             return;
         }
 
         if(is_literal_arithmetic_exp(tokens) == ASSIGN_OK) {
-            assign_literal_arithemitic_exp(tokens.token[1], tokens.token[3], tokens.token[4], tokens.token[5], table, line_number);
+            assign_literal_arithemitic_exp(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number);
             return;
         }
 
         if(is_mixed_arthmetic_exp(tokens) == ASSIGN_OK) {
-            assign_variable_arithemitic_exp(tokens.token[1], tokens.token[3], tokens.token[4], tokens.token[5], table, line_number);
+            assign_variable_arithemitic_exp(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number);
             return;
         }
 
         if(is_variable_comparison_exp(tokens) == ASSIGN_OK) {
-            assign_variable_comparison(tokens.token[1], tokens.token[3], tokens.token[4], tokens.token[5], table, line_number);
+            assign_variable_comparison(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number);
             return;
         }
 
         if(is_logical_exp(tokens) == ASSIGN_OK) {
-            assign_logical_exp(tokens.token[1], tokens.token[3], tokens.token[4], tokens.token[5], table, line_number);
+            assign_logical_exp(tokens->token[1], tokens->token[3], tokens->token[4], tokens->token[5], table, line_number);
             return;
         }
     }
@@ -151,15 +151,15 @@ void set_ez(TokenList tokens, int line_number, SymbolTable *table) {
 } 
 
 // Functions to Take [Input] from the user [scanf -----> take]
-void take_ez(TokenList tokens, int line_number, SymbolTable *table) {
+void take_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
 
-    if(tokens.count < 3) {
+    if(tokens->count < 3) {
         error_ez(E_SYNTAX_TAKE_INCOMPLETE, line_number, "\0", "\0", '\0');
         exit(1);
     }
 
-    Token data_type = tokens.token[1];
-    Token name = tokens.token[2];
+    Token data_type = tokens->token[1];
+    Token name = tokens->token[2];
 
     if(!variable_exists(name.text, table)) {
         error_ez(E_NAME_NOT_DEFINED_TAKE, line_number, "\0", "\0", '\0');
@@ -195,13 +195,13 @@ void take_ez(TokenList tokens, int line_number, SymbolTable *table) {
 }
 
 // Function to Print [printf -----> print]
-void print_ez(TokenList tokens, int line_number, SymbolTable *table) {
-    if(tokens.count < 2) {
+void print_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
+    if(tokens->count < 2) {
         error_ez(E_SYNTAX_PRINT_MISSING_ARG, line_number, "\0", "\0", '\0');
         exit(1);
     }
 
-    Token text_token = tokens.token[1];
+    Token text_token = tokens->token[1];
 
     char text[500];
     strcpy(text, text_token.text);
@@ -293,23 +293,23 @@ void print_ez(TokenList tokens, int line_number, SymbolTable *table) {
 //------------------------------------------ CONTROL FLOW FUNCTIONS ------------------------------------------
 
 // Function to Dispatch different If statements
-void if_ez(TokenList tokens, Context *ctx, SymbolTable *table) {
-    if(tokens.count < 3) {
+void if_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
+    if(tokens->count < 3) {
        error_ez(E_SYNTAX_IF_INCOMPLETE, ctx->line_number, NULL, NULL, '\0');
         exit(1);
     }
 
-    if(tokens.count == 4) {
+    if(tokens->count == 4) {
         handle_bool_if(tokens, ctx, table);
     }
-    else if(tokens.count == 6) {
+    else if(tokens->count == 6) {
 
-        if(tokens.token[2].type == TOK_AND || tokens.token[2].type == TOK_OR) {
+        if(tokens->token[2].type == TOK_AND || tokens->token[2].type == TOK_OR) {
             handle_bool_if(tokens, ctx, table);
         }
         else handle_comparison_if(tokens, ctx, table);
     }
-    else if(tokens.count == 10) {
+    else if(tokens->count == 10) {
         handle_logical_if(tokens, ctx, table);
     }
     else {
@@ -319,14 +319,14 @@ void if_ez(TokenList tokens, Context *ctx, SymbolTable *table) {
 }
 
 // Function to Dispatch different While statements
-void while_ez(TokenList tokens, Context *ctx, SymbolTable *table) {
-    if(tokens.count < 3) { error_ez(E_SYNTAX_WHILE_INCOMPLETE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
+void while_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
+    if(tokens->count < 3) { error_ez(E_SYNTAX_WHILE_INCOMPLETE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
-    if(tokens.count == 4) { handle_bool_while(tokens, ctx, table); }
-    else if(tokens.count == 6) {
-        int comparison_op = (tokens.token[2].type == TOK_EQUAL_EQUAL || tokens.token[2].type == TOK_NOT_EQUAL || tokens.token[2].type == TOK_GREATER || tokens.token[2].type == TOK_LESS || tokens.token[2].type == TOK_GREATER_EQUAL || tokens.token[2].type == TOK_LESS_EQUAL);
+    if(tokens->count == 4) { handle_bool_while(tokens, ctx, table); }
+    else if(tokens->count == 6) {
+        int comparison_op = (tokens->token[2].type == TOK_EQUAL_EQUAL || tokens->token[2].type == TOK_NOT_EQUAL || tokens->token[2].type == TOK_GREATER || tokens->token[2].type == TOK_LESS || tokens->token[2].type == TOK_GREATER_EQUAL || tokens->token[2].type == TOK_LESS_EQUAL);
 
-        if(tokens.token[2].type == TOK_AND || tokens.token[2].type == TOK_OR) {
+        if(tokens->token[2].type == TOK_AND || tokens->token[2].type == TOK_OR) {
             handle_bool_while(tokens, ctx, table);
         }
         else if(comparison_op) {
@@ -334,17 +334,17 @@ void while_ez(TokenList tokens, Context *ctx, SymbolTable *table) {
         }
         else { error_ez(E_SYNTAX_WHILE_INVALID_CONDITION, ctx->line_number, NULL, NULL, '\0'); exit(1); }
     }
-    else if(tokens.count == 10) {handle_logical_while(tokens, ctx, table); }
+    else if(tokens->count == 10) {handle_logical_while(tokens, ctx, table); }
     else { error_ez(E_SYNTAX_WHILE_INVALID_STRUCTURE, ctx->line_number, "\0", "\0", '\0'); exit(1); }
 }
 
 // Function to Dispatch different Repeat statements
-void repeat_ez(TokenList tokens, Context *ctx, SymbolTable *table) {
-    if(tokens.count < 3) { error_ez(E_SYNTAX_REPEAT_INCOMPLETE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
+void repeat_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
+    if(tokens->count < 3) { error_ez(E_SYNTAX_REPEAT_INCOMPLETE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
-    if(tokens.count == 4) { handle_simple_repeat(tokens, ctx, table); }
-    else if(tokens.count == 6) {
-        int arthmetic_op = (tokens.token[2].type == TOK_PLUS || tokens.token[2].type == TOK_MINUS || tokens.token[2].type == TOK_STAR || tokens.token[2].type == TOK_SLASH || tokens.token[2].type == TOK_MODULO);
+    if(tokens->count == 4) { handle_simple_repeat(tokens, ctx, table); }
+    else if(tokens->count == 6) {
+        int arthmetic_op = (tokens->token[2].type == TOK_PLUS || tokens->token[2].type == TOK_MINUS || tokens->token[2].type == TOK_STAR || tokens->token[2].type == TOK_SLASH || tokens->token[2].type == TOK_MODULO);
 
         if(!arthmetic_op) { error_ez(E_SYNTAX_REPEAT_INVALID_EXPRESSION, ctx->line_number, NULL, NULL, '\0'); exit(1); }
         handle_arthmetic_repeat(tokens, ctx, table);

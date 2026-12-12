@@ -6,11 +6,11 @@
 #include "tokenizer.h"
 #include "context.h"
 
-void handle_bool_if(TokenList tokens, Context *ctx, SymbolTable *table);
+void handle_bool_if(const TokenList *tokens, Context *ctx, SymbolTable *table);
 
-void handle_comparison_if(TokenList tokens, Context *ctx, SymbolTable *table);
+void handle_comparison_if(const TokenList *tokens, Context *ctx, SymbolTable *table);
 
-void handle_logical_if(TokenList tokens, Context *ctx, SymbolTable *table);
+void handle_logical_if(const TokenList *tokens, Context *ctx, SymbolTable *table);
 
 int skip_until_else_or_endif(Context *ctx);
 
@@ -18,15 +18,15 @@ int skip_until_endif(Context *ctx);
 
 int skip_until_endwhile(Context *ctx);
 
-void handle_bool_while(TokenList tokens, Context *ctx, SymbolTable *table);
+void handle_bool_while(const TokenList *tokens, Context *ctx, SymbolTable *table);
 
-void handle_comparsion_while(TokenList tokens, Context *ctx, SymbolTable *table);
+void handle_comparsion_while(const TokenList *tokens, Context *ctx, SymbolTable *table);
 
-void handle_logical_while(TokenList tokens, Context *ctx, SymbolTable *table);
+void handle_logical_while(const TokenList *tokens, Context *ctx, SymbolTable *table);
 
-void handle_simple_repeat(TokenList tokens, Context *ctx, SymbolTable *table);
+void handle_simple_repeat(const TokenList *tokens, Context *ctx, SymbolTable *table);
 
-void handle_arthmetic_repeat(TokenList tokens, Context *ctx, SymbolTable *table);
+void handle_arthmetic_repeat(const TokenList *tokens, Context *ctx, SymbolTable *table);
 
 int skip_until_endrepeat(Context *ctx);
 

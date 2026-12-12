@@ -8,28 +8,28 @@
 #include "context.h"
 
 // Function to dispatch execution based on the first token
-void interpret(TokenList tokens, const char *line, Context *ctx, SymbolTable *table);
+void interpret(const TokenList *tokens, const char *line, Context *ctx, SymbolTable *table);
 
 // Function to Make [declare] the variable
-void make_ez(TokenList tokens, int line_number, SymbolTable *table);
+void make_ez(const TokenList *tokens, int line_number, SymbolTable *table);
 
 // Function to SET [assign] the value for variable
-void set_ez(TokenList tokens, int line_number, SymbolTable *table);
+void set_ez(const TokenList *tokens, int line_number, SymbolTable *table);
 
 // Function to print [ printf -----> print ]
-void print_ez(TokenList tokens, int line_number, SymbolTable *table);
+void print_ez(const TokenList *tokens, int line_number, SymbolTable *table);
 
 // Function to take input from user [ scanf -----> take]
-void take_ez(TokenList tokens, int line_number, SymbolTable *table); 
+void take_ez(const TokenList *tokens, int line_number, SymbolTable *table); 
 
 // Function to Dispatch different If statements
-void if_ez(TokenList tokens, Context *ctx, SymbolTable *table);
+void if_ez(const TokenList *tokens, Context *ctx, SymbolTable *table);
 
 // Function to Dispatch different While statements
-void while_ez(TokenList tokens, Context *ctx, SymbolTable *table);
+void while_ez(const TokenList *tokens, Context *ctx, SymbolTable *table);
 
 // Function to Dispatch different Repeat statements
-void repeat_ez(TokenList tokens, Context *ctx, SymbolTable *table);
+void repeat_ez(const TokenList *tokens, Context *ctx, SymbolTable *table);
 
 // Function to get the value of variable for SET [assign]
 double get_value(char *token, SymbolTable *table, int line_number);

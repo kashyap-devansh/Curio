@@ -11,16 +11,16 @@
 
 //------------------------------------------ IF STATEMENTS FUNCTIONS ------------------------------------------
 
-void handle_bool_if(TokenList tokens, Context *ctx, SymbolTable *table) {
+void handle_bool_if(const TokenList *tokens, Context *ctx, SymbolTable *table) {
     int value = 0;
 
-    if(tokens.count == 6) {
-        int v1 = resolve_bool_value(tokens.token[1], table, &ctx->line_number);
-        int v2 = resolve_bool_value(tokens.token[3], table, &ctx->line_number);    
+    if(tokens->count == 6) {
+        int v1 = resolve_bool_value(tokens->token[1], table, &ctx->line_number);
+        int v2 = resolve_bool_value(tokens->token[3], table, &ctx->line_number);    
 
-        value = evalute_logical_op(v1, v2, tokens.token[2], &ctx->line_number);
+        value = evalute_logical_op(v1, v2, tokens->token[2], &ctx->line_number);
 
-        if(tokens.token[4].type != TOK_THEN || tokens.token[5].type != TOK_END) {
+        if(tokens->token[4].type != TOK_THEN || tokens->token[5].type != TOK_END) {
             error_ez(E_SYNTAX_IF_MISSING_THEN, ctx->line_number, NULL, NULL, '\0');
             exit(1);
         }
@@ -37,10 +37,10 @@ void handle_bool_if(TokenList tokens, Context *ctx, SymbolTable *table) {
         return;
     }
 
-    if(tokens.count == 4) {
-        value = resolve_bool_value(tokens.token[1], table, &ctx->line_number);
+    if(tokens->count == 4) {
+        value = resolve_bool_value(tokens->token[1], table, &ctx->line_number);
 
-        if(tokens.token[2].type != TOK_THEN || tokens.token[3].type != TOK_END) {
+        if(tokens->token[2].type != TOK_THEN || tokens->token[3].type != TOK_END) {
             error_ez(E_SYNTAX_IF_MISSING_THEN, ctx->line_number, "\0", "\0", '\0');
             exit(1);
         }
@@ -61,7 +61,7 @@ void handle_bool_if(TokenList tokens, Context *ctx, SymbolTable *table) {
     exit(1);
 }
 
-void handle_comparison_if(TokenList tokens, Context *ctx, SymbolTable *table) {
+void handle_comparison_if(const TokenList *tokens, Context *ctx, SymbolTable *table) {
     double v1 = 0, v2 = 0;
     int found1 = 0, found2 = 0;
 
@@ -71,28 +71,28 @@ void handle_comparison_if(TokenList tokens, Context *ctx, SymbolTable *table) {
 
     int value = 0;
 
-    resolve_value(&tokens.token[1], &v1, &found1, &s1, &is_string, table, ctx->line_number);
-    resolve_value(&tokens.token[3], &v2, &found2, &s2, &is_string, table, ctx->line_number);
+    resolve_value(&tokens->token[1], &v1, &found1, &s1, &is_string, table, ctx->line_number);
+    resolve_value(&tokens->token[3], &v2, &found2, &s2, &is_string, table, ctx->line_number);
 
     if(is_string) {
-        if(s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[1].text, "\0", '\0'); exit(1); }
+        if(s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[1].text, "\0", '\0'); exit(1); }
 
-        if(s2 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[3].text, "\0", '\0'); exit(1); }
+        if(s2 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[3].text, "\0", '\0'); exit(1); }
     }
     else {
-        if(!found1) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[1].text, "\0", '\0'); exit(1); }
+        if(!found1) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[1].text, "\0", '\0'); exit(1); }
 
-        if(!found2) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[3].text, "\0", '\0'); exit(1); }
+        if(!found2) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[3].text, "\0", '\0'); exit(1); }
     }
 
     if((s1 != NULL && v2) || (s2 != NULL && v1)) {
         error_ez(E_COMPARE_INVALID_OPERANDS, ctx->line_number, NULL, NULL, '\0'); exit(1);
     }
 
-    if(is_string) value = evalute_comparison_srting(s1, s2, tokens.token[2].type, &ctx->line_number);
-    else value = evaluate_comparison_numeric(v1, v2, tokens.token[2].type, &ctx->line_number);
+    if(is_string) value = evalute_comparison_srting(s1, s2, tokens->token[2].type, &ctx->line_number);
+    else value = evaluate_comparison_numeric(v1, v2, tokens->token[2].type, &ctx->line_number);
 
-    if(tokens.token[4].type != TOK_THEN || tokens.token[5].type != TOK_END) {
+    if(tokens->token[4].type != TOK_THEN || tokens->token[5].type != TOK_END) {
         error_ez(E_SYNTAX_IF_MISSING_THEN, ctx->line_number, NULL, NULL, '\0'); exit(1);
     }
 
@@ -108,7 +108,7 @@ void handle_comparison_if(TokenList tokens, Context *ctx, SymbolTable *table) {
     return;
 }
 
-void handle_logical_if(TokenList tokens, Context *ctx, SymbolTable *table) {
+void handle_logical_if(const TokenList *tokens, Context *ctx, SymbolTable *table) {
     double left_v1 = 0, left_v2 = 0;
     int found_left_v1 = 0, found_left_v2 = 0;
 
@@ -125,51 +125,51 @@ void handle_logical_if(TokenList tokens, Context *ctx, SymbolTable *table) {
 
     int value_left = 0, value_right = 0;
 
-    resolve_value(&tokens.token[1], &left_v1, &found_left_v1, &left_s1, &is_left_string, table, ctx->line_number);
-    resolve_value(&tokens.token[3], &left_v2, &found_left_v2, &left_s2, &is_left_string, table, ctx->line_number);
+    resolve_value(&tokens->token[1], &left_v1, &found_left_v1, &left_s1, &is_left_string, table, ctx->line_number);
+    resolve_value(&tokens->token[3], &left_v2, &found_left_v2, &left_s2, &is_left_string, table, ctx->line_number);
 
     if(is_left_string) {
-        if(left_s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[1].text, NULL, '\0'); exit(1); }
+        if(left_s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[1].text, NULL, '\0'); exit(1); }
 
-        if(left_s2 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[3].text, NULL, '\0'); exit(1); }
+        if(left_s2 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[3].text, NULL, '\0'); exit(1); }
     }
     else {
-        if(!found_left_v1) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[1].text, NULL, '\0'); exit(1); }
+        if(!found_left_v1) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[1].text, NULL, '\0'); exit(1); }
 
-        if(!found_left_v2) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[3].text, NULL, '\0'); exit(1); }
+        if(!found_left_v2) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[3].text, NULL, '\0'); exit(1); }
     }
 
     if((left_s1 != NULL && found_left_v2) || (left_s2 != NULL && found_left_v1)) {
         error_ez(E_COMPARE_INVALID_OPERANDS, ctx->line_number, NULL, NULL, '\0'); exit(1);
     }
 
-    if(is_left_string) value_left = evalute_comparison_srting(left_s1, left_s2, tokens.token[2].type, &ctx->line_number);
-    else value_left = evaluate_comparison_numeric(left_v1, left_v2, tokens.token[2].type, &ctx->line_number);
+    if(is_left_string) value_left = evalute_comparison_srting(left_s1, left_s2, tokens->token[2].type, &ctx->line_number);
+    else value_left = evaluate_comparison_numeric(left_v1, left_v2, tokens->token[2].type, &ctx->line_number);
 
-    resolve_value(&tokens.token[5], &right_v1, &found_right_v1, &right_s1, &is_right_string, table, ctx->line_number);
-    resolve_value(&tokens.token[7], &right_v2, &found_right_v2, &right_s2, &is_right_string, table, ctx->line_number);
+    resolve_value(&tokens->token[5], &right_v1, &found_right_v1, &right_s1, &is_right_string, table, ctx->line_number);
+    resolve_value(&tokens->token[7], &right_v2, &found_right_v2, &right_s2, &is_right_string, table, ctx->line_number);
 
     if(is_right_string) {
-        if(right_s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[5].text, NULL, '\0'); exit(1); }
+        if(right_s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[5].text, NULL, '\0'); exit(1); }
 
-        if(right_s2 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[7].text, NULL, '\0'); exit(1); }
+        if(right_s2 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[7].text, NULL, '\0'); exit(1); }
     }
     else {
-        if(!found_right_v1) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[5].text, NULL, '\0'); exit(1); }
+        if(!found_right_v1) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[5].text, NULL, '\0'); exit(1); }
 
-        if(!found_right_v2) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[7].text, NULL, '\0'); exit(1); }
+        if(!found_right_v2) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[7].text, NULL, '\0'); exit(1); }
     }
 
     if((right_s1 != NULL && found_right_v2) || (right_s2 != NULL && found_right_v1)) {
         error_ez(E_COMPARE_INVALID_OPERANDS, ctx->line_number, NULL, NULL, '\0'); exit(1);
     }
 
-    if(is_right_string) value_right = evalute_comparison_srting(right_s1, right_s2, tokens.token[6].type, &ctx->line_number);
-    else value_right = evaluate_comparison_numeric(right_v1, right_v2, tokens.token[6].type, &ctx->line_number);
+    if(is_right_string) value_right = evalute_comparison_srting(right_s1, right_s2, tokens->token[6].type, &ctx->line_number);
+    else value_right = evaluate_comparison_numeric(right_v1, right_v2, tokens->token[6].type, &ctx->line_number);
 
-    int result = evalute_logical_op(value_left, value_right, tokens.token[4], &ctx->line_number);
+    int result = evalute_logical_op(value_left, value_right, tokens->token[4], &ctx->line_number);
 
-    if(tokens.token[8].type != TOK_THEN || tokens.token[9].type != TOK_END) {
+    if(tokens->token[8].type != TOK_THEN || tokens->token[9].type != TOK_END) {
         error_ez(E_SYNTAX_IF_MISSING_THEN, ctx->line_number, NULL, NULL, '\0'); exit(1);
     }
 
@@ -239,20 +239,20 @@ int skip_until_endif(Context *ctx) {
 
 //------------------------------------------ WHILE STATEMENTS FUNCTIONS ------------------------------------------
 
-void handle_bool_while(TokenList tokens, Context *ctx, SymbolTable *table) {
+void handle_bool_while(const TokenList *tokens, Context *ctx, SymbolTable *table) {
     long while_pos = ftell(ctx->file);
     int while_line = ctx->line_number;
 
     while(1) {
         int value = 0;
 
-        if(tokens.count == 6) {
-            int v1 = resolve_bool_value(tokens.token[1], table, &ctx->line_number);
-            int v2 = resolve_bool_value(tokens.token[3], table, &ctx->line_number);
-            value = evalute_logical_op(v1, v2, tokens.token[2], &ctx->line_number);
+        if(tokens->count == 6) {
+            int v1 = resolve_bool_value(tokens->token[1], table, &ctx->line_number);
+            int v2 = resolve_bool_value(tokens->token[3], table, &ctx->line_number);
+            value = evalute_logical_op(v1, v2, tokens->token[2], &ctx->line_number);
         }
-        else if(tokens.count == 4) {
-            value = resolve_bool_value(tokens.token[1], table, &ctx->line_number);
+        else if(tokens->count == 4) {
+            value = resolve_bool_value(tokens->token[1], table, &ctx->line_number);
         }
         else {
             error_ez(E_SYNTAX_WHILE_INVALID_BOOL_CONDITION, ctx->line_number, NULL, NULL, '\0');
@@ -301,7 +301,7 @@ void handle_bool_while(TokenList tokens, Context *ctx, SymbolTable *table) {
                 continue;
             }
 
-            interpret(t, line, ctx, table);
+            interpret(&t, line, ctx, table);
         }
 
         if(found_break) {
@@ -336,7 +336,7 @@ void handle_bool_while(TokenList tokens, Context *ctx, SymbolTable *table) {
     }
 }
 
-void handle_comparsion_while(TokenList tokens, Context *ctx, SymbolTable *table) {
+void handle_comparsion_while(const TokenList *tokens, Context *ctx, SymbolTable *table) {
     long while_pos = ftell(ctx->file);
     int while_line = ctx->line_number;
 
@@ -350,30 +350,30 @@ void handle_comparsion_while(TokenList tokens, Context *ctx, SymbolTable *table)
 
         int value = 0;
 
-        resolve_value(&tokens.token[1], &v1, &found1, &s1, &is_string, table, ctx->line_number);
-        resolve_value(&tokens.token[3], &v2, &found2, &s2, &is_string, table, ctx->line_number);
+        resolve_value(&tokens->token[1], &v1, &found1, &s1, &is_string, table, ctx->line_number);
+        resolve_value(&tokens->token[3], &v2, &found2, &s2, &is_string, table, ctx->line_number);
 
         if(is_string) {
-            if(s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[1].text, "\0", '\0'); exit(1); }
+            if(s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[1].text, "\0", '\0'); exit(1); }
 
-            if(s2 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[3].text, "\0", '\0'); exit(1); }
+            if(s2 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[3].text, "\0", '\0'); exit(1); }
         }
         else {
-            if(!found1) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[1].text, "\0", '\0'); exit(1); }
+            if(!found1) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[1].text, "\0", '\0'); exit(1); }
 
-            if(!found2) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[3].text, "\0", '\0'); exit(1); }
+            if(!found2) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[3].text, "\0", '\0'); exit(1); }
         }
 
         if((s1 != NULL && v2) || (s2 != NULL && v1)) {
             error_ez(E_COMPARE_INVALID_OPERANDS, ctx->line_number, NULL, NULL, '\0'); exit(1);
         }
 
-        if(is_string) value = evalute_comparison_srting(s1, s2, tokens.token[2].type, &ctx->line_number);
-        else value = evaluate_comparison_numeric(v1, v2, tokens.token[2].type, &ctx->line_number);
+        if(is_string) value = evalute_comparison_srting(s1, s2, tokens->token[2].type, &ctx->line_number);
+        else value = evaluate_comparison_numeric(v1, v2, tokens->token[2].type, &ctx->line_number);
 
-        if(tokens.token[4].type != TOK_DO) { error_ez(E_SYNTAX_WHILE_MISSING_DO, ctx->line_number, NULL, NULL, '\0'); exit(1); }
+        if(tokens->token[4].type != TOK_DO) { error_ez(E_SYNTAX_WHILE_MISSING_DO, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
-        if(tokens.token[5].type != TOK_END) { error_ez(E_SYNTAX_WHILE_INVALID_STRUCTURE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
+        if(tokens->token[5].type != TOK_END) { error_ez(E_SYNTAX_WHILE_INVALID_STRUCTURE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
         if(!value) {
             if(skip_until_endwhile(ctx) == -1) {
@@ -418,7 +418,7 @@ void handle_comparsion_while(TokenList tokens, Context *ctx, SymbolTable *table)
                 continue;
             }
 
-            interpret(t, line, ctx, table);
+            interpret(&t, line, ctx, table);
         }
 
         if(found_break) {
@@ -451,7 +451,7 @@ void handle_comparsion_while(TokenList tokens, Context *ctx, SymbolTable *table)
     }
 }
 
-void handle_logical_while(TokenList tokens, Context *ctx, SymbolTable *table) {
+void handle_logical_while(const TokenList *tokens, Context *ctx, SymbolTable *table) {
     long while_pos = ftell(ctx->file);
     int while_line = ctx->line_number;
 
@@ -472,53 +472,53 @@ void handle_logical_while(TokenList tokens, Context *ctx, SymbolTable *table) {
 
         int value_left = 0, value_right = 0;
 
-        resolve_value(&tokens.token[1], &left_v1, &found_left_v1, &left_s1, &is_left_string, table,ctx->line_number);
-        resolve_value(&tokens.token[3], &left_v2, &found_left_v2, &left_s2, &is_left_string, table, ctx->line_number);
+        resolve_value(&tokens->token[1], &left_v1, &found_left_v1, &left_s1, &is_left_string, table,ctx->line_number);
+        resolve_value(&tokens->token[3], &left_v2, &found_left_v2, &left_s2, &is_left_string, table, ctx->line_number);
 
         if(is_left_string) {
-            if(left_s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[1].text, NULL, '\0'); exit(1); }
+            if(left_s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[1].text, NULL, '\0'); exit(1); }
 
-            if(left_s2 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[3].text, NULL, '\0'); exit(1); }
+            if(left_s2 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[3].text, NULL, '\0'); exit(1); }
         }
         else {
-            if(!found_left_v1) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[1].text, NULL, '\0'); exit(1); }
+            if(!found_left_v1) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[1].text, NULL, '\0'); exit(1); }
 
-            if(!found_left_v2) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[3].text, NULL, '\0'); exit(1); }
+            if(!found_left_v2) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[3].text, NULL, '\0'); exit(1); }
         }
 
         if((left_s1 != NULL && found_left_v2) || (left_s2 != NULL && found_left_v1)) {
             error_ez(E_COMPARE_INVALID_OPERANDS, ctx->line_number, NULL, NULL, '\0'); exit(1);
         }
 
-        if(is_left_string) value_left = evalute_comparison_srting(left_s1, left_s2, tokens.token[2].type, &ctx->line_number);
-        else value_left = evaluate_comparison_numeric(left_v1, left_v2, tokens.token[2].type, &ctx->line_number);
+        if(is_left_string) value_left = evalute_comparison_srting(left_s1, left_s2, tokens->token[2].type, &ctx->line_number);
+        else value_left = evaluate_comparison_numeric(left_v1, left_v2, tokens->token[2].type, &ctx->line_number);
 
-        resolve_value(&tokens.token[5], &right_v1, &found_right_v1, &right_s1, &is_right_string, table, ctx->line_number);
-        resolve_value(&tokens.token[7], &right_v2, &found_right_v2, &right_s2, &is_right_string, table, ctx->line_number);
+        resolve_value(&tokens->token[5], &right_v1, &found_right_v1, &right_s1, &is_right_string, table, ctx->line_number);
+        resolve_value(&tokens->token[7], &right_v2, &found_right_v2, &right_s2, &is_right_string, table, ctx->line_number);
 
         if(is_right_string) {
-            if(right_s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[5].text, NULL, '\0'); exit(1); }
+            if(right_s1 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[5].text, NULL, '\0'); exit(1); }
 
-            if(right_s2 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[7].text, NULL, '\0'); exit(1); }
+            if(right_s2 == NULL) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[7].text, NULL, '\0'); exit(1); }
         }
         else {
-            if(!found_right_v1) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[5].text, NULL, '\0'); exit(1); }
+            if(!found_right_v1) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[5].text, NULL, '\0'); exit(1); }
 
-            if(!found_right_v2) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens.token[7].text, NULL, '\0'); exit(1); }
+            if(!found_right_v2) { error_ez(E_COMPARE_UNDEFINED_IDENTIFIER, ctx->line_number, tokens->token[7].text, NULL, '\0'); exit(1); }
         }
 
         if((right_s1 != NULL && found_right_v2) || (right_s2 != NULL && found_right_v1)) {
             error_ez(E_COMPARE_INVALID_OPERANDS, ctx->line_number, NULL, NULL, '\0'); exit(1);
         }
 
-        if(is_right_string) value_right = evalute_comparison_srting(right_s1, right_s2, tokens.token[6].type, &ctx->line_number);
-        else value_right = evaluate_comparison_numeric(right_v1, right_v2, tokens.token[6].type, &ctx->line_number);
+        if(is_right_string) value_right = evalute_comparison_srting(right_s1, right_s2, tokens->token[6].type, &ctx->line_number);
+        else value_right = evaluate_comparison_numeric(right_v1, right_v2, tokens->token[6].type, &ctx->line_number);
 
-        int result = evalute_logical_op(value_left, value_right, tokens.token[4], &ctx->line_number);
+        int result = evalute_logical_op(value_left, value_right, tokens->token[4], &ctx->line_number);
 
-        if(tokens.token[8].type != TOK_DO) { error_ez(E_SYNTAX_WHILE_MISSING_DO, ctx->line_number, NULL, NULL, '\0'); exit(1); }
+        if(tokens->token[8].type != TOK_DO) { error_ez(E_SYNTAX_WHILE_MISSING_DO, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
-        if(tokens.token[9].type != TOK_END) { error_ez(E_SYNTAX_WHILE_INVALID_STRUCTURE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
+        if(tokens->token[9].type != TOK_END) { error_ez(E_SYNTAX_WHILE_INVALID_STRUCTURE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
         if(!result) {
             if(skip_until_endwhile(ctx) == -1) {
@@ -563,7 +563,7 @@ void handle_logical_while(TokenList tokens, Context *ctx, SymbolTable *table) {
                 continue;
             }
 
-            interpret(t, line, ctx, table);
+            interpret(&t, line, ctx, table);
         }
 
         if(found_break) {
@@ -630,18 +630,18 @@ int skip_until_endwhile(Context *ctx) {
 
 //------------------------------------------ REPEAT STATEMENTS FUNCTIONS ------------------------------------------
 
-void handle_simple_repeat(TokenList tokens, Context *ctx, SymbolTable *table) {
+void handle_simple_repeat(const TokenList *tokens, Context *ctx, SymbolTable *table) {
     long repeat_pos = ftell(ctx->file);
     int repeat_line = ctx->line_number;
     int found_break = 0;
     
-    int value = get_repeat_value(tokens.token[1], table, ctx->line_number);
+    int value = get_repeat_value(tokens->token[1], table, ctx->line_number);
 
-    if(tokens.token[2].type != TOK_TIMES) {
+    if(tokens->token[2].type != TOK_TIMES) {
         error_ez(E_SYNTAX_REPEAT_MISSING_TIMES, ctx->line_number, NULL, NULL, '\0'); exit(1);
     }
 
-    if(tokens.token[3].type != TOK_END) {
+    if(tokens->token[3].type != TOK_END) {
         error_ez(E_SYNTAX_REPEAT_INVALID_STRUCTURE, ctx->line_number, NULL, NULL, '\0'); exit(1);
     }
 
@@ -684,7 +684,7 @@ void handle_simple_repeat(TokenList tokens, Context *ctx, SymbolTable *table) {
                 break;
             }
 
-            interpret(t, line, ctx, table);
+            interpret(&t, line, ctx, table);
         }
 
         if(found_break) break;
@@ -712,17 +712,17 @@ void handle_simple_repeat(TokenList tokens, Context *ctx, SymbolTable *table) {
     }
 }
 
-void handle_arthmetic_repeat(TokenList tokens, Context *ctx, SymbolTable *table) {
+void handle_arthmetic_repeat(const TokenList *tokens, Context *ctx, SymbolTable *table) {
     long repeat_pos = ftell(ctx->file);
     int repeat_line = ctx->line_number;
     int found_break = 0;
     
-    int v1 = get_repeat_value(tokens.token[1], table, ctx->line_number);
-    int v2 = get_repeat_value(tokens.token[3], table, ctx->line_number);
+    int v1 = get_repeat_value(tokens->token[1], table, ctx->line_number);
+    int v2 = get_repeat_value(tokens->token[3], table, ctx->line_number);
 
     int value = 0;
 
-    switch(tokens.token[2].type) {
+    switch(tokens->token[2].type) {
         case TOK_PLUS : value = v1 + v2; break;
         case TOK_MINUS : value = v1 - v2; break;
         case TOK_STAR : value = v1 * v2; break;
@@ -736,9 +736,9 @@ void handle_arthmetic_repeat(TokenList tokens, Context *ctx, SymbolTable *table)
         default : error_ez(E_SYNTAX_REPEAT_INVALID_EXPRESSION, ctx->line_number, NULL, NULL, '\0'); exit(1);
     }
 
-    if(tokens.token[4].type != TOK_TIMES) { error_ez(E_SYNTAX_REPEAT_MISSING_TIMES, ctx->line_number, NULL, NULL, '\0'); exit(1); }
+    if(tokens->token[4].type != TOK_TIMES) { error_ez(E_SYNTAX_REPEAT_MISSING_TIMES, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
-    if(tokens.token[5].type != TOK_END) { error_ez(E_SYNTAX_REPEAT_INVALID_STRUCTURE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
+    if(tokens->token[5].type != TOK_END) { error_ez(E_SYNTAX_REPEAT_INVALID_STRUCTURE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
     
     if(value <= 0) {
         int mis_end = skip_until_endrepeat(ctx);
@@ -779,7 +779,7 @@ void handle_arthmetic_repeat(TokenList tokens, Context *ctx, SymbolTable *table)
                 break;
             }
 
-            interpret(t, line, ctx, table);
+            interpret(&t, line, ctx, table);
         }
 
         if(found_break) break;
