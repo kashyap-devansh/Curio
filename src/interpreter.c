@@ -45,8 +45,6 @@ char *operators[] = {"+", "-", "*", "/", "%", "="};
 
 // Function to Dispatch execution based on the first token
 void interpret(const TokenList *tokens, Context *ctx, SymbolTable *table) {
-    TokenType first = tokens->token[0].type;
-
     switch(tokens->token[0].type) {
         case TOK_MAKE : make_ez(tokens, ctx->line_number, table); return;
         case TOK_SET : set_ez(tokens, ctx->line_number, table); return;
@@ -166,26 +164,26 @@ void take_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
         exit(1);
     }
 
-    Variable *var = find_variable(table, name.text);
+    Variable *variable = find_variable(table, name.text);
 
-    if(var->type != data_type.type) {
+    if(variable->type != data_type.type) {
         error_ez(E_TYPE_INVALID_TAKE, line_number, "\0", "\0", '\0');
         return;
     }
 
-    switch(var->type) {
-        case TOK_WHOLE: scanf("%d", &var->value.whole); return;
-        case TOK_SYMBOL: scanf(" %c", &var->value.symbol); return;
-        case TOK_REAL: scanf("%lf", &var->value.real); return;
-        case TOK_BOOL: scanf("%hd", &var->value.boolean); return;
+    switch(variable->type) {
+        case TOK_WHOLE: scanf("%d", &variable->value.whole); return;
+        case TOK_SYMBOL: scanf(" %c", &variable->value.symbol); return;
+        case TOK_REAL: scanf("%lf", &variable->value.real); return;
+        case TOK_BOOL: scanf("%hd", &variable->value.boolean); return;
         case TOK_STRING_TYPE: {
-            int ch = getchar();
-            if(ch != '\n' && ch != EOF) {
-                ungetc(ch, stdin);
+            int next_char = getchar();
+            if(next_char != '\n' && next_char != EOF) {
+                ungetc(next_char, stdin);
             }
 
-            fgets(var->value.string, sizeof(var->value.string), stdin);
-            var->value.string[strcspn(var->value.string, "\n")] = '\0';
+            fgets(variable->value.string, sizeof(variable->value.string), stdin);
+            variable->value.string[strcspn(variable->value.string, "\n")] = '\0';
             return;
         }
         default: break;
@@ -207,19 +205,19 @@ void print_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
     strcpy(text, text_token.text);
 
 
-    int i = 0;
+    int position = 0;
 
-    // Parse and print text, replacing {var} with values
-    while(text[i] != '\0') {
+    // Parse and print text, replacing {variable} with values
+    while(text[position] != '\0') {
 
-        if(text[i] == '\\') {
-            i++;
+        if(text[position] == '\\') {
+            position++;
 
             int matched = 0;
-            for(int e = 0; e < ESC_LITERAL_COUNT; e++) {
-                if(strncmp(&text[i], esc_literal[e].token, esc_literal[e].toklen) == 0) {
-                    printf("%s", esc_literal[e].replace);
-                    i += esc_literal[e].toklen;
+            for(int escape_index = 0; escape_index < ESC_LITERAL_COUNT; escape_index++) {
+                if(strncmp(&text[position], esc_literal[escape_index].token, esc_literal[escape_index].toklen) == 0) {
+                    printf("%s", esc_literal[escape_index].replace);
+                    position += esc_literal[escape_index].toklen;
                     matched = 1;
                     break;
                 }
@@ -229,17 +227,17 @@ void print_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
                 continue;
             }
 
-            printf("\\%c", text[i]);
-            i++;
+            printf("\\%c", text[position]);
+            position++;
             continue;
         }
 
-        if(text[i] == '<') {
+        if(text[position] == '<') {
             int matched = 0;
-            for(int e = 0; e < ESC_COUNT; e++) {
-                if(strncmp(&text[i], esc[e].token, esc[e].toklen) == 0) {
-                    printf("%s", esc[e].replace);
-                    i += esc[e].toklen;
+            for(int escape_index = 0; escape_index < ESC_COUNT; escape_index++) {
+                if(strncmp(&text[position], esc[escape_index].token, esc[escape_index].toklen) == 0) {
+                    printf("%s", esc[escape_index].replace);
+                    position += esc[escape_index].toklen;
                     matched = 1;
                     break;
                 }
@@ -251,41 +249,41 @@ void print_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
         }
 
         //----- Extract variable name -----
-        if(text[i] == '{') {
-            i++;
+        if(text[position] == '{') {
+            position++;
 
-            char var_name[100];
-            int j = 0;
+            char variable_name[100];
+            int name_length = 0;
 
-            while(text[i] != '}' && text[i] != '\0') {
-                var_name[j++] = text[i++];
+            while(text[position] != '}' && text[position] != '\0') {
+                variable_name[name_length++] = text[position++];
             }
-            var_name[j] = '\0';
+            variable_name[name_length] = '\0';
 
-            if(text[i] == '}') {
-                i++;
+            if(text[position] == '}') {
+                position++;
             }
 
-            Variable *var = find_variable(table, var_name);
-            if(var == NULL) {
-                error_ez(E_NAME_NOT_FOUND_PRINT, line_number, var_name, "\0", '\0');
+            Variable *variable = find_variable(table, variable_name);
+            if(variable == NULL) {
+                error_ez(E_NAME_NOT_FOUND_PRINT, line_number, variable_name, "\0", '\0');
                 exit(1);
             }
 
-            switch(var->type) {
-                case TOK_WHOLE: printf("%d", var->value.whole); break;
-                case TOK_SYMBOL: printf("%c", var->value.symbol); break;
-                case TOK_REAL: printf("%g", var->value.real); break;
-                case TOK_STRING_TYPE: printf("%s", var->value.string); break;
-                case TOK_BOOL: printf("%s", var->value.boolean ? "true" : "false"); break;
+            switch(variable->type) {
+                case TOK_WHOLE: printf("%d", variable->value.whole); break;
+                case TOK_SYMBOL: printf("%c", variable->value.symbol); break;
+                case TOK_REAL: printf("%g", variable->value.real); break;
+                case TOK_STRING_TYPE: printf("%s", variable->value.string); break;
+                case TOK_BOOL: printf("%s", variable->value.boolean ? "true" : "false"); break;
                 default: break;
             }
 
             continue;
         }
 
-        printf("%c", text[i]);
-        i++;
+        printf("%c", text[position]);
+        position++;
     }   
 }
 
@@ -355,41 +353,41 @@ void repeat_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
 
 //------------------------------------------ HELPER FUNCTIONS ------------------------------------------
 
-double get_value(char *token, SymbolTable *table, int line_number) {
-    Variable *var = find_variable(table, token);
+double get_value(char *name, SymbolTable *table, int line_number) {
+    Variable *variable = find_variable(table, name);
 
-    if(var != NULL) {
-        if(var->type == TOK_WHOLE) return (double)var->value.whole;
-        if(var->type == TOK_REAL) return var->value.real;
+    if(variable != NULL) {
+        if(variable->type == TOK_WHOLE) return (double)variable->value.whole;
+        if(variable->type == TOK_REAL) return variable->value.real;
 
-        if(var->type == TOK_BOOL) {
+        if(variable->type == TOK_BOOL) {
             error_ez(E_TYPE_INVALID_BOOL_OPERATION, line_number, "\0", "\0", '\0');
             exit(1);
         }
     }
 
-    error_ez(E_NAME_NOT_FOUND_VALUE, line_number, token, "\0", '\0');
+    error_ez(E_NAME_NOT_FOUND_VALUE, line_number, name, "\0", '\0');
     exit(1);
 }
 
-char get_char_value(Token character, SymbolTable *table, int line_number) {
-    Variable *var = find_variable(table, character.text);
+char get_char_value(Token name_token, SymbolTable *table, int line_number) {
+    Variable *variable = find_variable(table, name_token.text);
 
-    if(var != NULL && var->type == TOK_SYMBOL) {
-        return var->value.symbol;
+    if(variable != NULL && variable->type == TOK_SYMBOL) {
+        return variable->value.symbol;
     }
 
-    error_ez(E_NAME_NOT_DEFINED, line_number, character.text, "\0", '\0');
+    error_ez(E_NAME_NOT_DEFINED, line_number, name_token.text, "\0", '\0');
     exit(1);
 }
 
-char *get_string_value(Token value, SymbolTable *table, int line_number) {
-    Variable *var = find_variable(table, value.text);
+char *get_string_value(Token name_token, SymbolTable *table, int line_number) {
+    Variable *variable = find_variable(table, name_token.text);
 
-    if(var != NULL && var->type == TOK_STRING_TYPE) {
-        return var->value.string;
+    if(variable != NULL && variable->type == TOK_STRING_TYPE) {
+        return variable->value.string;
     }
 
-    error_ez(E_NAME_NOT_DEFINED, line_number, value.text, "\0", '\0');
+    error_ez(E_NAME_NOT_DEFINED, line_number, name_token.text, "\0", '\0');
     exit(1);
 }

@@ -5,9 +5,9 @@
 #include "tokenizer.h"
 
 void add_token(TokenList *list, TokenType type, const char *text) {
-    Token *t = &list->token[list->count++];
-    t->type = type;
-    strcpy(t->text, text);
+    Token *new_token = &list->token[list->count++];
+    new_token->type = type;
+    strcpy(new_token->text, text);
 };
 
 static const Keyword keyword_table[] = {
@@ -43,12 +43,12 @@ static const Keyword keyword_table[] = {
     {"continue", TOK_CONTINUE},
 };
 
-int is_keyword(const char *word, TokenType *out) {
-    int size = sizeof(keyword_table) / sizeof(keyword_table[0]);
+int is_keyword(const char *word, TokenType *out_type) {
+    int keyword_count = sizeof(keyword_table) / sizeof(keyword_table[0]);
 
-    for(int i = 0; i < size; i++) {
+    for(int i = 0; i < keyword_count; i++) {
         if(strcmp(word, keyword_table[i].word) == 0) {
-            *out = keyword_table[i].token;
+            *out_type = keyword_table[i].token;
             return 1;
         }
     }
@@ -60,93 +60,93 @@ TokenList tokenize_line(const char *line) {
     TokenList list;
     list.count = 0;
 
-    int i = 0;
-    int len = strlen(line);
+    int position = 0;
+    int line_length = strlen(line);
 
-    while(i < len) {
-        if(isspace(line[i])) {
-            i++;
+    while(position < line_length) {
+        if(isspace(line[position])) {
+            position++;
             continue;
         }
  
-        if(line[i] == '\"') {       // Tokenize strings
-            i++;
+        if(line[position] == '\"') {       // Tokenize strings
+            position++;
             
-            char str[300];
-            int j = 0;
+            char string_text[300];
+            int length = 0;
 
-            while(line[i] != '\"' && line[i] != '\0') {
-                str[j++] = line[i++];
+            while(line[position] != '\"' && line[position] != '\0') {
+                string_text[length++] = line[position++];
             }
-            str[j] = '\0';
+            string_text[length] = '\0';
 
-            if(line[i] == '\"') {
-                i++;
+            if(line[position] == '\"') {
+                position++;
             }
 
-            add_token(&list, TOK_STRING, str);
+            add_token(&list, TOK_STRING, string_text);
             continue;
         }
 
-        if(line[i] == '\'') {       // TOkenize char
-            i++;
+        if(line[position] == '\'') {       // TOkenize char
+            position++;
 
-            char ch[2];
-            ch[0] = line[i];
-            ch[1] = '\0';
-            i++;
+            char char_text[2];
+            char_text[0] = line[position];
+            char_text[1] = '\0';
+            position++;
 
-            if(line[i] == '\'') {
-                i++;
+            if(line[position] == '\'') {
+                position++;
             }
 
-            add_token(&list, TOK_CHAR, ch);
+            add_token(&list, TOK_CHAR, char_text);
             continue;
         }
 
-        if(isdigit(line[i]) || (line[i] == '-' && isdigit(line[i + 1]))) {      // Temp fix for -ve but need to change later
-            char num[100];
-            int j = 0;
+        if(isdigit(line[position]) || (line[position] == '-' && isdigit(line[position + 1]))) {      // Temp fix for -ve but need to change later
+            char number_text[100];
+            int length = 0;
 
-            if(line[i] == '-') {
-                num[j++] = line[i++];
+            if(line[position] == '-') {
+                number_text[length++] = line[position++];
             }
 
-            while(isdigit(line[i])) {
-                num[j++] = line[i++];
+            while(isdigit(line[position])) {
+                number_text[length++] = line[position++];
             }
 
-            if(line[i] == '.') {
-                num[j++] = line[i++];
-                if(!isdigit(line[i])) {
-                    i -= 1;
-                    num[--j] = '\0';
-                    add_token(&list, TOK_NUMBER, num);
+            if(line[position] == '.') {
+                number_text[length++] = line[position++];
+                if(!isdigit(line[position])) {
+                    position -= 1;
+                    number_text[--length] = '\0';
+                    add_token(&list, TOK_NUMBER, number_text);
                     continue;
                 }
 
-                while(isdigit(line[i])) {
-                    num[j++] = line[i++];
+                while(isdigit(line[position])) {
+                    number_text[length++] = line[position++];
                 }
             }
-            num[j] = '\0';
+            number_text[length] = '\0';
 
-            add_token(&list, TOK_NUMBER, num);
+            add_token(&list, TOK_NUMBER, number_text);
             continue;
         }
 
-        if(isalpha(line[i]) || line[i] == '_') {        // Tokenize Identifier name
+        if(isalpha(line[position]) || line[position] == '_') {        // Tokenize Identifier name
             char word[100];
-            int j = 0;
+            int length = 0;
 
-            while(isalnum(line[i]) || line[i] == '_') {
-                word[j++] = line[i++];
+            while(isalnum(line[position]) || line[position] == '_') {
+                word[length++] = line[position++];
             }
-            word[j] = '\0';
+            word[length] = '\0';
 
-            TokenType t;
-            if(is_keyword(word, &t)) {
-                add_token(&list, t, word);
+            TokenType keyword_type;
+            if(is_keyword(word, &keyword_type)) {
+                add_token(&list, keyword_type, word);
             }
             else {
                 add_token(&list, TOK_IDENTIFIER, word);
@@ -155,49 +155,49 @@ TokenList tokenize_line(const char *line) {
             continue;
         }
 
-        if(line[i] == '=' && line[i + 1] == '=') {      // Tokenize ==
+        if(line[position] == '=' && line[position + 1] == '=') {      // Tokenize ==
             add_token(&list, TOK_EQUAL_EQUAL, "==");
-            i += 2;
+            position += 2;
             continue;
         }
 
-        if(line[i] == '!' && line[i + 1] == '=') {      // Tokenize !=
+        if(line[position] == '!' && line[position + 1] == '=') {      // Tokenize !=
             add_token(&list, TOK_NOT_EQUAL, "!=");
-            i += 2;
+            position += 2;
             continue;
         }
 
-        if(line[i] == '>' && line[i + 1] == '=') {      // Tokenize >=
+        if(line[position] == '>' && line[position + 1] == '=') {      // Tokenize >=
             add_token(&list, TOK_GREATER_EQUAL, ">=");
-            i += 2;
+            position += 2;
             continue;
         }
 
-        if(line[i] == '<' && line[i + 1] == '=') {      // Tokenize <=
+        if(line[position] == '<' && line[position + 1] == '=') {      // Tokenize <=
             add_token(&list, TOK_LESS_EQUAL, "<=");
-            i += 2;
+            position += 2;
             continue;
         }
 
-        if(line[i] == '&' && line[i + 1] == '&') {      // Tokenize &&
+        if(line[position] == '&' && line[position + 1] == '&') {      // Tokenize &&
             add_token(&list, TOK_AND, "&&");
-            i += 2;
+            position += 2;
             continue;
         }
 
-        if(line[i] == '|' && line[i + 1] == '|') {      // Tokenize ||
+        if(line[position] == '|' && line[position + 1] == '|') {      // Tokenize ||
             add_token(&list, TOK_OR, "||");
-            i += 2;
+            position += 2;
             continue;
         }
 
-        if(line[i] == '!') {      // Tokenize !
+        if(line[position] == '!') {      // Tokenize !
             add_token(&list, TOK_NOT, "!");
-            i++;
+            position++;
             continue;
         }
 
-        switch(line[i]) {
+        switch(line[position]) {
             case '=': add_token(&list, TOK_EQUAL, "="); break;
             case '+': add_token(&list, TOK_PLUS, "+"); break;
             case '-': add_token(&list, TOK_MINUS, "-"); break;
@@ -209,9 +209,9 @@ TokenList tokenize_line(const char *line) {
             case '{': add_token(&list, TOK_LBRACE, "{"); break;
             case '}': add_token(&list, TOK_RBRACE, "}"); break;
             case '.': add_token(&list, TOK_DOT, "."); break;
-            //default : printf("Unknown character: %c\n", line[i]);
+            //default : printf("Unknown character: %c\n", line[position]);
         }
-        i++;
+        position++;
     }
 
     add_token(&list, TOK_END, "");

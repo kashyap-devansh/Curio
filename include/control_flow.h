@@ -30,17 +30,17 @@ void handle_arthmetic_repeat(const TokenList *tokens, Context *ctx, SymbolTable 
 
 int skip_until_endrepeat(Context *ctx);
 
-int control_loop(Context *ctx, TokenType loop);
+int control_loop(Context *ctx, TokenType loop_type);
 
-int get_repeat_value(Token value, SymbolTable *table, int line_number);
+int get_repeat_value(Token count_token, SymbolTable *table, int line_number);
 
 int resolve_bool_value(Token token, SymbolTable *table, int *line_number);
 
-int evaluate_comparison_numeric(double v1, double v2, TokenType op, int *line_number);
+int evaluate_comparison_numeric(double left, double right, TokenType operator_type, int *line_number);
 
-int evalute_comparison_srting(const char *v1, const char *v2, TokenType op, int *line_number);
+int evalute_comparison_srting(const char *left_text, const char *right_text, TokenType operator_type, int *line_number);
 
-int evalute_logical_op(int left, int right, Token op, int *line_number);
+int evalute_logical_op(int left, int right, Token operator_token, int *line_number);
 
 void resolve_value(const Token *token, double *out_num, int *found_num, const char **out_str, int *is_string, SymbolTable *table,int line_number);
 
