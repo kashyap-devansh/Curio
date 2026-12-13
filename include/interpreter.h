@@ -19,6 +19,10 @@ void set_ez(const TokenList *tokens, int line_number, SymbolTable *table);
 // Function to print [ printf -----> print ]
 void print_ez(const TokenList *tokens, int line_number, SymbolTable *table);
 
+int is_plain_name(const char *text);     // 1 if the text inside { } is only a variable name
+
+void print_expression(const char *expression_text, SymbolTable *table, int line_number);     // print "{a + 1}": calculates and prints any expression
+
 // Function to take input from user [ scanf -----> take]
 void take_ez(const TokenList *tokens, int line_number, SymbolTable *table); 
 

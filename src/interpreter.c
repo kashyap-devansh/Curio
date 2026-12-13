@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <ctype.h>
 
 #include "interpreter.h"
 #include "symbol_table.h"
@@ -8,6 +9,7 @@
 #include "assignment.h"
 #include "error.h"
 #include "control_flow.h"
+#include "parser.h"
 
 typedef struct Escape {
     char *token;
@@ -117,6 +119,49 @@ void set_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
     error_ez(E_SYNTAX_COMPLEX_EXPRESSION, line_number, "\0", "\0", '\0');
     exit(1);
 } 
+
+// 1 if the text inside { } is only a name (letters, digits, '_'), 0 if it is something else like a + 1
+int is_plain_name(const char *text) {
+    if(text[0] == '\0') return 0;
+
+    for(int i = 0; text[i] != '\0'; i++) {
+        if(!isalnum((unsigned char)text[i]) && text[i] != '_') return 0;
+    }
+
+    return 1;
+}
+
+// print "{a + 1}": tokenizes, parses and calculates the text inside { }, then prints the result
+void print_expression(const char *expression_text, SymbolTable *table, int line_number) {
+    TokenList expression_tokens = tokenize_line(expression_text, line_number);
+    Expression expression;
+
+    parse_expression(&expression_tokens, &expression, 0, TOK_END, line_number);    // the whole text inside { } is the expression
+
+    if(is_string_node(&expression, expression.root, table)) {       // {s + t}
+        char text[MAX_STRING_SIZE];
+
+        evaluate_string_node(&expression, expression.root, table, text, line_number);
+        printf("%s", text);
+        return;
+    }
+
+    // normal math, like a real variable: {7 / 2} is 3.5, and % works on whole values: {a % 2}
+    double value = evaluate_node(&expression, expression.root, TOK_BOOL, table, line_number);
+
+    if(is_bool_node(&expression, expression.root, table)) {         // {a > 5 && b}
+        if(value != 0) printf("true");
+        else printf("false");
+        return;
+    }
+
+    if(value > -2147483648.0 && value < 2147483648.0 && value == (int)value) {
+        printf("%d", (int)value);       // a whole result: {a + 1} prints 5, not 5.0
+        return;
+    }
+
+    printf("%g", value);                // like a real variable: {r * 2} prints 5.5
+}
 
 // Functions to Take [Input] from the user [scanf -----> take]
 void take_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
@@ -235,6 +280,12 @@ void print_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
             }
 
             Variable *variable = find_variable(table, variable_name);
+
+            if(variable == NULL && !is_plain_name(variable_name)) {     // not a name: {a + 1}, {s + t}, {a > 5 && b}
+                print_expression(variable_name, table, line_number);
+                continue;
+            }
+
             if(variable == NULL) {
                 error_ez(E_NAME_NOT_FOUND_PRINT, line_number, variable_name, "\0", '\0');
                 exit(1);
