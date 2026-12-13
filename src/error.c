@@ -95,10 +95,10 @@ void error_ez(ErrorCode error_type, int line_number, const char *detail_1, const
 
         case E_PARSE_EXPECTED_VALUE : {
             if(detail_1[0] == '\0') {      // the line ended too early: set x = 5 +
-                printf("\n" DIVIDER "\nPARSER ERROR: Expected a value\nCODE: E-PARSE-EXPECTED-VALUE\nMESSAGE: Expected a number, a name, true, false, '-', '!' or '(' but the line ended.\nLINE NUMBER: %d\n" DIVIDER "\n", line_number);
+                printf("\n" DIVIDER "\nPARSER ERROR: Expected a value\nCODE: E-PARSE-EXPECTED-VALUE\nMESSAGE: Expected a number, a name, a string, true, false, '-', '!' or '(' but the line ended.\nLINE NUMBER: %d\n" DIVIDER "\n", line_number);
             }
             else {
-                printf("\n" DIVIDER "\nPARSER ERROR: Expected a value\nCODE: E-PARSE-EXPECTED-VALUE\nMESSAGE: Expected a number, a name, true, false, '-', '!' or '(' but found '%s'.\nLINE NUMBER: %d\n" DIVIDER "\n", detail_1, line_number);
+                printf("\n" DIVIDER "\nPARSER ERROR: Expected a value\nCODE: E-PARSE-EXPECTED-VALUE\nMESSAGE: Expected a number, a name, a string, true, false, '-', '!' or '(' but found '%s'.\nLINE NUMBER: %d\n" DIVIDER "\n", detail_1, line_number);
             }
             exit(1);
             break;

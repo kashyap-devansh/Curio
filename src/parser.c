@@ -1,9 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "parser.h"
 #include "interpreter.h"
 #include "error.h"
+#include "control_flow.h"
 #include "symbol_table.h"
 #include "tokenizer.h"
 
@@ -42,6 +44,10 @@ int parse_value(const TokenList *tokens, Expression *expression, int *position, 
             (*position)++;
             int child = parse_value(tokens, expression, position, line_number);
             return new_node(expression, NODE_NEGATE, token, child, -1, line_number);
+        }
+        case TOK_STRING: {
+            (*position)++;
+            return new_node(expression, NODE_STRING, token, -1, -1, line_number);
         }
         case TOK_TRUE:
         case TOK_FALSE: {
@@ -187,6 +193,81 @@ int is_bool_node(const Expression *expression, int index, SymbolTable *table) {
     }
 }
 
+// 1 if the node gives text, 0 if it gives a number or true/false
+int is_string_node(const Expression *expression, int index, SymbolTable *table) {
+    const ExpressionNode *node = &expression->nodes[index];
+
+    switch(node->type) {
+        case NODE_STRING: return 1;
+        case NODE_VARIABLE: {
+            Variable *variable = find_token_variable(table, node->token);
+
+            if(variable != NULL && variable->type == TOK_STRING_TYPE) return 1;
+            return 0;
+        }
+        case NODE_OPERATION: {
+            if(node->token->type != TOK_PLUS) return 0;     // only + works on strings: "a" + "b"
+
+            if(is_string_node(expression, node->left, table) || is_string_node(expression, node->right, table)) return 1;
+            return 0;
+        }
+        default: return 0;
+    }
+}
+
+// writes the text of a string node into out_text, which has room for MAX_STRING_SIZE characters
+void evaluate_string_node(const Expression *expression, int index, SymbolTable *table, char *out_text, int line_number) {
+    const ExpressionNode *node = &expression->nodes[index];
+
+    switch(node->type) {
+        case NODE_STRING: {
+            strcpy(out_text, node->token->text);
+            return;
+        }
+        case NODE_VARIABLE: {
+            Variable *variable = find_token_variable(table, node->token);
+
+            if(variable == NULL) {
+                error_ez(E_NAME_NOT_DEFINED, line_number, node->token->text, "\0", '\0');
+                exit(1);
+            }
+
+            if(variable->type != TOK_STRING_TYPE) {     // "a" + 5: only text can be joined to text
+                error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0');
+                exit(1);
+            }
+
+            strcpy(out_text, variable->value.string);
+            return;
+        }
+        case NODE_OPERATION: {
+            if(node->token->type != TOK_PLUS) {         // "a" - "b"
+                error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0');
+                exit(1);
+            }
+
+            char left_text[MAX_STRING_SIZE];
+            char right_text[MAX_STRING_SIZE];
+
+            evaluate_string_node(expression, node->left, table, left_text, line_number);
+            evaluate_string_node(expression, node->right, table, right_text, line_number);
+
+            if(strlen(left_text) + strlen(right_text) >= MAX_STRING_SIZE) {
+                error_ez(E_RUNTIME_STRING_OVERFLOW, line_number, "\0", "\0", '\0');
+                exit(1);
+            }
+
+            strcpy(out_text, left_text);
+            strcat(out_text, right_text);
+            return;
+        }
+        default: break;
+    }
+
+    error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0');     // -"a", !"a", true as text
+    exit(1);
+}
+
 // returns the value of one node and everything under it (true is 1, false is 0)
 double evaluate_node(const Expression *expression, int index, TokenType target_type, SymbolTable *table, int line_number) {
     const ExpressionNode *node = &expression->nodes[index];
@@ -200,6 +281,11 @@ double evaluate_node(const Expression *expression, int index, TokenType target_t
             Variable *variable = find_token_variable(table, node->token);
 
             if(variable != NULL && variable->type == TOK_BOOL) return variable->value.boolean;     // only allowed in comparisons and && || ! (checked at the operator)
+
+            if(variable != NULL && variable->type == TOK_STRING_TYPE) {      // text where a number is needed: s * 2
+                error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0');
+                exit(1);
+            }
             return get_value(variable, node->token->text, line_number);
         }
         case NODE_NEGATE: {
@@ -209,6 +295,10 @@ double evaluate_node(const Expression *expression, int index, TokenType target_t
             }
 
             return -evaluate_node(expression, node->left, target_type, table, line_number);
+        }
+        case NODE_STRING: {         // "a" * 2, -"a", !"a"
+            error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0');
+            exit(1);
         }
         case NODE_BOOL: {
             if(node->token->type == TOK_TRUE) return 1;
@@ -220,6 +310,31 @@ double evaluate_node(const Expression *expression, int index, TokenType target_t
         }
         case NODE_OPERATION: {
             TokenType operator_type = node->token->type;
+            int left_is_string = is_string_node(expression, node->left, table);
+            int right_is_string = is_string_node(expression, node->right, table);
+
+            if((operator_type == TOK_AND || operator_type == TOK_OR) && (left_is_string || right_is_string)) {     // "a" && b
+                error_ez(E_LOGICAL_INVALID_OPERAND, line_number, NULL, NULL, '\0');
+                exit(1);
+            }
+
+            // comparing text: both sides must be text, then they are compared like the short form: if name == "dev" then
+            if(operator_type == TOK_LESS || operator_type == TOK_GREATER || operator_type == TOK_LESS_EQUAL || operator_type == TOK_GREATER_EQUAL || operator_type == TOK_EQUAL_EQUAL || operator_type == TOK_NOT_EQUAL) {
+                if(left_is_string || right_is_string) {
+                    if(!left_is_string || !right_is_string) {       // "a" == 5
+                        error_ez(E_COMPARE_INVALID_OPERANDS, line_number, NULL, NULL, '\0');
+                        exit(1);
+                    }
+
+                    char left_text[MAX_STRING_SIZE];
+                    char right_text[MAX_STRING_SIZE];
+
+                    evaluate_string_node(expression, node->left, table, left_text, line_number);
+                    evaluate_string_node(expression, node->right, table, right_text, line_number);
+
+                    return evalute_comparison_srting(left_text, right_text, operator_type, &line_number);
+                }
+            }
 
             // && and || stop early: the right side is not calculated when the left side already decides (a != 0 && 10 / a > 1)
             if(operator_type == TOK_AND) {

@@ -1021,6 +1021,11 @@ void assign_expression(const Token *variable_token, const Expression *expression
         exit(1);
     }
 
+    if(is_string_node(expression, expression->root, table) && target->type != TOK_STRING_TYPE) {      // set x = s + "!": text can only go into a string
+        error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0');
+        exit(1);
+    }
+
     if(target->type == TOK_WHOLE) {
         if(is_bool_node(expression, expression->root, table)) {        // set x = a > 5 && b: true/false can't go into a whole
             error_ez(E_TYPE_ASSIGN_WHOLE, line_number, "a true/false result", variable_token->text, '\0');
@@ -1052,8 +1057,16 @@ void assign_expression(const Token *variable_token, const Expression *expression
     }
 
     if(target->type == TOK_STRING_TYPE) {
-        error_ez(E_TYPE_ASSIGN_STRING, line_number, "a math or true/false result", variable_token->text, '\0');
-        exit(1);
+        if(!is_string_node(expression, expression->root, table)) {     // set s = a + 1: a number can't go into a string
+            error_ez(E_TYPE_ASSIGN_STRING, line_number, "a math or true/false result", variable_token->text, '\0');
+            exit(1);
+        }
+
+        char result_text[MAX_STRING_SIZE];      // built first, then copied: set s = s + "!" reads s while making the new text
+
+        evaluate_string_node(expression, expression->root, table, result_text, line_number);
+        strcpy(target->value.string, result_text);
+        return;
     }
 
     if(target->type == TOK_SYMBOL) {

@@ -3,6 +3,7 @@
 
 #include "tokenizer.h"
 #define MAX_VARIABLES 500
+#define MAX_STRING_SIZE 400     // a string variable holds at most 399 characters + the ending '\0'
 #define TABLE_SIZE 1024
 
 //---------------------------------------------- DATA TYPES ---------------------------------
@@ -16,7 +17,7 @@ typedef struct Variable {
         int whole; // for integers
         double real; // for float
         char symbol; // for char
-        char string[400]; // for strings
+        char string[MAX_STRING_SIZE]; // for strings
         short boolean; // for bool
     } value;
 } Variable;
