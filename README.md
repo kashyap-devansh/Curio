@@ -5,7 +5,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/C-GCC%208+-00599C?style=flat-square&logo=c&logoColor=white" alt="C" />
-  <img src="https://img.shields.io/badge/Version-0.7.0-8b5cf6?style=flat-square" alt="Version 0.7.0" />
+  <img src="https://img.shields.io/badge/Version-0.8.0-8b5cf6?style=flat-square" alt="Version 0.8.0" />
   <img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square" alt="MIT License" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Status-Active-22c55e?style=flat-square" alt="Active" />
@@ -125,7 +125,13 @@ set age = 25
 Variables are embedded directly in string literals using `{curly brace}` syntax — no format specifiers or concatenation operators needed.
 
 ### Arithmetic
-Linear token-based arithmetic evaluation across `whole`, `real`, and `symbol` types using standard operators `+`, `-`, `*`, `/`.
+Full arithmetic expressions for `whole` and `real` with `+`, `-`, `*`, `/`, `%`, unary `-` and brackets, following the usual precedence (`*` `/` `%` before `+` `-`, left to right):
+
+```
+set x = (a + 1) * 2 - b % 3
+```
+
+A recursive descent parser builds each expression into a tree once, when the program is loaded, so lines inside loops are only calculated, never parsed again. On a `whole` variable every step uses whole number math (`7 / 2 * 2` is `6`).
 
 ---
 
@@ -332,8 +338,7 @@ Implementing in C forces direct engagement with memory layout, string handling, 
 Curio is intentionally scoped at this stage:
 
 - No user-defined functions or call stacks
-- No expression precedence parser — arithmetic is resolved linearly, left-to-right
-- No Abstract Syntax Tree (AST)
+- Expression trees cover number arithmetic in `set` only: comparisons (`<`, `==`, ...) and logical operators (`&&`, `||`, `!`) still work with one operator at a time, and `if` / `while` conditions are not parsed into trees yet
 - No bytecode compiler or virtual machine
 - Variables are statically scoped without runtime reallocation
 - Limited standard library
@@ -345,8 +350,8 @@ Curio is intentionally scoped at this stage:
 
 Upcoming development will focus on deeper architectural rigor:
 
-- **Pratt / Recursive Descent Parser** — correct operator precedence and complex expression support
-- **Abstract Syntax Tree (AST)** — transition from linear dispatch to formal tree-based evaluation for nested and compound expressions
+- **Comparisons and Logic in Expressions** — extend the recursive descent parser with `< > == !=` and `&& || !`, then use it for `if` / `while` conditions
+- **Arrays** — indexed variables built on the expression parser (`marks[i - 1]`)
 - **User-defined Functions** — frame allocation, parameter passing, and properly scoped variable environments
 - **Bytecode Compiler & VM Stack** — intermediate representation for improved performance and cross-platform portability
 - **Enhanced Diagnostics** — column-level precision, stack traces, and richer error context messages

@@ -18,6 +18,17 @@ Check which version you have with:
 
 ---
 
+## [0.8.0] - 2026-12-14
+
+### Added
+- Real arithmetic in `set`: any mix of `+`, `-`, `*`, `/`, `%`, unary `-` and brackets, with the usual precedence. For example `set x = (a + 1) * 2 - b % 3`. Before, only one operator was allowed (`set x = a + b`).
+- A recursive descent parser (`parser.c`) builds each expression into a tree once, when the program is loaded. Lines inside loops are only calculated, not parsed again.
+- New errors: `E-PARSE-EXPECTED-VALUE`, `E-PARSE-MISSING-RPAREN`, `E-PARSE-UNEXPECTED-TOKEN` and `E-PARSE-TOO-MANY-NODES`. A wrong expression is reported before the program starts running.
+
+### Changed
+- `(` and `)` are now tokens. Before, they were silently skipped, so `(1 + 2) * 3` was read as `1 + 2 * 3`.
+- Longer `set` lines that are not number math (for example `set s = "a" + "b" + "c"` or `set b = a < 5 && c`) now give a parser error instead of `E-SYNTAX-COMPLEX-EXPRESSION`. They did not work before either.
+
 ## [0.7.0] - 2026-12-13
 
 ### Added
@@ -118,6 +129,7 @@ First release.
 - Clear error messages with an error code and line number.
 - The MIT License and the README.
 
+[0.8.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.8.0
 [0.7.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.7.0
 [0.6.1]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.6.1
 [0.6.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.6.0
