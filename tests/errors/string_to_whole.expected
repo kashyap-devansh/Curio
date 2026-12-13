@@ -1,1 +1,8 @@
 
+============================================================
+TYPE ERROR: Invalid assignment to whole
+CODE: E-TYPE-ASSIGN-WHOLE
+MESSAGE: Cannot assign "a text result" to whole variable "a".
+LINE NUMBER: 7
+============================================================
+[exit code 1]

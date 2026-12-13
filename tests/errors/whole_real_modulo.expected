@@ -1,0 +1,8 @@
+
+============================================================
+TYPE ERROR: Illegal modulo on real numbers
+CODE: E-TYPE-REAL-MODULO
+MESSAGE: Operator '%' is not allowed for real numbers.
+LINE NUMBER: 5
+============================================================
+[exit code 1]

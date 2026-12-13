@@ -1,8 +1,8 @@
 
 ============================================================
-NAME ERROR: Variable not found during value lookup
-CODE: E-NAME-NOT-FOUND-VALUE
-MESSAGE: Variable "s" is not defined.
+TYPE ERROR: Invalid operation on string
+CODE: E-TYPE-INVALID-STRING-OPERATION
+MESSAGE: Only '+' operation is allowed for string type.
 LINE NUMBER: 8
 ============================================================
 [exit code 1]

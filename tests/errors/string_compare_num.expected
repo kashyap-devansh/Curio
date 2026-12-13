@@ -1,1 +1,8 @@
 
+============================================================
+COMPARE ERROR: Invalid comparison operands
+CODE: E-COMPARE-INVALID-OPERANDS
+MESSAGE: Operands used in comparison are not compatible.
+LINE NUMBER: 7
+============================================================
+[exit code 1]

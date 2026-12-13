@@ -1,0 +1,5 @@
+if true
+if false: else
+b && true
+b or false
+while true stopped at 3

@@ -48,11 +48,6 @@ void load_program(FILE *source_file, Program *program) {
 
         new_line->is_comment_or_blank = (line_text[0] == '#' || line_text[0] == '\0');
         new_line->tokens = tokenize_line(line_text, line_number);
-        new_line->tokens.set_kind = SET_NOT_CHECKED;
-
-        if(new_line->tokens.token[0].type == TOK_SET) {     // find the kind of 'set' now, so set_ez doesn't work it out every time the line runs
-            new_line->tokens.set_kind = find_set_kind(&new_line->tokens);
-        }
     }
 
     // Build the expression trees only now, after the last line is read: the tree keeps pointers to the tokens of its line,
@@ -64,22 +59,23 @@ void load_program(FILE *source_file, Program *program) {
         int start = 0;
         TokenType end_type = TOK_END;
 
-        if(tokens->set_kind == SET_EXPRESSION) {
+        // every set, if, while and repeat goes through the expression parser, short or long: set a = 5 and set a = (b + 1) * 2 the same way
+        if(tokens->token[0].type == TOK_SET && tokens->count >= 5 && tokens->token[2].type == TOK_EQUAL) {     // set x = value (set_ez reports a missing = or value)
             needs_tree = 1;
             start = 3;
             end_type = TOK_END;
         }
-        else if(tokens->token[0].type == TOK_IF && tokens->count > 3 && tokens->count != 4 && tokens->count != 6 && tokens->count != 10) {
+        else if(tokens->token[0].type == TOK_IF && tokens->count > 3) {
             needs_tree = 1;
             start = 1;
             end_type = TOK_THEN;
         }
-        else if(tokens->token[0].type == TOK_WHILE_LOOP && tokens->count > 3 && tokens->count != 4 && tokens->count != 6 && tokens->count != 10) {
+        else if(tokens->token[0].type == TOK_WHILE_LOOP && tokens->count > 3) {
             needs_tree = 1;
             start = 1;
             end_type = TOK_DO;
         }
-        else if(tokens->token[0].type == TOK_REPEAT_LOOP && tokens->count > 3 && tokens->count != 4) {      // every repeat with math (repeat a + 1 times) uses the tree, so real counts are rounded down the same way
+        else if(tokens->token[0].type == TOK_REPEAT_LOOP && tokens->count > 3) {
             needs_tree = 1;
             start = 1;
             end_type = TOK_TIMES;

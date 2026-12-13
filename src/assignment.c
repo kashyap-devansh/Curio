@@ -1021,14 +1021,16 @@ void assign_expression(const Token *variable_token, const Expression *expression
         exit(1);
     }
 
-    if(is_string_node(expression, expression->root, table) && target->type != TOK_STRING_TYPE) {      // set x = s + "!": text can only go into a string
-        error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0');
-        exit(1);
-    }
+    NodeKind result_kind = node_kind(expression, expression->root, table);     // number, true/false or text: asked once, used by every check below
 
     if(target->type == TOK_WHOLE) {
-        if(is_bool_node(expression, expression->root, table)) {        // set x = a > 5 && b: true/false can't go into a whole
+        if(result_kind == KIND_BOOL) {        // set x = a > 5 && b: true/false can't go into a whole
             error_ez(E_TYPE_ASSIGN_WHOLE, line_number, "a true/false result", variable_token->text, '\0');
+            exit(1);
+        }
+
+        if(result_kind == KIND_STRING) {      // set x = s + "!": text can only go into a string
+            error_ez(E_TYPE_ASSIGN_WHOLE, line_number, "a text result", variable_token->text, '\0');
             exit(1);
         }
 
@@ -1037,8 +1039,13 @@ void assign_expression(const Token *variable_token, const Expression *expression
     }
 
     if(target->type == TOK_REAL) {
-        if(is_bool_node(expression, expression->root, table)) {
+        if(result_kind == KIND_BOOL) {
             error_ez(E_TYPE_ASSIGN_REAL, line_number, "a true/false result", variable_token->text, '\0');
+            exit(1);
+        }
+
+        if(result_kind == KIND_STRING) {
+            error_ez(E_TYPE_ASSIGN_REAL, line_number, "a text result", variable_token->text, '\0');
             exit(1);
         }
 
@@ -1047,7 +1054,12 @@ void assign_expression(const Token *variable_token, const Expression *expression
     }
 
     if(target->type == TOK_BOOL) {
-        if(!is_bool_node(expression, expression->root, table)) {       // set b = a + 1 * 2: a number can't go into a bool
+        if(result_kind == KIND_STRING) {
+            error_ez(E_TYPE_ASSIGN_BOOL, line_number, "a text result", variable_token->text, '\0');
+            exit(1);
+        }
+
+        if(result_kind != KIND_BOOL) {       // set b = a + 1 * 2: a number can't go into a bool
             error_ez(E_TYPE_ASSIGN_BOOL, line_number, "a number result", variable_token->text, '\0');
             exit(1);
         }
@@ -1057,7 +1069,7 @@ void assign_expression(const Token *variable_token, const Expression *expression
     }
 
     if(target->type == TOK_STRING_TYPE) {
-        if(!is_string_node(expression, expression->root, table)) {     // set s = a + 1: a number can't go into a string
+        if(result_kind != KIND_STRING) {     // set s = a + 1: a number can't go into a string
             error_ez(E_TYPE_ASSIGN_STRING, line_number, "a math or true/false result", variable_token->text, '\0');
             exit(1);
         }
@@ -1070,7 +1082,19 @@ void assign_expression(const Token *variable_token, const Expression *expression
     }
 
     if(target->type == TOK_SYMBOL) {
-        error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, "a math or true/false result", variable_token->text, '\0');
-        exit(1);
+        if(result_kind == KIND_BOOL) {        // set c = a > 5: true/false can't go into a symbol
+            error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, "a true/false result", variable_token->text, '\0');
+            exit(1);
+        }
+
+        if(result_kind == KIND_STRING) {      // set c = "x": a symbol takes 'x', not text
+            error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, "a text result", variable_token->text, '\0');
+            exit(1);
+        }
+
+        // whole math on character codes: set c = c + 1 is the next letter, set c = 66 is 'B' (256 wraps back to 0)
+        int code = (int)evaluate_node(expression, expression->root, TOK_WHOLE, table, line_number);
+        target->value.symbol = (char)(unsigned char)code;
+        return;
     }
 }

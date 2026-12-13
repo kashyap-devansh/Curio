@@ -1,0 +1,5 @@
+make whole a
+make real r
+set a = 7
+set r = 2.5
+set a = a % r

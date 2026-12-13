@@ -1,0 +1,30 @@
+# a symbol works as its character code in math and comparisons: 'a' is 97
+make symbol c
+make symbol d
+make whole a
+make real r
+make bool b
+set c = 'a'
+set d = c + 1
+print "next letter: {d}<nl>"
+set d = c + 25
+print "last letter: {d}<nl>"
+set d = 'A' + (c - 'a')
+print "capital: {d}<nl>"
+set c = 66
+print "from a number: {c}<nl>"
+set a = c
+print "code of {c}: {a}<nl>"
+set r = c / 4
+print "real from symbol: {r}<nl>"
+set b = c < 'Z' and c > 'A'
+print "between A and Z: {b}<nl>"
+set c = 'm'
+if c == 'm' then
+    print "if symbol<nl>"
+endif
+set c = 255
+set c = c + 1
+set a = c
+print "wraps to {a}<nl>"
+print "in print: {'a' + 1} {c == 0}<nl>"

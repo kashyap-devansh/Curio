@@ -23,6 +23,7 @@ int new_node(Expression *expression, NodeType type, const Token *token, int left
     expression->nodes[index].token = token;
     expression->nodes[index].left = left;
     expression->nodes[index].right = right;
+    expression->nodes[index].kind = KIND_NOT_CHECKED;
     expression->count++;
 
     return index;
@@ -48,6 +49,10 @@ int parse_value(const TokenList *tokens, Expression *expression, int *position, 
         case TOK_STRING: {
             (*position)++;
             return new_node(expression, NODE_STRING, token, -1, -1, line_number);
+        }
+        case TOK_CHAR: {
+            (*position)++;
+            return new_node(expression, NODE_SYMBOL, token, -1, -1, line_number);
         }
         case TOK_TRUE:
         case TOK_FALSE: {
@@ -164,55 +169,68 @@ void parse_expression(const TokenList *tokens, Expression *expression, int start
 }
 
 // 1 if the node gives true/false, 0 if it gives a number
-int is_bool_node(const Expression *expression, int index, SymbolTable *table) {
-    const ExpressionNode *node = &expression->nodes[index];
+// works out what a node gives the first time, then remembers it: set i = i + 1 in a loop doesn't check i's type every time
+// the tree is only read everywhere else (const), but its nodes were made with malloc, so writing the remembered kind is safe
+NodeKind node_kind(const Expression *expression, int index, SymbolTable *table) {
+    ExpressionNode *node = (ExpressionNode *)&expression->nodes[index];
+
+    if(node->kind != KIND_NOT_CHECKED) return node->kind;
 
     switch(node->type) {
-        case NODE_BOOL: return 1;
-        case NODE_NOT: return 1;
+        case NODE_BOOL: node->kind = KIND_BOOL; return node->kind;
+        case NODE_NOT: node->kind = KIND_BOOL; return node->kind;
+        case NODE_STRING: node->kind = KIND_STRING; return node->kind;
         case NODE_VARIABLE: {
             Variable *variable = find_token_variable(table, node->token);
 
-            if(variable != NULL && variable->type == TOK_BOOL) return 1;
-            return 0;
+            if(variable == NULL) return KIND_NUMBER;        // not made yet: not remembered, the value lookup gives the error
+
+            if(variable->type == TOK_BOOL) node->kind = KIND_BOOL;
+            else if(variable->type == TOK_STRING_TYPE) node->kind = KIND_STRING;
+            else node->kind = KIND_NUMBER;
+            return node->kind;
         }
         case NODE_OPERATION: {
             switch(node->token->type) {
-                case TOK_LESS: return 1;
-                case TOK_GREATER: return 1;
-                case TOK_LESS_EQUAL: return 1;
-                case TOK_GREATER_EQUAL: return 1;
-                case TOK_EQUAL_EQUAL: return 1;
-                case TOK_NOT_EQUAL: return 1;
-                case TOK_AND: return 1;
-                case TOK_OR: return 1;
-                default: return 0;
+                case TOK_LESS: node->kind = KIND_BOOL; return node->kind;
+                case TOK_GREATER: node->kind = KIND_BOOL; return node->kind;
+                case TOK_LESS_EQUAL: node->kind = KIND_BOOL; return node->kind;
+                case TOK_GREATER_EQUAL: node->kind = KIND_BOOL; return node->kind;
+                case TOK_EQUAL_EQUAL: node->kind = KIND_BOOL; return node->kind;
+                case TOK_NOT_EQUAL: node->kind = KIND_BOOL; return node->kind;
+                case TOK_AND: node->kind = KIND_BOOL; return node->kind;
+                case TOK_OR: node->kind = KIND_BOOL; return node->kind;
+                default: break;
             }
+
+            if(node->token->type != TOK_PLUS) {         // only + works on strings: "a" + "b"
+                node->kind = KIND_NUMBER;
+                return node->kind;
+            }
+
+            NodeKind left_kind = node_kind(expression, node->left, table);
+            NodeKind right_kind = node_kind(expression, node->right, table);
+            NodeKind kind = KIND_NUMBER;
+
+            if(left_kind == KIND_STRING || right_kind == KIND_STRING) kind = KIND_STRING;
+
+            // remembered only when both sides are known: a side with a variable that isn't made yet is checked again next time
+            if(expression->nodes[node->left].kind != KIND_NOT_CHECKED && expression->nodes[node->right].kind != KIND_NOT_CHECKED) node->kind = kind;
+            return kind;
         }
-        default: return 0;
+        default: node->kind = KIND_NUMBER; return node->kind;      // a number, a symbol, -value
     }
+}
+
+int is_bool_node(const Expression *expression, int index, SymbolTable *table) {
+    if(node_kind(expression, index, table) == KIND_BOOL) return 1;
+    return 0;
 }
 
 // 1 if the node gives text, 0 if it gives a number or true/false
 int is_string_node(const Expression *expression, int index, SymbolTable *table) {
-    const ExpressionNode *node = &expression->nodes[index];
-
-    switch(node->type) {
-        case NODE_STRING: return 1;
-        case NODE_VARIABLE: {
-            Variable *variable = find_token_variable(table, node->token);
-
-            if(variable != NULL && variable->type == TOK_STRING_TYPE) return 1;
-            return 0;
-        }
-        case NODE_OPERATION: {
-            if(node->token->type != TOK_PLUS) return 0;     // only + works on strings: "a" + "b"
-
-            if(is_string_node(expression, node->left, table) || is_string_node(expression, node->right, table)) return 1;
-            return 0;
-        }
-        default: return 0;
-    }
+    if(node_kind(expression, index, table) == KIND_STRING) return 1;
+    return 0;
 }
 
 // writes the text of a string node into out_text, which has room for MAX_STRING_SIZE characters
@@ -268,25 +286,57 @@ void evaluate_string_node(const Expression *expression, int index, SymbolTable *
     exit(1);
 }
 
+// compares the text of both sides of a comparison: name == "dev"
+// its own function, so the two text buffers are only made when text is compared, not on every call of evaluate_node
+int compare_string_nodes(const Expression *expression, const ExpressionNode *node, SymbolTable *table, int line_number) {
+    char left_text[MAX_STRING_SIZE];
+    char right_text[MAX_STRING_SIZE];
+
+    evaluate_string_node(expression, node->left, table, left_text, line_number);
+    evaluate_string_node(expression, node->right, table, right_text, line_number);
+
+    return evalute_comparison_srting(left_text, right_text, node->token->type, &line_number);
+}
+
+// the value of one side of an operator: a number or a whole/real variable is read right here (set i = i + 1),
+// anything else (a + b) * 2 goes back to evaluate_node. Most sides are a plain number or name, so this saves a call each time
+double get_side_value(const Expression *expression, int index, TokenType target_type, SymbolTable *table, int line_number) {
+    const ExpressionNode *node = &expression->nodes[index];
+
+    if(node->type == NODE_NUMBER) return node->token->number_value;
+
+    if(node->type == NODE_VARIABLE && node->token->variable != NULL) {      // remembered by find_token_variable the first time
+        if(node->token->variable->type == TOK_WHOLE) return node->token->variable->value.whole;
+        if(node->token->variable->type == TOK_REAL) return node->token->variable->value.real;
+    }
+
+    return evaluate_node(expression, index, target_type, table, line_number);
+}
+
 // returns the value of one node and everything under it (true is 1, false is 0)
 double evaluate_node(const Expression *expression, int index, TokenType target_type, SymbolTable *table, int line_number) {
     const ExpressionNode *node = &expression->nodes[index];
 
     switch(node->type) {
-        case NODE_NUMBER: {
-            if(target_type == TOK_WHOLE) return (int)node->token->number_value;
-            return node->token->number_value;
-        }
+        case NODE_NUMBER: return node->token->number_value;        // 2.5 stays 2.5 even for a whole target: set a = a * 2.5 is 17.5, cut to 17 at the end
         case NODE_VARIABLE: {
             Variable *variable = find_token_variable(table, node->token);
 
-            if(variable != NULL && variable->type == TOK_BOOL) return variable->value.boolean;     // only allowed in comparisons and && || ! (checked at the operator)
-
-            if(variable != NULL && variable->type == TOK_STRING_TYPE) {      // text where a number is needed: s * 2
-                error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0');
+            if(variable == NULL) {
+                error_ez(E_NAME_NOT_FOUND_VALUE, line_number, node->token->text, "\0", '\0');
                 exit(1);
             }
-            return get_value(variable, node->token->text, line_number);
+
+            switch(variable->type) {
+                case TOK_WHOLE: return variable->value.whole;
+                case TOK_REAL: return variable->value.real;
+                case TOK_BOOL: return variable->value.boolean;      // only allowed in comparisons and && || ! (checked at the operator)
+                case TOK_SYMBOL: return (unsigned char)variable->value.symbol;      // a symbol is its character code: 'a' is 97
+                default: break;
+            }
+
+            error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0');        // text where a number is needed: s * 2
+            exit(1);
         }
         case NODE_NEGATE: {
             if(is_bool_node(expression, node->left, table)) {      // -true is not allowed
@@ -296,6 +346,7 @@ double evaluate_node(const Expression *expression, int index, TokenType target_t
 
             return -evaluate_node(expression, node->left, target_type, table, line_number);
         }
+        case NODE_SYMBOL: return (unsigned char)node->token->text[0];      // 'a' is 97
         case NODE_STRING: {         // "a" * 2, -"a", !"a"
             error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0');
             exit(1);
@@ -310,8 +361,10 @@ double evaluate_node(const Expression *expression, int index, TokenType target_t
         }
         case NODE_OPERATION: {
             TokenType operator_type = node->token->type;
-            int left_is_string = is_string_node(expression, node->left, table);
-            int right_is_string = is_string_node(expression, node->right, table);
+            NodeKind left_kind = node_kind(expression, node->left, table);         // asked once for each side, then used by every check below
+            NodeKind right_kind = node_kind(expression, node->right, table);
+            int left_is_string = left_kind == KIND_STRING;
+            int right_is_string = right_kind == KIND_STRING;
 
             if((operator_type == TOK_AND || operator_type == TOK_OR) && (left_is_string || right_is_string)) {     // "a" && b
                 error_ez(E_LOGICAL_INVALID_OPERAND, line_number, NULL, NULL, '\0');
@@ -326,13 +379,7 @@ double evaluate_node(const Expression *expression, int index, TokenType target_t
                         exit(1);
                     }
 
-                    char left_text[MAX_STRING_SIZE];
-                    char right_text[MAX_STRING_SIZE];
-
-                    evaluate_string_node(expression, node->left, table, left_text, line_number);
-                    evaluate_string_node(expression, node->right, table, right_text, line_number);
-
-                    return evalute_comparison_srting(left_text, right_text, operator_type, &line_number);
+                    return compare_string_nodes(expression, node, table, line_number);
                 }
             }
 
@@ -351,14 +398,14 @@ double evaluate_node(const Expression *expression, int index, TokenType target_t
 
             // math is not allowed on true/false, like the old set: true + 1
             if(operator_type == TOK_PLUS || operator_type == TOK_MINUS || operator_type == TOK_STAR || operator_type == TOK_SLASH || operator_type == TOK_MODULO) {
-                if(is_bool_node(expression, node->left, table) || is_bool_node(expression, node->right, table)) {
+                if(left_kind == KIND_BOOL || right_kind == KIND_BOOL) {
                     error_ez(E_TYPE_INVALID_BOOL_OPERATION, line_number, "\0", "\0", '\0');
                     exit(1);
                 }
             }
 
-            double left_value = evaluate_node(expression, node->left, target_type, table, line_number);
-            double right_value = evaluate_node(expression, node->right, target_type, table, line_number);
+            double left_value = get_side_value(expression, node->left, target_type, table, line_number);
+            double right_value = get_side_value(expression, node->right, target_type, table, line_number);
 
             switch(operator_type) {
                 case TOK_LESS: return left_value < right_value;
@@ -376,7 +423,8 @@ double evaluate_node(const Expression *expression, int index, TokenType target_t
                         exit(1);
                     }
 
-                    if(target_type == TOK_WHOLE) return (int)left_value / (int)right_value;
+                    // whole division only when both values are whole: set a = 7 / 2 is 3, but set a = 7 / 2.5 is 2.8, cut to 2 at the end
+                    if(target_type == TOK_WHOLE && (int)left_value == left_value && (int)right_value == right_value) return (int)left_value / (int)right_value;
                     return left_value / right_value;
                 }
                 case TOK_MODULO: {

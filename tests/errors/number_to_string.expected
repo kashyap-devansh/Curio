@@ -1,8 +1,8 @@
 
 ============================================================
-NAME ERROR: Variable not defined
-CODE: E-NAME-NOT-DEFINED
-MESSAGE: Variable "a" is not defined.
+TYPE ERROR: Invalid assignment to string
+CODE: E-TYPE-ASSIGN-STRING
+MESSAGE: Cannot assign "a math or true/false result" to string variable "s".
 LINE NUMBER: 7
 ============================================================
 [exit code 1]

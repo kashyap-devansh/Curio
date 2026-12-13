@@ -107,22 +107,8 @@ void set_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
         exit(1);
     }
     
-    // set_kind was found once by find_set_kind when the program was loaded, so the checks don't run again here
-    switch(tokens->set_kind) {
-        case SET_COPY : assign_copy(&tokens->token[1], &tokens->token[3], table, line_number); return;
-        case SET_LITERAL : assign_literal(&tokens->token[1], &tokens->token[3], table, line_number); return;
-        case SET_NOT : assign_not(&tokens->token[1], &tokens->token[4], table, line_number); return;
-        case SET_NEGATE : assign_negate(&tokens->token[1], &tokens->token[4], table, line_number); return;
-        case SET_VARIABLE_ARITHMETIC : assign_variable_arithemitic_exp(&tokens->token[1], &tokens->token[3], &tokens->token[4], &tokens->token[5], table, line_number); return;
-        case SET_LITERAL_ARITHMETIC : assign_literal_arithemitic_exp(&tokens->token[1], &tokens->token[3], &tokens->token[4], &tokens->token[5], table, line_number); return;
-        case SET_COMPARISON : assign_variable_comparison(&tokens->token[1], &tokens->token[3], &tokens->token[4], &tokens->token[5], table, line_number); return;
-        case SET_LOGICAL : assign_logical_exp(&tokens->token[1], &tokens->token[3], &tokens->token[4], &tokens->token[5], table, line_number); return;
-        case SET_EXPRESSION : assign_expression(&tokens->token[1], tokens->expression, table, line_number); return;
-        default : break;
-    }
-
-    error_ez(E_SYNTAX_COMPLEX_EXPRESSION, line_number, "\0", "\0", '\0');
-    exit(1);
+    // the parser built the tree for the value when the program was loaded
+    assign_expression(&tokens->token[1], tokens->expression, table, line_number);
 } 
 
 // 1 if the text inside { } is only a name (letters, digits, '_'), 0 if it is something else like a + 1
@@ -323,28 +309,9 @@ void if_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
         return;
     }
 
-    if(tokens->count < 3) {
-       error_ez(E_SYNTAX_IF_INCOMPLETE, ctx->line_number, NULL, NULL, '\0');
-        exit(1);
-    }
-
-    if(tokens->count == 4) {
-        handle_bool_if(tokens, ctx, table);
-    }
-    else if(tokens->count == 6) {
-
-        if(tokens->token[2].type == TOK_AND || tokens->token[2].type == TOK_OR) {
-            handle_bool_if(tokens, ctx, table);
-        }
-        else handle_comparison_if(tokens, ctx, table);
-    }
-    else if(tokens->count == 10) {
-        handle_logical_if(tokens, ctx, table);
-    }
-    else {
-        error_ez(E_SYNTAX_IF_INVALID_STRUCTURE, ctx->line_number, "\0", "\0", '\0');
-        exit(1);
-    }
+    // no tree: the line is only 'if' or 'if then', with no condition
+    error_ez(E_SYNTAX_IF_INCOMPLETE, ctx->line_number, NULL, NULL, '\0');
+    exit(1);
 }
 
 // Function to Dispatch different While statements
@@ -354,22 +321,9 @@ void while_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
         return;
     }
 
-    if(tokens->count < 3) { error_ez(E_SYNTAX_WHILE_INCOMPLETE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
-
-    if(tokens->count == 4) { handle_bool_while(tokens, ctx, table); }
-    else if(tokens->count == 6) {
-        int comparison_op = (tokens->token[2].type == TOK_EQUAL_EQUAL || tokens->token[2].type == TOK_NOT_EQUAL || tokens->token[2].type == TOK_GREATER || tokens->token[2].type == TOK_LESS || tokens->token[2].type == TOK_GREATER_EQUAL || tokens->token[2].type == TOK_LESS_EQUAL);
-
-        if(tokens->token[2].type == TOK_AND || tokens->token[2].type == TOK_OR) {
-            handle_bool_while(tokens, ctx, table);
-        }
-        else if(comparison_op) {
-            handle_comparsion_while(tokens, ctx, table);
-        }
-        else { error_ez(E_SYNTAX_WHILE_INVALID_CONDITION, ctx->line_number, NULL, NULL, '\0'); exit(1); }
-    }
-    else if(tokens->count == 10) {handle_logical_while(tokens, ctx, table); }
-    else { error_ez(E_SYNTAX_WHILE_INVALID_STRUCTURE, ctx->line_number, "\0", "\0", '\0'); exit(1); }
+    // no tree: the line is only 'while' or 'while do', with no condition
+    error_ez(E_SYNTAX_WHILE_INCOMPLETE, ctx->line_number, NULL, NULL, '\0');
+    exit(1);
 }
 
 // Function to Dispatch different Repeat statements
@@ -379,16 +333,9 @@ void repeat_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
         return;
     }
 
-    if(tokens->count < 3) { error_ez(E_SYNTAX_REPEAT_INCOMPLETE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
-
-    if(tokens->count == 4) { handle_simple_repeat(tokens, ctx, table); }
-    else if(tokens->count == 6) {
-        int arthmetic_op = (tokens->token[2].type == TOK_PLUS || tokens->token[2].type == TOK_MINUS || tokens->token[2].type == TOK_STAR || tokens->token[2].type == TOK_SLASH || tokens->token[2].type == TOK_MODULO);
-
-        if(!arthmetic_op) { error_ez(E_SYNTAX_REPEAT_INVALID_EXPRESSION, ctx->line_number, NULL, NULL, '\0'); exit(1); }
-        handle_arthmetic_repeat(tokens, ctx, table);
-    }
-    else { error_ez(E_SYNTAX_REPEAT_INVALID_STRUCTURE, ctx->line_number, "\0", "\0", '\0'); exit(1); }
+    // no tree: the line is only 'repeat' or 'repeat times', with no count
+    error_ez(E_SYNTAX_REPEAT_INCOMPLETE, ctx->line_number, NULL, NULL, '\0');
+    exit(1);
 }
 
 

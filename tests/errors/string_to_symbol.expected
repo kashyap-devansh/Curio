@@ -1,0 +1,8 @@
+
+============================================================
+TYPE ERROR: Invalid assignment to symbol
+CODE: E-TYPE-ASSIGN-SYMBOL
+MESSAGE: Cannot assign "a text result" to symbol variable "c".
+LINE NUMBER: 2
+============================================================
+[exit code 1]

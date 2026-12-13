@@ -1,0 +1,25 @@
+# literal true/false and bool variables in short conditions
+make bool b
+make whole k
+set b = true
+if true then
+    print "if true<nl>"
+endif
+if false then
+    print "wrong<nl>"
+else
+    print "if false: else<nl>"
+endif
+if b && true then
+    print "b && true<nl>"
+endif
+if b or false then
+    print "b or false<nl>"
+endif
+while true do
+    set k = k + 1
+    if k == 3 then
+        break
+    endif
+endwhile
+print "while true stopped at {k}<nl>"

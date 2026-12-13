@@ -1,0 +1,4 @@
+make whole a
+if a then
+    print "x"
+endif
