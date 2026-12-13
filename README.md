@@ -5,7 +5,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/C-GCC%208+-00599C?style=flat-square&logo=c&logoColor=white" alt="C" />
-  <img src="https://img.shields.io/badge/Version-0.11.0-8b5cf6?style=flat-square" alt="Version 0.11.0" />
+  <img src="https://img.shields.io/badge/Version-0.12.0-8b5cf6?style=flat-square" alt="Version 0.12.0" />
   <img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square" alt="MIT License" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Status-Active-22c55e?style=flat-square" alt="Active" />
@@ -136,24 +136,24 @@ Full arithmetic expressions for `whole` and `real` with `+`, `-`, `*`, `/`, `%`,
 set x = (a + 1) * 2 - b % 3
 ```
 
-Comparisons (`<`, `>`, `<=`, `>=`, `==`, `!=`) and logic (`&&`, `||`, `!`, `true`, `false`) work in the same expressions, from lowest to highest priority `||`, `&&`, comparisons, then the math. `&&` and `||` stop as soon as the answer is known:
+Comparisons (`<`, `>`, `<=`, `>=`, `==`, `!=`) and logic (`and`, `or`, `not`, `true`, `false`) work in the same expressions, from lowest to highest priority `or`, `and`, `not`, comparisons, then the math. Like Python, `not a == b` means `not (a == b)`. `and` and `or` stop as soon as the answer is known. The symbols `&&`, `||` and `!` work too (`!` binds tightest: `!a == b` is `(!a) == b`):
 
 ```
-set ok = n != 0 && total / n > 10 || !strict
+set ok = n != 0 and total / n > 10 or not strict
 ```
 
 Strings join with `+` and compare with `==`, `!=`, `<`, `>`, `<=`, `>=` inside any expression:
 
 ```
 set greeting = "Hi " + name + "!"
-if name == "dev" && age > 18 then
+if name == "dev" and age > 18 then
 ```
 
 The same expressions work as `if`, `while` and `repeat` conditions (a `real` repeat count is rounded down):
 
 ```
-if a % 2 == 0 && a > 10 then
-while i * 2 < n && !done do
+if a % 2 == 0 and a > 10 then
+while i * 2 < n and not done do
 repeat (n + 2) * 2 times
 ```
 
@@ -218,6 +218,13 @@ endwhile
 repeat 5 times
     print "Polling...<nl>"
 endrepeat
+
+# ════════ EXPRESSIONS ═══════════════
+make whole bonus
+set bonus = (age + 10) * 2 - age % 3
+if age > 18 and not (name == "Bob") or score >= 90 then
+    print "{name} gets {bonus / 2} points<nl>"
+endif
 
 # ════════ LOOP CONTROL ══════════════
 while active == true do

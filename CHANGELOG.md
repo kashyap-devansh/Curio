@@ -18,6 +18,14 @@ Check which version you have with:
 
 ---
 
+## [0.12.0] - 2026-12-14
+
+### Added
+- `and`, `or` and `not` as words, next to `&&`, `||` and `!`: `if age > 18 and not banned or admin then`. `and` and `or` are exactly `&&` and `||`. `not` works like Python's: it is weaker than comparisons, so `not a == b` means `not (a == b)`, while `!a == b` still means `(!a) == b`.
+
+### Fixed
+- `make` accepted anything as a variable name, like `make whole if`, `make whole 5` or `make whole "x"`. A name must now start with a letter or `_` and can't be a keyword (now including `and`, `or` and `not`), otherwise `make` gives the new error `E-NAME-INVALID`.
+
 ## [0.11.0] - 2026-12-14
 
 ### Added
@@ -159,6 +167,7 @@ First release.
 - Clear error messages with an error code and line number.
 - The MIT License and the README.
 
+[0.12.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.12.0
 [0.11.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.11.0
 [0.10.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.10.0
 [0.9.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.9.0
