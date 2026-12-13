@@ -3,6 +3,7 @@
 
 #include "tokenizer.h"
 #include "symbol_table.h"
+#include "parser.h"
 #include "error.h"
 
 typedef enum {
@@ -21,6 +22,7 @@ typedef enum {
     SET_LITERAL_ARITHMETIC,     // set x = 1 + 2
     SET_COMPARISON,             // set b = a < 5
     SET_LOGICAL,                // set b = a && c
+    SET_EXPRESSION,             // set x = (a + b) * c
     SET_COMPLEX                 // none of the above
 } set_kind_list;
 
@@ -61,6 +63,8 @@ void assign_not(const Token *variable_token, const Token *operand, SymbolTable *
 void assign_negate(const Token *variable_token, const Token *operand, SymbolTable *table, int line_number);
 
 void assign_numeric_result(Token variable_token, double result, SymbolTable *table, int line_number);
+
+void assign_expression(const Token *variable_token, const Expression *expression, SymbolTable *table, int line_number);
 
 int is_bool_variable(char *name, SymbolTable *table);
 

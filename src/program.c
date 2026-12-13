@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "program.h"
+#include "parser.h"
 #include "assignment.h"
 #include "error.h"
 
@@ -50,11 +51,27 @@ void load_program(FILE *source_file, Program *program) {
 
         if(new_line->tokens.token[0].type == TOK_SET) {     // find the kind of 'set' now, so set_ez doesn't work it out every time the line runs
             new_line->tokens.set_kind = find_set_kind(&new_line->tokens);
+
+            if(new_line->tokens.set_kind == SET_EXPRESSION) {
+                Expression *expression = malloc(sizeof(Expression));
+
+                if(expression == NULL) {
+                    error_ez(E_RUNTIME_OUT_OF_MEMORY, line_number, NULL, NULL, '\0');
+                    exit(1);
+                }
+
+                parse_expression(&new_line->tokens, expression, line_number);
+                new_line->tokens.expression = expression;
+            }
         }
     }
 }
 
 void free_program(Program *program) {
+    for(int i = 0; i < program->line_count; i++) {
+        free(program->lines[i].tokens.expression);
+    }
+
     free(program->lines);
 
     program->lines = NULL;

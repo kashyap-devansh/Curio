@@ -273,7 +273,7 @@ set_kind_list find_set_kind(const TokenList *tokens) {
         }
     }
 
-    return SET_COMPLEX;
+    return SET_EXPRESSION;
 }
 
 void assign_literal(const Token *variable_token, const Token *value_token, SymbolTable *table, int line_number) {
@@ -1010,4 +1010,39 @@ int is_bool_variable(char *name, SymbolTable *table) {
         return 1;
     }
     return 0;
+}
+
+
+void assign_expression(const Token *variable_token, const Expression *expression, SymbolTable *table, int line_number) {
+    Variable *target = find_token_variable(table, variable_token);
+
+    if(target == NULL) {
+        error_ez(E_NAME_NOT_DEFINED, line_number, variable_token->text, "\0", '\0');
+        exit(1);
+    }
+
+    if(target->type == TOK_WHOLE) {
+        target->value.whole = (int)evaluate_node(expression, expression->root, TOK_WHOLE, table, line_number);
+        return;
+    }
+
+    if(target->type == TOK_REAL) {
+        target->value.real = evaluate_node(expression, expression->root, TOK_REAL, table, line_number);
+        return;
+    }
+
+    if(target->type == TOK_STRING_TYPE) {
+        error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0');
+        exit(1);
+    }
+
+    if(target->type == TOK_BOOL) {
+        error_ez(E_TYPE_INVALID_BOOL_OPERATION, line_number, "\0", "\0", '\0');
+        exit(1);
+    }
+
+    if(target->type == TOK_SYMBOL) {
+        error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, "\0", variable_token->text, '\0');
+        exit(1);
+    }
 }
