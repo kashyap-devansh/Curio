@@ -9,6 +9,14 @@
 #include "interpreter.h"
 
 
+// set s = s + "!": its own function, so the text buffer is only made for string targets, not on every set a = a + 1
+void assign_string_expression(Variable *target, const Expression *expression, SymbolTable *table, int line_number) {
+    char result_text[MAX_STRING_SIZE];      // built first, then copied: set s = s + "!" reads s while making the new text
+
+    evaluate_string_node(expression, expression->root, table, result_text, line_number);
+    strcpy(target->value.string, result_text);
+}
+
 void assign_expression(const Token *variable_token, const Expression *expression, SymbolTable *table, int line_number) {
     Variable *target = find_token_variable(table, variable_token);
 
@@ -70,10 +78,7 @@ void assign_expression(const Token *variable_token, const Expression *expression
             exit(1);
         }
 
-        char result_text[MAX_STRING_SIZE];      // built first, then copied: set s = s + "!" reads s while making the new text
-
-        evaluate_string_node(expression, expression->root, table, result_text, line_number);
-        strcpy(target->value.string, result_text);
+        assign_string_expression(target, expression, table, line_number);
         return;
     }
 

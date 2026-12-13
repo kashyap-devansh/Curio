@@ -32,6 +32,7 @@ typedef enum {
 
 
 
+void assign_string_expression(Variable *target, const Expression *expression, SymbolTable *table, int line_number);    // writes the text result into a string variable
 void assign_expression(const Token *variable_token, const Expression *expression, SymbolTable *table, int line_number);
 
 

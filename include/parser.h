@@ -30,6 +30,7 @@ typedef struct {
     int left;
     int right;
     NodeKind kind;      // what the node gives, remembered after the first check (a variable's type can't change after make)
+    int checked;        // operators only: 1 once the type checks passed with a number on both sides, so they are skipped next time
 } ExpressionNode;
 
 typedef struct Expression {

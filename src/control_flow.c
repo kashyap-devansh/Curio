@@ -200,15 +200,16 @@ void handle_expression_while(const TokenList *tokens, Context *ctx, SymbolTable 
     int loop_start = ctx->next_line;
     int loop_start_line_number = ctx->line_number;
 
+    // checked once, before the first pass: the answers can't change while the loop runs
+    if(!is_bool_node(tokens->expression, tokens->expression->root, table)) {      // while a + 1 do: the condition must be true/false
+        error_ez(E_SYNTAX_WHILE_INVALID_CONDITION, ctx->line_number, NULL, NULL, '\0'); exit(1);
+    }
+
+    if(tokens->token[tokens->count - 2].type != TOK_DO) { error_ez(E_SYNTAX_WHILE_MISSING_DO, ctx->line_number, NULL, NULL, '\0'); exit(1); }     // nothing may come after 'do'
+
     while(1) {
         // the condition is calculated again on every pass, because the lines inside the loop change its variables
-        if(!is_bool_node(tokens->expression, tokens->expression->root, table)) {      // while a + 1 do: the condition must be true/false
-            error_ez(E_SYNTAX_WHILE_INVALID_CONDITION, ctx->line_number, NULL, NULL, '\0'); exit(1);
-        }
-
         int condition = evaluate_node(tokens->expression, tokens->expression->root, TOK_BOOL, table, ctx->line_number) != 0;
-
-        if(tokens->token[tokens->count - 2].type != TOK_DO) { error_ez(E_SYNTAX_WHILE_MISSING_DO, ctx->line_number, NULL, NULL, '\0'); exit(1); }     // nothing may come after 'do'
 
         if(!condition) {
             if(skip_until_endwhile(ctx) == -1) {

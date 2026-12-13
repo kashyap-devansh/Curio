@@ -24,6 +24,7 @@ int new_node(Expression *expression, NodeType type, const Token *token, int left
     expression->nodes[index].left = left;
     expression->nodes[index].right = right;
     expression->nodes[index].kind = KIND_NOT_CHECKED;
+    expression->nodes[index].checked = 0;
     expression->count++;
 
     return index;
@@ -361,46 +362,56 @@ double evaluate_node(const Expression *expression, int index, TokenType target_t
         }
         case NODE_OPERATION: {
             TokenType operator_type = node->token->type;
-            NodeKind left_kind = node_kind(expression, node->left, table);         // asked once for each side, then used by every check below
-            NodeKind right_kind = node_kind(expression, node->right, table);
-            int left_is_string = left_kind == KIND_STRING;
-            int right_is_string = right_kind == KIND_STRING;
+            // the checks below can only fail the first time: a variable's type can't change after make, so once an operator
+            // on two numbers has passed them, it is marked checked and goes straight to the math (set i = i + 1 in a loop)
+            if(!node->checked) {
+                NodeKind left_kind = node_kind(expression, node->left, table);         // asked once for each side, then used by every check below
+                NodeKind right_kind = node_kind(expression, node->right, table);
+                int left_is_string = left_kind == KIND_STRING;
+                int right_is_string = right_kind == KIND_STRING;
 
-            if((operator_type == TOK_AND || operator_type == TOK_OR) && (left_is_string || right_is_string)) {     // "a" && b
-                error_ez(E_LOGICAL_INVALID_OPERAND, line_number, NULL, NULL, '\0');
-                exit(1);
-            }
+                if((operator_type == TOK_AND || operator_type == TOK_OR) && (left_is_string || right_is_string)) {     // "a" && b
+                    error_ez(E_LOGICAL_INVALID_OPERAND, line_number, NULL, NULL, '\0');
+                    exit(1);
+                }
 
-            // comparing text: both sides must be text, then they are compared letter by letter: if name == "dev" then
-            if(operator_type == TOK_LESS || operator_type == TOK_GREATER || operator_type == TOK_LESS_EQUAL || operator_type == TOK_GREATER_EQUAL || operator_type == TOK_EQUAL_EQUAL || operator_type == TOK_NOT_EQUAL) {
-                if(left_is_string || right_is_string) {
-                    if(!left_is_string || !right_is_string) {       // "a" == 5
-                        error_ez(E_COMPARE_INVALID_OPERANDS, line_number, NULL, NULL, '\0');
+                // comparing text: both sides must be text, then they are compared letter by letter: if name == "dev" then
+                if(operator_type == TOK_LESS || operator_type == TOK_GREATER || operator_type == TOK_LESS_EQUAL || operator_type == TOK_GREATER_EQUAL || operator_type == TOK_EQUAL_EQUAL || operator_type == TOK_NOT_EQUAL) {
+                    if(left_is_string || right_is_string) {
+                        if(!left_is_string || !right_is_string) {       // "a" == 5
+                            error_ez(E_COMPARE_INVALID_OPERANDS, line_number, NULL, NULL, '\0');
+                            exit(1);
+                        }
+
+                        return compare_string_nodes(expression, node, table, line_number);
+                    }
+                }
+
+                // && and || stop early: the right side is not calculated when the left side already decides (a != 0 && 10 / a > 1)
+                if(operator_type == TOK_AND) {
+                    if(evaluate_node(expression, node->left, target_type, table, line_number) == 0) return 0;
+                    if(evaluate_node(expression, node->right, target_type, table, line_number) == 0) return 0;
+                    return 1;
+                }
+
+                if(operator_type == TOK_OR) {
+                    if(evaluate_node(expression, node->left, target_type, table, line_number) != 0) return 1;
+                    if(evaluate_node(expression, node->right, target_type, table, line_number) != 0) return 1;
+                    return 0;
+                }
+
+                // math is not allowed on true/false, like the old set: true + 1
+                if(operator_type == TOK_PLUS || operator_type == TOK_MINUS || operator_type == TOK_STAR || operator_type == TOK_SLASH || operator_type == TOK_MODULO) {
+                    if(left_kind == KIND_BOOL || right_kind == KIND_BOOL) {
+                        error_ez(E_TYPE_INVALID_BOOL_OPERATION, line_number, "\0", "\0", '\0');
                         exit(1);
                     }
-
-                    return compare_string_nodes(expression, node, table, line_number);
                 }
-            }
 
-            // && and || stop early: the right side is not calculated when the left side already decides (a != 0 && 10 / a > 1)
-            if(operator_type == TOK_AND) {
-                if(evaluate_node(expression, node->left, target_type, table, line_number) == 0) return 0;
-                if(evaluate_node(expression, node->right, target_type, table, line_number) == 0) return 0;
-                return 1;
-            }
-
-            if(operator_type == TOK_OR) {
-                if(evaluate_node(expression, node->left, target_type, table, line_number) != 0) return 1;
-                if(evaluate_node(expression, node->right, target_type, table, line_number) != 0) return 1;
-                return 0;
-            }
-
-            // math is not allowed on true/false, like the old set: true + 1
-            if(operator_type == TOK_PLUS || operator_type == TOK_MINUS || operator_type == TOK_STAR || operator_type == TOK_SLASH || operator_type == TOK_MODULO) {
-                if(left_kind == KIND_BOOL || right_kind == KIND_BOOL) {
-                    error_ez(E_TYPE_INVALID_BOOL_OPERATION, line_number, "\0", "\0", '\0');
-                    exit(1);
+                // two numbers: remembered, so next time this operator skips every check above
+                if(left_kind == KIND_NUMBER && right_kind == KIND_NUMBER && expression->nodes[node->left].kind != KIND_NOT_CHECKED && expression->nodes[node->right].kind != KIND_NOT_CHECKED) {
+                    ExpressionNode *changeable_node = (ExpressionNode *)node;       // the tree is only read everywhere else, like node_kind
+                    changeable_node->checked = 1;
                 }
             }
 
