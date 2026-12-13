@@ -110,7 +110,7 @@ void set_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
         case SET_LITERAL_ARITHMETIC : assign_literal_arithemitic_exp(&tokens->token[1], &tokens->token[3], &tokens->token[4], &tokens->token[5], table, line_number); return;
         case SET_COMPARISON : assign_variable_comparison(&tokens->token[1], &tokens->token[3], &tokens->token[4], &tokens->token[5], table, line_number); return;
         case SET_LOGICAL : assign_logical_exp(&tokens->token[1], &tokens->token[3], &tokens->token[4], &tokens->token[5], table, line_number); return;
-        case SET_EXPRESSION: assign_expression(&tokens->token[1], tokens->expression, table, line_number);
+        case SET_EXPRESSION : assign_expression(&tokens->token[1], tokens->expression, table, line_number); return;
         default : break;
     }
 

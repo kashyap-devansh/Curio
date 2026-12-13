@@ -1042,7 +1042,7 @@ void assign_expression(const Token *variable_token, const Expression *expression
     }
 
     if(target->type == TOK_SYMBOL) {
-        error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, "\0", variable_token->text, '\0');
+        error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, "a math result", variable_token->text, '\0');
         exit(1);
     }
 }

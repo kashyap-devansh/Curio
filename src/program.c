@@ -51,18 +51,24 @@ void load_program(FILE *source_file, Program *program) {
 
         if(new_line->tokens.token[0].type == TOK_SET) {     // find the kind of 'set' now, so set_ez doesn't work it out every time the line runs
             new_line->tokens.set_kind = find_set_kind(&new_line->tokens);
+        }
+    }
 
-            if(new_line->tokens.set_kind == SET_EXPRESSION) {
-                Expression *expression = malloc(sizeof(Expression));
+    // Build the expression trees only now, after the last line is read: the tree keeps pointers to the tokens of its line,
+    // and realloc above can move every line to a new place in memory while the file is still being read
+    for(int i = 0; i < program->line_count; i++) {
+        TokenList *tokens = &program->lines[i].tokens;
 
-                if(expression == NULL) {
-                    error_ez(E_RUNTIME_OUT_OF_MEMORY, line_number, NULL, NULL, '\0');
-                    exit(1);
-                }
+        if(tokens->set_kind == SET_EXPRESSION) {
+            Expression *expression = malloc(sizeof(Expression));
 
-                parse_expression(&new_line->tokens, expression, line_number);
-                new_line->tokens.expression = expression;
+            if(expression == NULL) {
+                error_ez(E_RUNTIME_OUT_OF_MEMORY, i + 1, NULL, NULL, '\0');
+                exit(1);
             }
+
+            parse_expression(tokens, expression, i + 1);
+            tokens->expression = expression;
         }
     }
 }
