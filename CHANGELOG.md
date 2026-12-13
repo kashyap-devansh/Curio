@@ -18,6 +18,16 @@ Check which version you have with:
 
 ---
 
+## [0.11.0] - 2026-12-14
+
+### Added
+- Strings in expressions: `+` joins any number of strings (`set s = "Hi " + name + "!"`), and strings can be compared with `==`, `!=`, `<`, `>`, `<=`, `>=` inside any longer expression or condition (`if name == "dev" && age > 18 then`).
+- Expressions inside `print` braces: `print "{a + 1}"`, `print "{s + t}"`, `print "{a > 5 && b}"`. Whole results print without decimals, and a plain variable name works as before.
+
+### Fixed
+- `repeat r times` with a `real` variable failed with "Variable r is not defined". A `real` count is now rounded down (2.9 runs 2 times), and a string or bool count gives `E-TYPE-REPEAT-NON-NUMERIC`.
+- `repeat r * 2 times` and `repeat (r * 2) times` now give the same count: every `repeat` with math calculates the count first and rounds the result down.
+
 ## [0.10.0] - 2026-12-14
 
 ### Added
@@ -149,6 +159,7 @@ First release.
 - Clear error messages with an error code and line number.
 - The MIT License and the README.
 
+[0.11.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.11.0
 [0.10.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.10.0
 [0.9.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.9.0
 [0.8.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.8.0

@@ -5,7 +5,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/C-GCC%208+-00599C?style=flat-square&logo=c&logoColor=white" alt="C" />
-  <img src="https://img.shields.io/badge/Version-0.10.0-8b5cf6?style=flat-square" alt="Version 0.10.0" />
+  <img src="https://img.shields.io/badge/Version-0.11.0-8b5cf6?style=flat-square" alt="Version 0.11.0" />
   <img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square" alt="MIT License" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Status-Active-22c55e?style=flat-square" alt="Active" />
@@ -122,7 +122,12 @@ set age = 25
 ```
 
 ### String Interpolation
-Variables are embedded directly in string literals using `{curly brace}` syntax — no format specifiers or concatenation operators needed.
+Variables are embedded directly in string literals using `{curly brace}` syntax — no format specifiers or concatenation operators needed. The braces also take any expression:
+
+```
+print "{name} is {age} and next year {age + 1}<nl>"
+print "half of {n} is {n / 2}, even: {n % 2 == 0}<nl>"
+```
 
 ### Arithmetic
 Full arithmetic expressions for `whole` and `real` with `+`, `-`, `*`, `/`, `%`, unary `-` and brackets, following the usual precedence (`*` `/` `%` before `+` `-`, left to right):
@@ -137,7 +142,14 @@ Comparisons (`<`, `>`, `<=`, `>=`, `==`, `!=`) and logic (`&&`, `||`, `!`, `true
 set ok = n != 0 && total / n > 10 || !strict
 ```
 
-The same expressions work as `if`, `while` and `repeat` conditions:
+Strings join with `+` and compare with `==`, `!=`, `<`, `>`, `<=`, `>=` inside any expression:
+
+```
+set greeting = "Hi " + name + "!"
+if name == "dev" && age > 18 then
+```
+
+The same expressions work as `if`, `while` and `repeat` conditions (a `real` repeat count is rounded down):
 
 ```
 if a % 2 == 0 && a > 10 then
@@ -352,7 +364,8 @@ Implementing in C forces direct engagement with memory layout, string handling, 
 Curio is intentionally scoped at this stage:
 
 - No user-defined functions or call stacks
-- Strings can't be part of a longer expression yet: string comparisons work only in the short form (`if name == "dev" then`)
+- Quotes can't be written inside `{ }` in `print`, because `"` ends the print text: compare with a string variable instead
+- The old fixed-shape handlers for short `set`, `if` and `while` lines still exist next to the expression parser
 - No bytecode compiler or virtual machine
 - Variables are statically scoped without runtime reallocation
 - Limited standard library
@@ -364,7 +377,7 @@ Curio is intentionally scoped at this stage:
 
 Upcoming development will focus on deeper architectural rigor:
 
-- **Strings in Expressions** — compare and join strings inside the expression parser, then retire the old fixed-shape handlers
+- **One Expression Path** — send every `set`, `if`, `while` and `repeat` line through the expression parser and retire the old fixed-shape handlers
 - **Arrays** — indexed variables built on the expression parser (`marks[i - 1]`)
 - **User-defined Functions** — frame allocation, parameter passing, and properly scoped variable environments
 - **Bytecode Compiler & VM Stack** — intermediate representation for improved performance and cross-platform portability
