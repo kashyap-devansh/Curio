@@ -829,20 +829,37 @@ int skip_until_endrepeat(Context *ctx) {
     return -1;
 }
 
+// Rounds a repeat count down to a whole number: 2.9 -> 2, -0.5 -> -1 (a count of 0 or less runs the block 0 times)
+int floor_repeat_count(double count) {
+    int whole_count = (int)count;       // (int) cuts toward 0: 2.9 -> 2, but -0.5 -> 0
+
+    if(count < whole_count) {
+        whole_count--;                  // below 0 the cut went up, so go one down: -0.5 -> -1
+    }
+
+    return whole_count;
+}
+
 int get_repeat_value(const Token *count_token, SymbolTable *table, int line_number) {
-    if(count_token->type == TOK_NUMBER) return (int)count_token->number_value;
+    if(count_token->type == TOK_NUMBER) return floor_repeat_count(count_token->number_value);
     
     if(count_token->type == TOK_IDENTIFIER) {
         Variable *variable = find_token_variable(table, count_token);
 
-        if(variable != NULL && variable->type == TOK_WHOLE) {
+        if(variable == NULL) {
+            error_ez(E_NAME_NOT_DEFINED, line_number, count_token->text, NULL, '\0'); exit(1);
+        }
+
+        if(variable->type == TOK_WHOLE) {
             return variable->value.whole;
         }
 
-        error_ez(E_NAME_NOT_DEFINED, line_number, count_token->text, NULL, '\0'); exit(1);
+        if(variable->type == TOK_REAL) {        // repeat r times with r = 2.5 runs 2 times
+            return floor_repeat_count(variable->value.real);
+        }
     }
 
-    error_ez(E_TYPE_REPEAT_NON_NUMERIC, line_number, NULL, NULL, '\0'); exit(1);
+    error_ez(E_TYPE_REPEAT_NON_NUMERIC, line_number, NULL, NULL, '\0'); exit(1);       // a string, bool or symbol count
 }
 
 int control_loop(Context *ctx, TokenType loop_type) {
@@ -1125,7 +1142,12 @@ void handle_expression_repeat(const TokenList *tokens, Context *ctx, SymbolTable
         error_ez(E_TYPE_REPEAT_NON_NUMERIC, ctx->line_number, NULL, NULL, '\0'); exit(1);
     }
 
-    int repeat_count = (int)evaluate_node(tokens->expression, tokens->expression->root, TOK_WHOLE, table, ctx->line_number);     // calculated once, before the loop
+    if(is_string_node(tokens->expression, tokens->expression->root, table)) {      // repeat "a" + "b" times
+        error_ez(E_TYPE_REPEAT_NON_NUMERIC, ctx->line_number, NULL, NULL, '\0'); exit(1);
+    }
+
+    // calculated once, before the loop, with normal (not whole number) math, then rounded down: repeat r * 2 times with r = 2.25 runs 4 times
+    int repeat_count = floor_repeat_count(evaluate_node(tokens->expression, tokens->expression->root, TOK_BOOL, table, ctx->line_number));
 
     if(tokens->token[tokens->count - 2].type != TOK_TIMES) { error_ez(E_SYNTAX_REPEAT_MISSING_TIMES, ctx->line_number, NULL, NULL, '\0'); exit(1); }     // nothing may come after 'times'
     

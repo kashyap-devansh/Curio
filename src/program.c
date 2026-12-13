@@ -79,7 +79,7 @@ void load_program(FILE *source_file, Program *program) {
             start = 1;
             end_type = TOK_DO;
         }
-        else if(tokens->token[0].type == TOK_REPEAT_LOOP && tokens->count > 3 && tokens->count != 4 && tokens->count != 6) {
+        else if(tokens->token[0].type == TOK_REPEAT_LOOP && tokens->count > 3 && tokens->count != 4) {      // every repeat with math (repeat a + 1 times) uses the tree, so real counts are rounded down the same way
             needs_tree = 1;
             start = 1;
             end_type = TOK_TIMES;

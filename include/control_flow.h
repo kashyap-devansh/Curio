@@ -36,6 +36,7 @@ int skip_until_endrepeat(Context *ctx);
 
 int control_loop(Context *ctx, TokenType loop_type);
 
+int floor_repeat_count(double count);      // rounds a repeat count down: 2.9 -> 2
 int get_repeat_value(const Token *count_token, SymbolTable *table, int line_number);
 
 int resolve_bool_value(const Token *token, SymbolTable *table, int *line_number);
