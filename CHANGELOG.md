@@ -18,6 +18,15 @@ Check which version you have with:
 
 ---
 
+## [0.13.2] - 2026-12-14
+
+### Changed
+- `if`, `else`, `while` and `repeat` jump straight to the end of their block: where every block ends is found once, when the program is loaded, instead of being searched line by line every time. Every speed test is now faster than with the old handlers of 0.12.1 (simple loop 0.067 s against 0.070 s, `while` + `if` loop 0.062 s against 0.083 s).
+- A missing `endif` or `endwhile` is reported at the `if` or `while` line instead of the last line of the file.
+
+### Fixed
+- `break` or `continue` in a `repeat` stopped at the first `endrepeat`, so with another `repeat` after it inside the loop, the rest of the loop ran once more by mistake.
+
 ## [0.13.1] - 2026-12-14
 
 ### Changed
@@ -194,6 +203,7 @@ First release.
 - Clear error messages with an error code and line number.
 - The MIT License and the README.
 
+[0.13.2]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.13.2
 [0.13.1]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.13.1
 [0.13.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.13.0
 [0.12.1]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.12.1
