@@ -71,6 +71,11 @@ void make_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
     const Token *data_type = &tokens->token[1];
     const Token *name = &tokens->token[2];
 
+    if(name->type != TOK_IDENTIFIER) {      // make whole if, make whole 5, make whole "x"
+        error_ez(E_NAME_INVALID, line_number, name->text, "\0", '\0');
+        exit(1);
+    }
+
     if(variable_exists(name->text, table)) {
         error_ez(E_NAME_ALREADY_EXISTS, line_number, name->text, "\0", '\0');
         exit(1);

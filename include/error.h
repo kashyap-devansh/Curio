@@ -46,6 +46,7 @@ typedef enum {
 
     //----- Name Errors (variable existence checks) -----
     E_NAME_ALREADY_EXISTS,
+    E_NAME_INVALID,
     E_NAME_NOT_DEFINED,
     E_NAME_NOT_DEFINED_TAKE,
     E_NAME_NOT_FOUND_PRINT,
@@ -198,6 +199,13 @@ void error_ez(ErrorCode error_type, int line_number, const char *detail_1, const
    MESSAGE: An expression can have at most %d numbers, names and operators.
    ============================================================ */
 
+
+
+/* ============================================================
+   NAME ERROR: Invalid variable name
+   CODE: E-NAME-INVALID
+   MESSAGE: '%s' can't be a variable name. A name starts with a letter or '_' and can't be a keyword like if, while, and, or, not.
+   ============================================================ */
 
 
 /* ============================================================

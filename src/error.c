@@ -206,6 +206,12 @@ void error_ez(ErrorCode error_type, int line_number, const char *detail_1, const
         }
 
         //----------------------------------------- Name Errors -----------------------------------------
+        case E_NAME_INVALID : {
+            printf("\n" DIVIDER "\nNAME ERROR: Invalid variable name\nCODE: E-NAME-INVALID\nMESSAGE: '%s' can't be a variable name. A name starts with a letter or '_' and can't be a keyword like if, while, and, or, not.\nLINE NUMBER: %d\n" DIVIDER "\n", detail_1, line_number);
+            exit(1);
+            break;
+        }
+
         case E_NAME_ALREADY_EXISTS : {
             printf("\n" DIVIDER "\nNAME ERROR: Variable already exists\nCODE: E-NAME-ALREADY-EXISTS\nMESSAGE: Variable \"%s\" already exists.\nLINE NUMBER: %d\n" DIVIDER "\n", detail_1, line_number);
             exit(1);
