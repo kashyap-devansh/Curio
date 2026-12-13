@@ -5,7 +5,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/C-GCC%208+-00599C?style=flat-square&logo=c&logoColor=white" alt="C" />
-  <img src="https://img.shields.io/badge/Version-0.12.0-8b5cf6?style=flat-square" alt="Version 0.12.0" />
+  <img src="https://img.shields.io/badge/Version-0.12.1-8b5cf6?style=flat-square" alt="Version 0.12.1" />
   <img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square" alt="MIT License" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Status-Active-22c55e?style=flat-square" alt="Active" />
@@ -136,7 +136,7 @@ Full arithmetic expressions for `whole` and `real` with `+`, `-`, `*`, `/`, `%`,
 set x = (a + 1) * 2 - b % 3
 ```
 
-Comparisons (`<`, `>`, `<=`, `>=`, `==`, `!=`) and logic (`and`, `or`, `not`, `true`, `false`) work in the same expressions, from lowest to highest priority `or`, `and`, `not`, comparisons, then the math. Like Python, `not a == b` means `not (a == b)`. `and` and `or` stop as soon as the answer is known. The symbols `&&`, `||` and `!` work too (`!` binds tightest: `!a == b` is `(!a) == b`):
+Comparisons (`<`, `>`, `<=`, `>=`, `==`, `!=`) and logic (`and`, `or`, `not`, `true`, `false`) work in the same expressions, from lowest to highest priority `or`, `and`, comparisons, then the math. `not` flips only the value right after it: `not a == b` is `(not a) == b`, so write `not (a == b)` to flip a comparison. `and` and `or` stop as soon as the answer is known. The symbols `&&`, `||` and `!` work too and mean exactly the same:
 
 ```
 set ok = n != 0 and total / n > 10 or not strict

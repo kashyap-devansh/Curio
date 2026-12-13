@@ -18,6 +18,11 @@ Check which version you have with:
 
 ---
 
+## [0.12.1] - 2026-12-14
+
+### Changed
+- `not` now works exactly like `!`: it flips only the value right after it. `not a == b` means `(not a) == b`, and `not (a == b)` flips the whole comparison. In 0.12.0, `not` was weaker than comparisons, so `not a == b` meant `not (a == b)`.
+
 ## [0.12.0] - 2026-12-14
 
 ### Added
@@ -167,6 +172,7 @@ First release.
 - Clear error messages with an error code and line number.
 - The MIT License and the README.
 
+[0.12.1]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.12.1
 [0.12.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.12.0
 [0.11.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.11.0
 [0.10.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.10.0
