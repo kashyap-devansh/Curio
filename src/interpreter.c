@@ -343,38 +343,3 @@ void repeat_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
 
 // The 3 functions below get a variable that was already found with find_variable, so they don't search for it again
 
-double get_value(Variable *variable, const char *name, int line_number) {
-
-    if(variable != NULL) {
-        if(variable->type == TOK_WHOLE) return (double)variable->value.whole;
-        if(variable->type == TOK_REAL) return variable->value.real;
-
-        if(variable->type == TOK_BOOL) {
-            error_ez(E_TYPE_INVALID_BOOL_OPERATION, line_number, "\0", "\0", '\0');
-            exit(1);
-        }
-    }
-
-    error_ez(E_NAME_NOT_FOUND_VALUE, line_number, name, "\0", '\0');
-    exit(1);
-}
-
-char get_char_value(Variable *variable, const Token *name_token, int line_number) {
-
-    if(variable != NULL && variable->type == TOK_SYMBOL) {
-        return variable->value.symbol;
-    }
-
-    error_ez(E_NAME_NOT_DEFINED, line_number, name_token->text, "\0", '\0');
-    exit(1);
-}
-
-char *get_string_value(Variable *variable, const Token *name_token, int line_number) {
-
-    if(variable != NULL && variable->type == TOK_STRING_TYPE) {
-        return variable->value.string;
-    }
-
-    error_ez(E_NAME_NOT_DEFINED, line_number, name_token->text, "\0", '\0');
-    exit(1);
-}

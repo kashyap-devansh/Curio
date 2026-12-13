@@ -371,7 +371,7 @@ double evaluate_node(const Expression *expression, int index, TokenType target_t
                 exit(1);
             }
 
-            // comparing text: both sides must be text, then they are compared like the short form: if name == "dev" then
+            // comparing text: both sides must be text, then they are compared letter by letter: if name == "dev" then
             if(operator_type == TOK_LESS || operator_type == TOK_GREATER || operator_type == TOK_LESS_EQUAL || operator_type == TOK_GREATER_EQUAL || operator_type == TOK_EQUAL_EQUAL || operator_type == TOK_NOT_EQUAL) {
                 if(left_is_string || right_is_string) {
                     if(!left_is_string || !right_is_string) {       // "a" == 5

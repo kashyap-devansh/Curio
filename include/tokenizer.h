@@ -79,8 +79,7 @@ typedef struct {
 typedef struct {
     Token token[MAX_TOKENS];
     int count;
-    int set_kind;       // 'set' lines only: which kind of set it is (set_kind_list in assignment.h), found once when the program is loaded
-    struct Expression *expression;     // SET_EXPRESSION lines only: the parsed tree (parser.h), NULL for every other line
+    struct Expression *expression;     // set, if, while and repeat lines: the parsed tree (parser.h), NULL for every other line
 } TokenList;
 
 typedef struct {
