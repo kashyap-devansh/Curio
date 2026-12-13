@@ -18,6 +18,23 @@ Check which version you have with:
 
 ---
 
+## [0.13.0] - 2026-12-14
+
+### Added
+- Tests: `tests/run.sh` builds Curio, runs every program in `tests/`, `tests/errors/` and `examples/`, and compares what it prints (and its exit code) with the `.expected` file next to it.
+- Symbols in expressions: a symbol works as its character code (`'a'` is 97), so `set c = c + 1` is the next letter, `if c >= 'a' and c <= 'z' then` works, and a symbol variable can take any number result.
+
+### Changed
+- Every `set`, `if`, `while` and `repeat` line now goes through the expression parser, short or long, so they all behave the same way. The old fixed-shape handlers chosen by counting tokens are removed (about 1,900 lines).
+- A `whole` target keeps real values in its math and cuts the result toward 0 at the end: `set a = a * 2.5` with `a = 7` is 17 (it was 14 in long lines). `%` with a real value gives `E-TYPE-REAL-MODULO`.
+- Short lines are 5-20% slower than with the old handlers, long expressions are about 30% faster.
+
+### Fixed
+- `if true then`, `if b && true then` and `while true do` failed with `E-LOGICAL-INVALID-OPERAND`.
+- `set c = c + 1` on a symbol failed with "Variable "1" is not defined".
+- Text mixed with numbers gave a made-up answer instead of an error: `set b = s == 5`, `set a = "x" + "y"`, `set s = 3 + 3` (gave "33").
+- Lines with a value of the wrong type said a variable "is not defined" (`set a = s * 2`, `set s = a + 1`); they now give the right type error.
+
 ## [0.12.1] - 2026-12-14
 
 ### Changed
@@ -172,6 +189,7 @@ First release.
 - Clear error messages with an error code and line number.
 - The MIT License and the README.
 
+[0.13.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.13.0
 [0.12.1]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.12.1
 [0.12.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.12.0
 [0.11.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.11.0

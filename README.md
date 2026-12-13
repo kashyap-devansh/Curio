@@ -5,7 +5,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/C-GCC%208+-00599C?style=flat-square&logo=c&logoColor=white" alt="C" />
-  <img src="https://img.shields.io/badge/Version-0.12.1-8b5cf6?style=flat-square" alt="Version 0.12.1" />
+  <img src="https://img.shields.io/badge/Version-0.13.0-8b5cf6?style=flat-square" alt="Version 0.13.0" />
   <img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square" alt="MIT License" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Status-Active-22c55e?style=flat-square" alt="Active" />
@@ -157,7 +157,14 @@ while i * 2 < n and not done do
 repeat (n + 2) * 2 times
 ```
 
-A recursive descent parser builds each expression into a tree once, when the program is loaded, so lines inside loops are only calculated, never parsed again. On a `whole` variable every step uses whole number math (`7 / 2 * 2` is `6`).
+A recursive descent parser builds every `set`, `if`, `while` and `repeat` line into a tree once, when the program is loaded, so lines inside loops are only calculated, never parsed again. Short and long lines go through the same parser, so they always behave the same. On a `whole` variable, whole values use whole number math (`7 / 2 * 2` is `6`), real values are kept as they are, and the result is cut toward 0 at the end (`7 * 2.5` is `17`).
+
+A `symbol` works as its character code in math and comparisons (`'a'` is 97):
+
+```
+set next = letter + 1
+if letter >= 'a' and letter <= 'z' then
+```
 
 ---
 
@@ -248,6 +255,8 @@ curio/
 │   ├── control_flow.h        # Branching and looping logic declarations
 │   ├── error.h               # Error handling definitions
 │   ├── interpreter.h         # Dispatcher declarations
+│   ├── parser.h              # Expression tree nodes and parser declarations
+│   ├── program.h             # Loaded program lines
 │   ├── symbol_table.h        # Variable environment tracking
 │   └── tokenizer.h           # Lexical analysis rules and Token definitions
 │
@@ -257,8 +266,15 @@ curio/
 │   ├── error.c               # Error formatting and diagnostic output
 │   ├── interpreter.c         # Primary direct-dispatch execution loop
 │   ├── main.c                # Entry point and file I/O
+│   ├── parser.c              # Recursive descent expression parser and tree evaluation
+│   ├── program.c             # Loads the file once and builds every expression tree
 │   ├── symbol_table.c        # Linear frame allocation and variable lookup
 │   └── tokenizer.c           # Finite-state machine string tokenization engine
+│
+├── tests/
+│   ├── run.sh                # Runs every test and compares with its .expected output
+│   ├── *.cuo, *.expected     # Programs and the output they must print
+│   └── errors/               # Programs that must stop with a specific error
 │
 ├── LICENSE
 └── README.md
@@ -284,6 +300,14 @@ cd curio
 ```bash
 gcc src/*.c -I include -o curio -O3 -Wall
 ```
+
+### Run the Tests
+
+```bash
+tests/run.sh
+```
+
+It builds Curio, runs every program in `tests/` and `examples/`, and compares what it prints with the `.expected` file next to it.
 
 ### Check the Version
 
@@ -372,7 +396,6 @@ Curio is intentionally scoped at this stage:
 
 - No user-defined functions or call stacks
 - Quotes can't be written inside `{ }` in `print`, because `"` ends the print text: compare with a string variable instead
-- The old fixed-shape handlers for short `set`, `if` and `while` lines still exist next to the expression parser
 - No bytecode compiler or virtual machine
 - Variables are statically scoped without runtime reallocation
 - Limited standard library
@@ -384,7 +407,6 @@ Curio is intentionally scoped at this stage:
 
 Upcoming development will focus on deeper architectural rigor:
 
-- **One Expression Path** — send every `set`, `if`, `while` and `repeat` line through the expression parser and retire the old fixed-shape handlers
 - **Arrays** — indexed variables built on the expression parser (`marks[i - 1]`)
 - **User-defined Functions** — frame allocation, parameter passing, and properly scoped variable environments
 - **Bytecode Compiler & VM Stack** — intermediate representation for improved performance and cross-platform portability
