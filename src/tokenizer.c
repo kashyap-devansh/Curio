@@ -54,7 +54,7 @@ static const Keyword keyword_table[] = {
 
     {"and", TOK_AND},           // same as &&
     {"or", TOK_OR},             // same as ||
-    {"not", TOK_NOT_WORD},      // like !, but weaker than comparisons
+    {"not", TOK_NOT},           // same as !
 };
 
 int is_keyword(const char *word, TokenType *out_type) {

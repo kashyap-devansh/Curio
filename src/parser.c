@@ -121,29 +121,15 @@ int parse_compare(const TokenList *tokens, Expression *expression, int *position
     return left;
 }
 
-// the word not, between && and the comparisons (like Python): not a == b is not (a == b), and not a and b is (not a) and b
-// ! stays in parse_value and binds tighter than everything: !a == b is (!a) == b
-int parse_not(const TokenList *tokens, Expression *expression, int *position, int line_number) {
-    const Token *token = &tokens->token[*position];
-
-    if(token->type == TOK_NOT_WORD) {
-        (*position)++;
-        int child = parse_not(tokens, expression, position, line_number);      // not not a
-        return new_node(expression, NODE_NOT, token, child, -1, line_number);
-    }
-
-    return parse_compare(tokens, expression, position, line_number);
-}
-
 // && or and
 int parse_and(const TokenList *tokens, Expression *expression, int *position, int line_number) {
-    int left = parse_not(tokens, expression, position, line_number);
+    int left = parse_compare(tokens, expression, position, line_number);
 
     while(tokens->token[*position].type == TOK_AND) {
         const Token *operator_token = &tokens->token[*position];
         (*position)++;
 
-        int right = parse_not(tokens, expression, position, line_number);
+        int right = parse_compare(tokens, expression, position, line_number);
         left = new_node(expression, NODE_OPERATION, operator_token, left, right, line_number);
     }
 
