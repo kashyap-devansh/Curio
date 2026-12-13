@@ -10,7 +10,9 @@ typedef enum {
     NODE_NUMBER,
     NODE_VARIABLE,
     NODE_NEGATE,
-    NODE_OPERATION
+    NODE_OPERATION,
+    NODE_BOOL,          // true, false
+    NODE_NOT            // !a   (one child)
 } NodeType;
 
 typedef struct {
@@ -27,10 +29,14 @@ typedef struct Expression {
 } Expression;
 
 void parse_expression(const TokenList *tokens, Expression *expression, int line_number);  //builds the tree for: set <x> = <expression>
-int parse_sum(const TokenList *tokens, Expression *expression, int *position, int line_number);  // + - (lowest priority)
+int parse_or(const TokenList *tokens, Expression *expression, int *position, int line_number);  // ||  (lowest priority)
+int parse_and(const TokenList *tokens, Expression *expression, int *position, int line_number);  // &&
+int parse_compare(const TokenList *tokens, Expression *expression, int *position, int line_number);  // < > <= >= == !=
+int parse_sum(const TokenList *tokens, Expression *expression, int *position, int line_number);  // + -
 int parse_product(const TokenList *tokens, Expression *expression, int *position, int line_number);  // * / %
 int parse_value(const TokenList *tokens, Expression *expression, int *position, int line_number);  // number, name, -value, (...) (highest priority)
 int new_node(Expression *expression, NodeType type, const Token *token, int left, int right, int line_number);  // adds one node, returns its index 
+int is_bool_node(const Expression *expression, int index, SymbolTable *table);  // 1 if the node gives true/false (a bool, a comparison, && || !), 0 if it gives a number
 double evaluate_node(const Expression *expression, int index, TokenType target_type, SymbolTable *table, int line_number);  // returrns the value of the node and everything under it
 
 #endif

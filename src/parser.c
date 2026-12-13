@@ -43,9 +43,19 @@ int parse_value(const TokenList *tokens, Expression *expression, int *position, 
             int child = parse_value(tokens, expression, position, line_number);
             return new_node(expression, NODE_NEGATE, token, child, -1, line_number);
         }
+        case TOK_TRUE:
+        case TOK_FALSE: {
+            (*position)++;
+            return new_node(expression, NODE_BOOL, token, -1, -1, line_number);
+        }
+        case TOK_NOT: {
+            (*position)++;
+            int child = parse_value(tokens, expression, position, line_number);
+            return new_node(expression, NODE_NOT, token, child, -1, line_number);
+        }
         case TOK_LPAREN: {
             (*position)++;
-            int inside = parse_sum(tokens, expression, position, line_number);
+            int inside = parse_or(tokens, expression, position, line_number);
 
             if(tokens->token[*position].type != TOK_RPAREN) {
                 error_ez(E_PARSE_MISSING_RPAREN, line_number, "\0", "\0", '\0');
@@ -90,11 +100,56 @@ int parse_sum(const TokenList *tokens, Expression *expression, int *position, in
     return left;
 }
 
+// < > <= >= == !=   (all the math on both sides is done first: a + 1 > b * 2)
+int parse_compare(const TokenList *tokens, Expression *expression, int *position, int line_number) {
+    int left = parse_sum(tokens, expression, position, line_number);
+
+    while(tokens->token[*position].type == TOK_LESS || tokens->token[*position].type == TOK_GREATER || tokens->token[*position].type == TOK_LESS_EQUAL || tokens->token[*position].type == TOK_GREATER_EQUAL || tokens->token[*position].type == TOK_EQUAL_EQUAL || tokens->token[*position].type == TOK_NOT_EQUAL) {
+        const Token *operator_token = &tokens->token[*position];
+        (*position)++;
+
+        int right = parse_sum(tokens, expression, position, line_number);
+        left = new_node(expression, NODE_OPERATION, operator_token, left, right, line_number);
+    }
+
+    return left;
+}
+
+// &&
+int parse_and(const TokenList *tokens, Expression *expression, int *position, int line_number) {
+    int left = parse_compare(tokens, expression, position, line_number);
+
+    while(tokens->token[*position].type == TOK_AND) {
+        const Token *operator_token = &tokens->token[*position];
+        (*position)++;
+
+        int right = parse_compare(tokens, expression, position, line_number);
+        left = new_node(expression, NODE_OPERATION, operator_token, left, right, line_number);
+    }
+
+    return left;
+}
+
+// ||   (lowest priority: a && b || c is (a && b) || c)
+int parse_or(const TokenList *tokens, Expression *expression, int *position, int line_number) {
+    int left = parse_and(tokens, expression, position, line_number);
+
+    while(tokens->token[*position].type == TOK_OR) {
+        const Token *operator_token = &tokens->token[*position];
+        (*position)++;
+
+        int right = parse_and(tokens, expression, position, line_number);
+        left = new_node(expression, NODE_OPERATION, operator_token, left, right, line_number);
+    }
+
+    return left;
+}
+
 void parse_expression(const TokenList *tokens, Expression *expression, int line_number) {
     int position = 3;
 
     expression->count = 0;
-    expression->root = parse_sum(tokens, expression, &position, line_number);
+    expression->root = parse_or(tokens, expression, &position, line_number);
 
     if(tokens->token[position].type != TOK_END) {
         error_ez(E_PARSE_UNEXPECTED_TOKEN, line_number, tokens->token[position].text, "\0", '\0');
@@ -102,7 +157,37 @@ void parse_expression(const TokenList *tokens, Expression *expression, int line_
     }
 }
 
-// returns the value of one node and everything under it
+// 1 if the node gives true/false, 0 if it gives a number
+int is_bool_node(const Expression *expression, int index, SymbolTable *table) {
+    const ExpressionNode *node = &expression->nodes[index];
+
+    switch(node->type) {
+        case NODE_BOOL: return 1;
+        case NODE_NOT: return 1;
+        case NODE_VARIABLE: {
+            Variable *variable = find_token_variable(table, node->token);
+
+            if(variable != NULL && variable->type == TOK_BOOL) return 1;
+            return 0;
+        }
+        case NODE_OPERATION: {
+            switch(node->token->type) {
+                case TOK_LESS: return 1;
+                case TOK_GREATER: return 1;
+                case TOK_LESS_EQUAL: return 1;
+                case TOK_GREATER_EQUAL: return 1;
+                case TOK_EQUAL_EQUAL: return 1;
+                case TOK_NOT_EQUAL: return 1;
+                case TOK_AND: return 1;
+                case TOK_OR: return 1;
+                default: return 0;
+            }
+        }
+        default: return 0;
+    }
+}
+
+// returns the value of one node and everything under it (true is 1, false is 0)
 double evaluate_node(const Expression *expression, int index, TokenType target_type, SymbolTable *table, int line_number) {
     const ExpressionNode *node = &expression->nodes[index];
 
@@ -113,16 +198,60 @@ double evaluate_node(const Expression *expression, int index, TokenType target_t
         }
         case NODE_VARIABLE: {
             Variable *variable = find_token_variable(table, node->token);
+
+            if(variable != NULL && variable->type == TOK_BOOL) return variable->value.boolean;     // only allowed in comparisons and && || ! (checked at the operator)
             return get_value(variable, node->token->text, line_number);
         }
         case NODE_NEGATE: {
+            if(is_bool_node(expression, node->left, table)) {      // -true is not allowed
+                error_ez(E_TYPE_INVALID_BOOL_OPERATION, line_number, "\0", "\0", '\0');
+                exit(1);
+            }
+
             return -evaluate_node(expression, node->left, target_type, table, line_number);
         }
+        case NODE_BOOL: {
+            if(node->token->type == TOK_TRUE) return 1;
+            return 0;
+        }
+        case NODE_NOT: {
+            if(evaluate_node(expression, node->left, target_type, table, line_number) == 0) return 1;
+            return 0;
+        }
         case NODE_OPERATION: {
+            TokenType operator_type = node->token->type;
+
+            // && and || stop early: the right side is not calculated when the left side already decides (a != 0 && 10 / a > 1)
+            if(operator_type == TOK_AND) {
+                if(evaluate_node(expression, node->left, target_type, table, line_number) == 0) return 0;
+                if(evaluate_node(expression, node->right, target_type, table, line_number) == 0) return 0;
+                return 1;
+            }
+
+            if(operator_type == TOK_OR) {
+                if(evaluate_node(expression, node->left, target_type, table, line_number) != 0) return 1;
+                if(evaluate_node(expression, node->right, target_type, table, line_number) != 0) return 1;
+                return 0;
+            }
+
+            // math is not allowed on true/false, like the old set: true + 1
+            if(operator_type == TOK_PLUS || operator_type == TOK_MINUS || operator_type == TOK_STAR || operator_type == TOK_SLASH || operator_type == TOK_MODULO) {
+                if(is_bool_node(expression, node->left, table) || is_bool_node(expression, node->right, table)) {
+                    error_ez(E_TYPE_INVALID_BOOL_OPERATION, line_number, "\0", "\0", '\0');
+                    exit(1);
+                }
+            }
+
             double left_value = evaluate_node(expression, node->left, target_type, table, line_number);
             double right_value = evaluate_node(expression, node->right, target_type, table, line_number);
 
-            switch(node->token->type) {
+            switch(operator_type) {
+                case TOK_LESS: return left_value < right_value;
+                case TOK_GREATER: return left_value > right_value;
+                case TOK_LESS_EQUAL: return left_value <= right_value;
+                case TOK_GREATER_EQUAL: return left_value >= right_value;
+                case TOK_EQUAL_EQUAL: return left_value == right_value;
+                case TOK_NOT_EQUAL: return left_value != right_value;
                 case TOK_PLUS: return left_value + right_value;
                 case TOK_MINUS: return left_value - right_value;
                 case TOK_STAR: return left_value * right_value;
@@ -136,7 +265,8 @@ double evaluate_node(const Expression *expression, int index, TokenType target_t
                     return left_value / right_value;
                 }
                 case TOK_MODULO: {
-                    if(target_type != TOK_WHOLE) {
+                    // % needs whole numbers: always on a real target, and on a bool target (a % 2 == 0) only if the values are whole
+                    if(target_type == TOK_REAL || (int)left_value != left_value || (int)right_value != right_value) {
                         error_ez(E_TYPE_REAL_MODULO, line_number, "\0", "\0", '\0');
                         exit(1);
                     }

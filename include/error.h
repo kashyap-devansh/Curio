@@ -174,7 +174,7 @@ void error_ez(ErrorCode error_type, int line_number, const char *detail_1, const
 /* ============================================================
    PARSER ERROR: Expected a value
    CODE: E-PARSE-EXPECTED-VALUE
-   MESSAGE: Expected a number, a name, '-' or '(' but found '%s'.
+   MESSAGE: Expected a number, a name, true, false, '-', '!' or '(' but found '%s'.
    ============================================================ */
 
 

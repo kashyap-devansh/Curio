@@ -1022,27 +1022,42 @@ void assign_expression(const Token *variable_token, const Expression *expression
     }
 
     if(target->type == TOK_WHOLE) {
+        if(is_bool_node(expression, expression->root, table)) {        // set x = a > 5 && b: true/false can't go into a whole
+            error_ez(E_TYPE_ASSIGN_WHOLE, line_number, "a true/false result", variable_token->text, '\0');
+            exit(1);
+        }
+
         target->value.whole = (int)evaluate_node(expression, expression->root, TOK_WHOLE, table, line_number);
         return;
     }
 
     if(target->type == TOK_REAL) {
+        if(is_bool_node(expression, expression->root, table)) {
+            error_ez(E_TYPE_ASSIGN_REAL, line_number, "a true/false result", variable_token->text, '\0');
+            exit(1);
+        }
+
         target->value.real = evaluate_node(expression, expression->root, TOK_REAL, table, line_number);
         return;
     }
 
-    if(target->type == TOK_STRING_TYPE) {
-        error_ez(E_TYPE_INVALID_STRING_OPERATION, line_number, "\0", "\0", '\0');
-        exit(1);
+    if(target->type == TOK_BOOL) {
+        if(!is_bool_node(expression, expression->root, table)) {       // set b = a + 1 * 2: a number can't go into a bool
+            error_ez(E_TYPE_ASSIGN_BOOL, line_number, "a number result", variable_token->text, '\0');
+            exit(1);
+        }
+
+        target->value.boolean = evaluate_node(expression, expression->root, TOK_BOOL, table, line_number) != 0;
+        return;
     }
 
-    if(target->type == TOK_BOOL) {
-        error_ez(E_TYPE_INVALID_BOOL_OPERATION, line_number, "\0", "\0", '\0');
+    if(target->type == TOK_STRING_TYPE) {
+        error_ez(E_TYPE_ASSIGN_STRING, line_number, "a math or true/false result", variable_token->text, '\0');
         exit(1);
     }
 
     if(target->type == TOK_SYMBOL) {
-        error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, "a math result", variable_token->text, '\0');
+        error_ez(E_TYPE_ASSIGN_SYMBOL, line_number, "a math or true/false result", variable_token->text, '\0');
         exit(1);
     }
 }
