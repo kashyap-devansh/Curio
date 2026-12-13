@@ -18,6 +18,16 @@ Check which version you have with:
 
 ---
 
+## [0.9.0] - 2026-12-14
+
+### Added
+- Comparisons and logic in `set` expressions: `<`, `>`, `<=`, `>=`, `==`, `!=`, `&&`, `||`, `!`, `true` and `false`, mixed freely with the math and brackets. For example `set b = a % 2 == 0 || a > 10 && !c`. The priority, from lowest to highest, is `||`, `&&`, comparisons, `+ -`, `* / %`.
+- `&&` and `||` stop as soon as the answer is known, so `set ok = n != 0 && 10 / n > 1` does not divide by zero when `n` is 0.
+
+### Changed
+- Type checks for expressions: math on a bool (`true + 1`), a true/false result into a `whole` or `real`, and a number result into a `bool` each give a type error. `%` works inside a comparison when both values are whole numbers.
+- Clearer messages when an expression result is assigned to a `string` or `symbol`.
+
 ## [0.8.0] - 2026-12-14
 
 ### Added
@@ -129,6 +139,7 @@ First release.
 - Clear error messages with an error code and line number.
 - The MIT License and the README.
 
+[0.9.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.9.0
 [0.8.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.8.0
 [0.7.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.7.0
 [0.6.1]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.6.1
