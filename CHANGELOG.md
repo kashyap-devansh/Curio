@@ -18,6 +18,11 @@ Check which version you have with:
 
 ---
 
+## [0.13.1] - 2026-12-14
+
+### Changed
+- Short lines are almost as fast as with the old handlers again: a simple 3,000,000-pass loop takes 0.076 s (0.13.0: 0.093 s, 0.12.1: 0.071 s), and a math-heavy loop 0.104 s (0.13.0: 0.121 s, 0.12.1: 0.179 s). An operator skips its type checks after they passed once, `set` no longer sets up a text buffer for number targets, and `while` checks its condition's type once instead of on every pass.
+
 ## [0.13.0] - 2026-12-14
 
 ### Added
@@ -189,6 +194,7 @@ First release.
 - Clear error messages with an error code and line number.
 - The MIT License and the README.
 
+[0.13.1]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.13.1
 [0.13.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.13.0
 [0.12.1]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.12.1
 [0.12.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.12.0
