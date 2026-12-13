@@ -1,0 +1,13 @@
+# break in a repeat must leave that repeat, even with another repeat after it (before 0.13.2 it stopped at the inner endrepeat)
+make whole k
+repeat 3 times
+    set k = k + 1
+    if k == 2 then
+        break
+    endif
+    repeat 2 times
+        print "inner "
+    endrepeat
+    print "after-inner "
+endrepeat
+print "<nl>end k={k}<nl>"

@@ -1,0 +1,136 @@
+# deeply nested if, else, while, repeat, break and continue (a generated program)
+make whole c
+make whole w0
+make whole w1
+make whole w2
+make whole w3
+make whole w4
+if c < 4 then
+    if c < 4 then
+        set c = c + 1
+        print "{c}.9 "
+
+    else
+        repeat 0 times
+            set c = c + 1
+            print "{c}.14 "
+        endrepeat
+        set c = c + 1
+        print "{c}.17 "
+        repeat 3 times
+            continue
+        endrepeat
+    endif
+    repeat 2 times
+        if c > 5 then
+            repeat 3 times
+                set c = c + 1
+                print "{c}.26 "
+            endrepeat
+            break
+            break
+        else
+            if c % 5 != 2 then
+                break
+            endif
+            set w3 = 0
+            while w3 < 3 do
+                set w3 = w3 + 1
+                if false then
+                    continue
+                endif
+                set c = c + 1
+                print "{c}.41 "
+            endwhile
+        endif
+        if c % 3 == 1 then
+            set w3 = 0
+            while w3 < 0 do
+                set w3 = w3 + 1
+                if true then
+                    break
+                endif
+                if c % 5 != 2 then
+                    break
+                endif
+            endwhile
+            if true then
+                set c = c + 1
+                print "{c}.57 "
+                if c % 5 != 2 then
+                    break
+                endif
+            else
+                set c = c + 1
+                print "{c}.63 "
+            endif
+        else
+            repeat 2 times
+                break
+            endrepeat
+            set c = c + 1
+            print "{c}.70 "
+        endif
+    endrepeat
+    set w1 = 0
+    while w1 < 2 do
+        set w1 = w1 + 1
+
+    endwhile
+endif
+if c % 3 == 1 then
+    set c = c + 1
+    print "{c}.81 "
+    set w1 = 0
+    while w1 < 1 do
+        set w1 = w1 + 1
+        if c % 2 == 0 then
+            continue
+        endif
+    endwhile
+endif
+set w0 = 0
+while w0 < 2 do
+    set w0 = w0 + 1
+    repeat 1 times
+        set c = c + 1
+        print "{c}.95 "
+        repeat 1 times
+            if c > 5 then
+                continue
+            endif
+            break
+            if false then
+                set c = c + 1
+                print "{c}.103 "
+                if true then
+                    continue
+                endif
+            endif
+        endrepeat
+    endrepeat
+    repeat 1 times
+        repeat 3 times
+            set c = c + 1
+            print "{c}.113 "
+        endrepeat
+        repeat 0 times
+            set w3 = 0
+            while w3 < 1 do
+                set w3 = w3 + 1
+                continue
+            endwhile
+        endrepeat
+        if c % 5 != 2 then
+            set c = c + 1
+            print "{c}.124 "
+            set c = c + 1
+            print "{c}.126 "
+        else
+            set c = c + 1
+            print "{c}.129 "
+
+        endif
+    endrepeat
+endwhile
+print "<nl>end {c}<nl>"

@@ -93,6 +93,67 @@ void load_program(FILE *source_file, Program *program) {
             tokens->expression = expression;
         }
     }
+
+    find_jumps(program);
+}
+
+// index of the line that ends the block opened at 'start': counts nested blocks of the same kind, so
+// while ... while ... endwhile ... endwhile gives the outer endwhile. -1 if the block is never closed
+int find_block_end(const Program *program, int start, TokenType open_type, TokenType close_type) {
+    int depth = 1;
+
+    for(int i = start + 1; i < program->line_count; i++) {
+        const TokenList *tokens = &program->lines[i].tokens;
+
+        if(tokens->count == 0) continue;
+
+        if(tokens->token[0].type == open_type) depth++;
+
+        if(tokens->token[0].type == close_type) {
+            depth--;
+            if(depth == 0) return i;
+        }
+    }
+
+    return -1;
+}
+
+// where a false if goes: its own else (not the else of an if inside it), or its endif if it has no else. -1 if it has neither
+int find_else_or_endif(const Program *program, int start) {
+    int depth = 1;
+
+    for(int i = start + 1; i < program->line_count; i++) {
+        const TokenList *tokens = &program->lines[i].tokens;
+
+        if(tokens->count == 0) continue;
+
+        if(tokens->token[0].type == TOK_IF) depth++;
+
+        if(tokens->token[0].type == TOK_END_IF) depth--;
+
+        if(depth == 1 && tokens->token[0].type == TOK_ELSE) return i;
+
+        if(depth == 0) return i;
+    }
+
+    return -1;
+}
+
+// finds where every block ends, once, so the loops and ifs jump straight there instead of searching line by line every time they run
+void find_jumps(Program *program) {
+    for(int i = 0; i < program->line_count; i++) {
+        TokenList *tokens = &program->lines[i].tokens;
+
+        if(tokens->count == 0) continue;
+
+        switch(tokens->token[0].type) {
+            case TOK_IF : tokens->jump = find_else_or_endif(program, i); break;
+            case TOK_ELSE : tokens->jump = find_block_end(program, i, TOK_IF, TOK_END_IF); break;
+            case TOK_WHILE_LOOP : tokens->jump = find_block_end(program, i, TOK_WHILE_LOOP, TOK_END_WHILE); break;
+            case TOK_REPEAT_LOOP : tokens->jump = find_block_end(program, i, TOK_REPEAT_LOOP, TOK_END_REPEAT); break;
+            default : break;
+        }
+    }
 }
 
 void free_program(Program *program) {

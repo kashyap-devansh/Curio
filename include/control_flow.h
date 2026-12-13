@@ -9,11 +9,7 @@
 
 
 
-int skip_until_else_or_endif(Context *ctx);
-
-int skip_until_endif(Context *ctx);
-
-int skip_until_endwhile(Context *ctx);
+void jump_to_line(Context *ctx, int line_index);       // the line at line_index runs next (tokens->jump of if, else, while and repeat)
 
 
 
@@ -23,10 +19,6 @@ int skip_until_endwhile(Context *ctx);
 void handle_expression_if(const TokenList *tokens, Context *ctx, SymbolTable *table);       // if / while / repeat with any longer expression (parser.c)
 void handle_expression_while(const TokenList *tokens, Context *ctx, SymbolTable *table);
 void handle_expression_repeat(const TokenList *tokens, Context *ctx, SymbolTable *table);
-
-int skip_until_endrepeat(Context *ctx);
-
-int control_loop(Context *ctx, TokenType loop_type);
 
 int floor_repeat_count(double count);      // rounds a repeat count down: 2.9 -> 2
 

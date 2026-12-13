@@ -80,6 +80,7 @@ typedef struct {
     Token token[MAX_TOKENS];
     int count;
     struct Expression *expression;     // set, if, while and repeat lines: the parsed tree (parser.h), NULL for every other line
+    int jump;           // if, else, while, repeat lines: index of the line where the block ends (if: its else or endif), found once when the program is loaded; -1 if there is none
 } TokenList;
 
 typedef struct {

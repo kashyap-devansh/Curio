@@ -9,121 +9,18 @@
 #include "error.h"
 #include "parser.h"
 
-// 1 while the program still has lines after the current position
-static int has_next_line(const Context *ctx) {
-    return ctx->next_line < ctx->program->line_count;
-}
-
 // Gives the next line (already tokenized) and moves the position forward by one
 static const TokenList *read_next_line(Context *ctx) {
     return &ctx->program->lines[ctx->next_line++].tokens;
 }
 
-//------------------------------------------ IF STATEMENTS FUNCTIONS ------------------------------------------
+//------------------------------------------ JUMPS ------------------------------------------
 
-int skip_until_else_or_endif(Context *ctx) {
-    int depth = 1;
-
-    while(has_next_line(ctx)) {
-        (ctx->line_number)++;
-
-        const TokenList *line_tokens = read_next_line(ctx);
-
-        if(line_tokens->count == 0) continue;
-
-        if(line_tokens->token[0].type == TOK_IF) {
-            depth++;
-        }
-
-        if(line_tokens->token[0].type == TOK_END_IF) {
-            depth--;
-        }
-
-        if(depth == 1 && line_tokens->token[0].type == TOK_ELSE) {
-            return TOK_ELSE;
-        }
-
-        if(depth == 0) {
-            return TOK_END_IF;
-        }
-    }
-
-    return -1;
-}
-
-int skip_until_endif(Context *ctx) {
-    int depth = 1;
-
-    while(has_next_line(ctx)) {
-        (ctx->line_number)++;
-
-        const TokenList *line_tokens = read_next_line(ctx);
-        if(line_tokens->count == 0) continue;
-
-        if(line_tokens->token[0].type == TOK_IF) depth++;
-
-        if(line_tokens->token[0].type == TOK_END_IF) depth--;
-
-        if(depth == 0) return TOK_END_IF;
-    }
-
-    return -1;
-}
-
-
-//------------------------------------------ WHILE STATEMENTS FUNCTIONS ------------------------------------------
-
-int skip_until_endwhile(Context *ctx) {
-    int depth = 1;
-    int current_line;
-
-    while (1) {
-        current_line = ctx->next_line;
-
-        if (!has_next_line(ctx))
-            return -1;
-
-        (ctx->line_number)++;
-
-        const TokenList *line_tokens = read_next_line(ctx);
-        if (line_tokens->count == 0) continue;
-
-        if (line_tokens->token[0].type == TOK_WHILE_LOOP)
-            depth++;
-
-        if (line_tokens->token[0].type == TOK_END_WHILE) {
-            depth--;
-
-            if (depth == 0) {
-                ctx->next_line = current_line;
-                (ctx->line_number)--;
-                return TOK_END_WHILE;
-            }
-        }
-    }
-}
-
-
-//------------------------------------------ REPEAT STATEMENTS FUNCTIONS ------------------------------------------
-
-int skip_until_endrepeat(Context *ctx) {
-    int depth = 1;
-
-    while(has_next_line(ctx)) {
-        (ctx->line_number)++;
-
-        const TokenList *line_tokens = read_next_line(ctx);
-
-        if(line_tokens->count == 0) continue;;
-
-        if(line_tokens->token[0].type == TOK_REPEAT_LOOP) depth++;
-
-        if(line_tokens->token[0].type == TOK_END_REPEAT) depth--;
-
-        if(depth == 0) return TOK_END_REPEAT;
-    }
-
-    return -1;
+// moves to the line at 'line_index': it runs next. Every if, else, while and repeat knows where its block ends (tokens->jump),
+// found once by find_jumps when the program was loaded, so it jumps there instead of searching line by line
+void jump_to_line(Context *ctx, int line_index) {
+    ctx->next_line = line_index;
+    ctx->line_number = line_index;      // line_number is the number of the line just run: the next one is line_index + 1
 }
 
 // Rounds a repeat count down to a whole number: 2.9 -> 2, -0.5 -> -1 (a count of 0 or less runs the block 0 times)
@@ -136,24 +33,6 @@ int floor_repeat_count(double count) {
 
     return whole_count;
 }
-
-int control_loop(Context *ctx, TokenType loop_type) {
-
-    while(has_next_line(ctx)) {
-        (ctx->line_number)++;
-
-        const TokenList *line_tokens = read_next_line(ctx);
-
-        if(line_tokens->count == 0) continue;
-
-        if(line_tokens->token[0].type == TOK_END_REPEAT && loop_type == TOK_REPEAT_LOOP) return TOK_END_REPEAT;
-
-        if(line_tokens->token[0].type == TOK_END_WHILE && loop_type == TOK_WHILE_LOOP) return TOK_END_WHILE;
-    }
-
-    return -1;
-}
-
 
 //------------------------------------------ VALUES AND EVALUATION FUNCTIONS ------------------------------------------
 
@@ -184,21 +63,21 @@ void handle_expression_if(const TokenList *tokens, Context *ctx, SymbolTable *ta
     }
 
     if(!condition) {
-        int block_end = skip_until_else_or_endif(ctx);
-
-        if(block_end == -1) {
+        if(tokens->jump == -1) {        // no else and no endif after this if
             error_ez(E_SYNTAX_IF_MISSING_END, ctx->line_number, NULL, NULL, '\0'); exit(1);
         }
-        else if(block_end == TOK_ELSE) return;
-    }
 
-    return;
+        jump_to_line(ctx, tokens->jump + 1);    // the line after its else (the else part runs) or after its endif
+    }
 }
 
 // while <expression> do: any condition, built into a tree by the parser when the program was loaded
 void handle_expression_while(const TokenList *tokens, Context *ctx, SymbolTable *table) {
     int loop_start = ctx->next_line;
     int loop_start_line_number = ctx->line_number;
+    int loop_end = tokens->jump;        // the endwhile of this while, found when the program was loaded
+
+    if(loop_end == -1) { error_ez(E_SYNTAX_WHILE_MISSING_END, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
     // checked once, before the first pass: the answers can't change while the loop runs
     if(!is_bool_node(tokens->expression, tokens->expression->root, table)) {      // while a + 1 do: the condition must be true/false
@@ -212,19 +91,14 @@ void handle_expression_while(const TokenList *tokens, Context *ctx, SymbolTable 
         int condition = evaluate_node(tokens->expression, tokens->expression->root, TOK_BOOL, table, ctx->line_number) != 0;
 
         if(!condition) {
-            if(skip_until_endwhile(ctx) == -1) {
-                error_ez(E_SYNTAX_WHILE_MISSING_END, ctx->line_number, NULL, NULL, '\0');
-                exit(1);
-            }
+            jump_to_line(ctx, loop_end + 1);        // straight past endwhile
             return;
         }
 
-        int depth = 1;
-        int found_end = 0;
         int found_break = 0;
-        int found_continue = 0;
 
-        while(has_next_line(ctx)) {
+        // runs the lines up to endwhile: an if, while or repeat inside runs its own block and comes back past its end
+        while(ctx->next_line < loop_end) {
             (ctx->line_number)++;
 
             const TokenList *line_tokens = read_next_line(ctx);
@@ -236,50 +110,15 @@ void handle_expression_while(const TokenList *tokens, Context *ctx, SymbolTable 
                 break;
             }
 
-            if(line_tokens->token[0].type == TOK_CONTINUE) {
-                found_continue = 1;
-                break;
-            }
-
-            if(line_tokens->token[0].type == TOK_WHILE_LOOP) depth++;
-
-            if(line_tokens->token[0].type == TOK_END_WHILE) {
-                depth--;
-
-                if(depth == 0) {
-                    found_end = 1;
-                    break;
-                }
-                continue;
-            }
+            if(line_tokens->token[0].type == TOK_CONTINUE) break;       // back to the condition
 
             interpret(line_tokens, ctx, table);
         }
 
         if(found_break) {
-            if(!found_end) {
-                if(skip_until_endwhile(ctx) == -1) {
-                    error_ez(E_SYNTAX_WHILE_MISSING_END, ctx->line_number, NULL, NULL, '\0');
-                    exit(1);
-                }
-            }
-
+            jump_to_line(ctx, loop_end + 1);
             return;
         }
-
-        if(found_continue) {
-            if(!found_end) {
-                if(skip_until_endwhile(ctx) == -1) {
-                    error_ez(E_SYNTAX_WHILE_MISSING_END, ctx->line_number, NULL, NULL, '\0'); exit(1);
-                }
-            }
-
-            ctx->next_line = loop_start;
-            ctx->line_number = loop_start_line_number;
-            continue;
-        }
-
-        if(!found_end) { error_ez(E_SYNTAX_WHILE_MISSING_END, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
         ctx->next_line = loop_start;
         ctx->line_number = loop_start_line_number;
@@ -290,8 +129,10 @@ void handle_expression_while(const TokenList *tokens, Context *ctx, SymbolTable 
 void handle_expression_repeat(const TokenList *tokens, Context *ctx, SymbolTable *table) {
     int loop_start = ctx->next_line;
     int loop_start_line_number = ctx->line_number;
-    int found_break = 0;
-    
+    int loop_end = tokens->jump;        // the endrepeat of this repeat, found when the program was loaded
+
+    if(loop_end == -1) { error_ez(E_SYNTAX_REPEAT_MISSING_END, ctx->line_number, NULL, NULL, '\0'); exit(1); }
+
     if(is_bool_node(tokens->expression, tokens->expression->root, table)) {      // repeat a > 3 times: the count must be a number
         error_ez(E_TYPE_REPEAT_NON_NUMERIC, ctx->line_number, NULL, NULL, '\0'); exit(1);
     }
@@ -304,28 +145,19 @@ void handle_expression_repeat(const TokenList *tokens, Context *ctx, SymbolTable
     int repeat_count = floor_repeat_count(evaluate_node(tokens->expression, tokens->expression->root, TOK_BOOL, table, ctx->line_number));
 
     if(tokens->token[tokens->count - 2].type != TOK_TIMES) { error_ez(E_SYNTAX_REPEAT_MISSING_TIMES, ctx->line_number, NULL, NULL, '\0'); exit(1); }     // nothing may come after 'times'
-    
-    if(repeat_count <= 0) {
-        int block_end = skip_until_endrepeat(ctx);
-
-        if(block_end == -1) {
-            error_ez(E_SYNTAX_REPEAT_MISSING_END, ctx->line_number, NULL, NULL, '\0'); exit(1);
-        }
-        else if(block_end == TOK_END_REPEAT) return;
-    }
 
     for(int iteration = 0; iteration < repeat_count; iteration++) {
-
         ctx->next_line = loop_start;
         ctx->line_number = loop_start_line_number;
 
-        int found_end = 0;
-        int found_continue = 0;
+        int found_break = 0;
 
-        while(has_next_line(ctx)) {
+        // runs the lines up to endrepeat: an if, while or repeat inside runs its own block and comes back past its end
+        while(ctx->next_line < loop_end) {
             (ctx->line_number)++;
 
             const TokenList *line_tokens = read_next_line(ctx);
+
             if(line_tokens->count == 0) continue;
 
             if(line_tokens->token[0].type == TOK_BREAK) {
@@ -333,40 +165,13 @@ void handle_expression_repeat(const TokenList *tokens, Context *ctx, SymbolTable
                 break;
             }
 
-            if(line_tokens->token[0].type == TOK_CONTINUE) {
-                found_continue = 1;
-                break;
-            }
-
-            if(line_tokens->token[0].type == TOK_END_REPEAT) {
-                found_end = 1;
-                break;
-            }
+            if(line_tokens->token[0].type == TOK_CONTINUE) break;       // on to the next pass
 
             interpret(line_tokens, ctx, table);
         }
 
         if(found_break) break;
-
-        if(found_continue) {
-            int block_end = control_loop(ctx, TOK_REPEAT_LOOP);
-
-            if(block_end == -1) {
-                error_ez(E_SYNTAX_REPEAT_MISSING_END, ctx->line_number, NULL, NULL, '\0'); exit(1);
-            }
-            else if(block_end == TOK_END_REPEAT)
-            continue;
-        }
-
-        if(!found_end) { error_ez(E_SYNTAX_REPEAT_MISSING_END, ctx->line_number, NULL, NULL, '\0'); exit(1); }
     }
 
-    if(found_break) {
-        int block_end = control_loop(ctx, TOK_REPEAT_LOOP);
-
-        if(block_end == -1) {
-            error_ez(E_SYNTAX_REPEAT_MISSING_END, ctx->line_number, NULL, NULL, '\0'); exit(1);
-        }
-        else if(block_end == TOK_END_REPEAT) return;
-    }
+    jump_to_line(ctx, loop_end + 1);        // straight past endrepeat (also when the count is 0 or less)
 }

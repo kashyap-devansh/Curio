@@ -27,6 +27,8 @@ void print_expression(const char *expression_text, SymbolTable *table, int line_
 void take_ez(const TokenList *tokens, int line_number, SymbolTable *table); 
 
 // Function to Dispatch different If statements
+void else_ez(const TokenList *tokens, Context *ctx);     // jumps past endif when the true part of an if reaches its else
+
 void if_ez(const TokenList *tokens, Context *ctx, SymbolTable *table);
 
 // Function to Dispatch different While statements

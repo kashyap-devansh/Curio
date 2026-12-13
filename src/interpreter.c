@@ -53,7 +53,7 @@ void interpret(const TokenList *tokens, Context *ctx, SymbolTable *table) {
         case TOK_TAKE : take_ez(tokens, ctx->line_number, table); return;
         case TOK_PRINT : print_ez(tokens, ctx->line_number, table); return;
         case TOK_IF : if_ez(tokens, ctx, table); return;
-        case TOK_ELSE : skip_until_endif(ctx); return;
+        case TOK_ELSE : else_ez(tokens, ctx); return;
         case TOK_WHILE_LOOP : while_ez(tokens, ctx, table); return;
         case TOK_REPEAT_LOOP : repeat_ez(tokens, ctx, table); return;
         default : break;        // other lines (blank lines, comments, ...) do nothing
@@ -303,6 +303,16 @@ void print_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
 //------------------------------------------ CONTROL FLOW FUNCTIONS ------------------------------------------
 
 // Function to Dispatch different If statements
+// the true part of an if reached its else: the else part is skipped, straight past endif
+void else_ez(const TokenList *tokens, Context *ctx) {
+    if(tokens->jump == -1) {        // an else with no endif after it
+        error_ez(E_SYNTAX_IF_MISSING_END, ctx->line_number, NULL, NULL, '\0');
+        exit(1);
+    }
+
+    jump_to_line(ctx, tokens->jump + 1);
+}
+
 void if_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
     if(tokens->expression != NULL) {        // a longer condition: the parser built a tree for it when the program was loaded
         handle_expression_if(tokens, ctx, table);

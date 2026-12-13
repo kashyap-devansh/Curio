@@ -99,6 +99,7 @@ TokenList tokenize_line(const char *line, int line_number) {
     TokenList list;
     list.count = 0;
     list.expression = NULL;
+    list.jump = -1;
 
     int position = 0;
     int line_length = strlen(line);

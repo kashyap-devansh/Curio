@@ -22,4 +22,10 @@ void load_program(FILE *source_file, Program *program);    // Reads and tokenize
 
 void free_program(Program *program);                       // Frees the memory taken by load_program
 
+int find_block_end(const Program *program, int start, TokenType open_type, TokenType close_type);   // index of the close_type line that ends the block opened at 'start' (nested blocks counted), -1 if none
+
+int find_else_or_endif(const Program *program, int start);      // index of the else or endif of the if at 'start', -1 if none
+
+void find_jumps(Program *program);      // fills tokens.jump of every if, else, while and repeat line
+
 #endif
