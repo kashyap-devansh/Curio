@@ -55,9 +55,10 @@ typedef enum {
     TOK_SLASH,          // /
     TOK_MODULO,         // %
     TOK_DOT,            // .
-    TOK_NOT,            // not
-    TOK_AND,            // and 
-    TOK_OR,             // or
+    TOK_NOT,            // !     (binds tighter than everything: !a == b is (!a) == b)
+    TOK_AND,            // && or the word: and
+    TOK_OR,             // || or the word: or
+    TOK_NOT_WORD,       // the word: not   (like Python, weaker than comparisons: not a == b is not (a == b))
 
     //----- Block Symbols ----- 
     TOK_LBRACE,         // {
