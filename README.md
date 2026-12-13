@@ -45,7 +45,7 @@ Curio is built **100% from scratch in C** — no LLVM, no Flex, no Bison. Every 
 - **Hand-rolled Tokenizer** — A finite-state machine lexer processes source code line-by-line, emitting a structured stream of typed `Token` structs with no regular expression engine involved.
 - **Direct-Dispatch Execution Model** — Curio deliberately avoids building an Abstract Syntax Tree. A central dispatcher matches the leading token of each statement to its handler and executes immediately — a lean, transparent model ideal for studying bare-metal text-to-action translation.
 - **Custom Symbol Table & Memory Model** — Variables are managed via linearly allocated arrays simulating a bounded frame environment, with no heap allocator or garbage collector involved.
-- **Block Resolution via Forward Scanning** — Control flow blocks (`if`, `while`, `repeat`) are resolved at runtime using forward-scanning algorithms that locate their matching terminators (`endif`, `endwhile`, `endrepeat`) procedurally — no pre-compilation step required.
+- **Block Jumps Found at Load** — When the program is loaded, Curio finds once where every `if`, `else`, `while` and `repeat` block ends (`endif`, `endwhile`, `endrepeat`). At runtime a false condition, a finished loop, `break` and `continue` jump straight there.
 - **Strict Static Typing** — All types are resolved at declaration time, eliminating dynamic coercion bugs and preserving runtime safety throughout execution.
 - **Zero External Dependencies** — Not a single third-party parsing or runtime library.
 
@@ -380,7 +380,7 @@ Done.
 Direct-dispatch enabled rapid, focused development of a fully functional linear execution pipeline. AST generation introduces non-trivial memory allocations and complex tree-node management — deliberately deferred to keep the initial architecture lean and debuggable.
 
 **Why explicit block terminators?**
-C-style braces complicate the lexical grammar. Explicit tokens like `endif` and `endwhile` simplify the forward-scanning block resolver and eliminate all ambiguity in nested control structures.
+C-style braces complicate the lexical grammar. Explicit tokens like `endif` and `endwhile` make every block end easy to find when the program is loaded, and eliminate all ambiguity in nested control structures.
 
 **Why static typing?**
 Statically resolving types at declaration time eliminates dynamic coercion bugs and preserves runtime safety — a deliberate contrast to the permissive typing found in languages like PHP or JavaScript.
