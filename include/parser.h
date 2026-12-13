@@ -28,7 +28,7 @@ typedef struct Expression {
     int root;
 } Expression;
 
-void parse_expression(const TokenList *tokens, Expression *expression, int line_number);  //builds the tree for: set <x> = <expression>
+void parse_expression(const TokenList *tokens, Expression *expression, int start, TokenType end_type, int line_number);  // builds the tree from token 'start' up to the token 'end_type' (TOK_END for set, TOK_THEN / TOK_DO / TOK_TIMES for if / while / repeat)
 int parse_or(const TokenList *tokens, Expression *expression, int *position, int line_number);  // ||  (lowest priority)
 int parse_and(const TokenList *tokens, Expression *expression, int *position, int line_number);  // &&
 int parse_compare(const TokenList *tokens, Expression *expression, int *position, int line_number);  // < > <= >= == !=

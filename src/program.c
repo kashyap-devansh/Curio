@@ -67,7 +67,7 @@ void load_program(FILE *source_file, Program *program) {
                 exit(1);
             }
 
-            parse_expression(tokens, expression, i + 1);
+            parse_expression(tokens, expression, 3, TOK_END, i + 1);
             tokens->expression = expression;
         }
     }

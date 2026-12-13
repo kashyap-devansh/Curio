@@ -145,13 +145,13 @@ int parse_or(const TokenList *tokens, Expression *expression, int *position, int
     return left;
 }
 
-void parse_expression(const TokenList *tokens, Expression *expression, int line_number) {
-    int position = 3;
+void parse_expression(const TokenList *tokens, Expression *expression, int start, TokenType end_type, int line_number) {
+    int position = start;
 
     expression->count = 0;
     expression->root = parse_or(tokens, expression, &position, line_number);
 
-    if(tokens->token[position].type != TOK_END) {
+    if(tokens->token[position].type != end_type) {
         error_ez(E_PARSE_UNEXPECTED_TOKEN, line_number, tokens->token[position].text, "\0", '\0');
         exit(1);
     }
