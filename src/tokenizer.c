@@ -84,7 +84,8 @@ static int is_negative_sign(const char *line, int position, const TokenList *lis
         case TOK_TRUE:
         case TOK_FALSE:
         case TOK_RBRACE:
-            return 0;   // after a value it is subtraction: 10-5, a -5
+        case TOK_RPAREN:
+            return 0;   // after a value it is subtraction: 10-5, a -5, (a) -5
         default:
             return 1;   // after an operator, '=' or a keyword it is a sign: = -5, + -5, > -5, repeat -5
     }
@@ -93,6 +94,7 @@ static int is_negative_sign(const char *line, int position, const TokenList *lis
 TokenList tokenize_line(const char *line, int line_number) {
     TokenList list;
     list.count = 0;
+    list.expression = NULL;
 
     int position = 0;
     int line_length = strlen(line);
@@ -276,6 +278,8 @@ TokenList tokenize_line(const char *line, int line_number) {
             case '<': add_token(&list, TOK_LESS, "<"); break;
             case '{': add_token(&list, TOK_LBRACE, "{"); break;
             case '}': add_token(&list, TOK_RBRACE, "}"); break;
+            case '(': add_token(&list, TOK_LPAREN, "("); break;
+            case ')': add_token(&list, TOK_RPAREN, ")"); break;
             case '.': add_token(&list, TOK_DOT, "."); break;
             //default : printf("Unknown character: %c\n", line[position]);
         }

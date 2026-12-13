@@ -62,6 +62,8 @@ typedef enum {
     //----- Block Symbols ----- 
     TOK_LBRACE,         // {
     TOK_RBRACE,         // }
+    TOK_LPAREN,         // (
+    TOK_RPAREN,         // )
 
     //----- End Marker -----
     TOK_END             // end of tokens
@@ -78,6 +80,7 @@ typedef struct {
     Token token[MAX_TOKENS];
     int count;
     int set_kind;       // 'set' lines only: which kind of set it is (set_kind_list in assignment.h), found once when the program is loaded
+    struct Expression *expression;     // SET_EXPRESSION lines only: the parsed tree (parser.h), NULL for every other line
 } TokenList;
 
 typedef struct {
