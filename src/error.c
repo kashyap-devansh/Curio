@@ -4,6 +4,7 @@
 #include "error.h"
 #include "tokenizer.h"
 #include "program.h"
+#include "parser.h"
 
 #define DIVIDER "============================================================"
 
@@ -88,6 +89,35 @@ void error_ez(ErrorCode error_type, int line_number, const char *detail_1, const
 
         case E_SYNTAX_PRINT_MISSING_ARG : {
             printf("\n" DIVIDER "\nSYNTAX ERROR: Missing argument for print\nCODE: E-SYNTAX-PRINT-MISSING-ARG\nMESSAGE: Missing argument for 'print'. Expected: print \"text\" or print {variable}.\nLINE NUMBER: %d\n" DIVIDER "\n", line_number);
+            exit(1);
+            break;
+        }
+
+        case E_PARSE_EXPECTED_VALUE : {
+            if(detail_1[0] == '\0') {      // the line ended too early: set x = 5 +
+                printf("\n" DIVIDER "\nPARSER ERROR: Expected a value\nCODE: E-PARSE-EXPECTED-VALUE\nMESSAGE: Expected a number, a name, '-' or '(' but the line ended.\nLINE NUMBER: %d\n" DIVIDER "\n", line_number);
+            }
+            else {
+                printf("\n" DIVIDER "\nPARSER ERROR: Expected a value\nCODE: E-PARSE-EXPECTED-VALUE\nMESSAGE: Expected a number, a name, '-' or '(' but found '%s'.\nLINE NUMBER: %d\n" DIVIDER "\n", detail_1, line_number);
+            }
+            exit(1);
+            break;
+        }
+
+        case E_PARSE_MISSING_RPAREN : {
+            printf("\n" DIVIDER "\nPARSER ERROR: Missing ')'\nCODE: E-PARSE-MISSING-RPAREN\nMESSAGE: Every '(' needs a ')' to close it.\nLINE NUMBER: %d\n" DIVIDER "\n", line_number);
+            exit(1);
+            break;
+        }
+
+        case E_PARSE_UNEXPECTED_TOKEN : {
+            printf("\n" DIVIDER "\nPARSER ERROR: Unexpected token\nCODE: E-PARSE-UNEXPECTED-TOKEN\nMESSAGE: '%s' was not expected here. A value must be followed by an operator.\nLINE NUMBER: %d\n" DIVIDER "\n", detail_1, line_number);
+            exit(1);
+            break;
+        }
+
+        case E_PARSE_TOO_MANY_NODES : {
+            printf("\n" DIVIDER "\nPARSER ERROR: Expression too long\nCODE: E-PARSE-TOO-MANY-NODES\nMESSAGE: An expression can have at most %d numbers, names and operators.\nLINE NUMBER: %d\n" DIVIDER "\n", MAX_NODES, line_number);
             exit(1);
             break;
         }

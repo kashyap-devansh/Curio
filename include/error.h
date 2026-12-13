@@ -13,6 +13,12 @@ typedef enum {
     E_TOKEN_TOO_MANY_TOKENS,
     E_TOKEN_TOO_LONG,
 
+    //----- Parser Errors (expression tree, built when the program is loaded) -----
+    E_PARSE_EXPECTED_VALUE,
+    E_PARSE_MISSING_RPAREN,
+    E_PARSE_UNEXPECTED_TOKEN,
+    E_PARSE_TOO_MANY_NODES,
+
     //----- Syntax Errors (token structure problem) -----
     E_SYNTAX_MAKE_INCOMPLETE,
     E_SYNTAX_UNKNOWN_TYPE,
@@ -162,6 +168,34 @@ void error_ez(ErrorCode error_type, int line_number, const char *detail_1, const
    SYNTAX ERROR: Unsupported complex expression
    CODE: E-SYNTAX-COMPLEX-EXPRESSION
    MESSAGE: Complex expressions are not supported. Only: set <x> = <a> <op> <b>.
+   ============================================================ */
+
+
+/* ============================================================
+   PARSER ERROR: Expected a value
+   CODE: E-PARSE-EXPECTED-VALUE
+   MESSAGE: Expected a number, a name, '-' or '(' but found '%s'.
+   ============================================================ */
+
+
+/* ============================================================
+   PARSER ERROR: Missing ')'
+   CODE: E-PARSE-MISSING-RPAREN
+   MESSAGE: Every '(' needs a ')' to close it.
+   ============================================================ */
+
+
+/* ============================================================
+   PARSER ERROR: Unexpected token
+   CODE: E-PARSE-UNEXPECTED-TOKEN
+   MESSAGE: '%s' was not expected here. A value must be followed by an operator.
+   ============================================================ */
+
+
+/* ============================================================
+   PARSER ERROR: Expression too long
+   CODE: E-PARSE-TOO-MANY-NODES
+   MESSAGE: An expression can have at most %d numbers, names and operators.
    ============================================================ */
 
 
