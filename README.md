@@ -5,7 +5,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/C-GCC%208+-00599C?style=flat-square&logo=c&logoColor=white" alt="C" />
-  <img src="https://img.shields.io/badge/Version-0.9.0-8b5cf6?style=flat-square" alt="Version 0.9.0" />
+  <img src="https://img.shields.io/badge/Version-0.10.0-8b5cf6?style=flat-square" alt="Version 0.10.0" />
   <img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square" alt="MIT License" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/Status-Active-22c55e?style=flat-square" alt="Active" />
@@ -135,6 +135,14 @@ Comparisons (`<`, `>`, `<=`, `>=`, `==`, `!=`) and logic (`&&`, `||`, `!`, `true
 
 ```
 set ok = n != 0 && total / n > 10 || !strict
+```
+
+The same expressions work as `if`, `while` and `repeat` conditions:
+
+```
+if a % 2 == 0 && a > 10 then
+while i * 2 < n && !done do
+repeat (n + 2) * 2 times
 ```
 
 A recursive descent parser builds each expression into a tree once, when the program is loaded, so lines inside loops are only calculated, never parsed again. On a `whole` variable every step uses whole number math (`7 / 2 * 2` is `6`).
@@ -344,7 +352,7 @@ Implementing in C forces direct engagement with memory layout, string handling, 
 Curio is intentionally scoped at this stage:
 
 - No user-defined functions or call stacks
-- Expression trees are used by `set` only: `if` / `while` conditions are not parsed into trees yet, and strings can't be part of a longer expression
+- Strings can't be part of a longer expression yet: string comparisons work only in the short form (`if name == "dev" then`)
 - No bytecode compiler or virtual machine
 - Variables are statically scoped without runtime reallocation
 - Limited standard library
@@ -356,7 +364,7 @@ Curio is intentionally scoped at this stage:
 
 Upcoming development will focus on deeper architectural rigor:
 
-- **Expressions in Conditions** — use the expression parser for `if` / `while`, so conditions like `while i * 2 < n && ok do` work
+- **Strings in Expressions** — compare and join strings inside the expression parser, then retire the old fixed-shape handlers
 - **Arrays** — indexed variables built on the expression parser (`marks[i - 1]`)
 - **User-defined Functions** — frame allocation, parameter passing, and properly scoped variable environments
 - **Bytecode Compiler & VM Stack** — intermediate representation for improved performance and cross-platform portability

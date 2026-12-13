@@ -18,6 +18,16 @@ Check which version you have with:
 
 ---
 
+## [0.10.0] - 2026-12-14
+
+### Added
+- `if`, `while` and `repeat` accept any expression as their condition or count, with the same math, comparisons, logic and brackets as `set`. For example `if a % 2 == 0 && a > 10 then`, `while i * 2 < n && !done do` and `repeat (n + 2) * 2 times`.
+- These conditions are built into a tree when the program is loaded, so a mistake like a missing `)` is reported before the program starts. `while` recalculates its condition on every pass, `repeat` calculates its count once.
+
+### Changed
+- A condition that is not true/false (`if a + 1 > 2 then` is fine, `while a + 1 * 2 do` is not) gives `E-SYNTAX-IF-BOOL-INVALID` or `E-SYNTAX-WHILE-INVALID-CONDITION`, and a repeat count that is true/false gives `E-TYPE-REPEAT-NON-NUMERIC`.
+- The short forms, including string comparisons like `if name == "dev" then`, work exactly as before.
+
 ## [0.9.0] - 2026-12-14
 
 ### Added
@@ -139,6 +149,7 @@ First release.
 - Clear error messages with an error code and line number.
 - The MIT License and the README.
 
+[0.10.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.10.0
 [0.9.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.9.0
 [0.8.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.8.0
 [0.7.0]: https://github.com/kashyap-devansh/Curio/releases/tag/v0.7.0
