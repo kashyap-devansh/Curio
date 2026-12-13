@@ -5,6 +5,7 @@
 #include "parser.h"
 #include "assignment.h"
 #include "error.h"
+#include "tokenizer.h"
 
 #define FIRST_CAPACITY 64
 
@@ -59,7 +60,32 @@ void load_program(FILE *source_file, Program *program) {
     for(int i = 0; i < program->line_count; i++) {
         TokenList *tokens = &program->lines[i].tokens;
 
+        int needs_tree = 0;
+        int start = 0;
+        TokenType end_type = TOK_END;
+
         if(tokens->set_kind == SET_EXPRESSION) {
+            needs_tree = 1;
+            start = 3;
+            end_type = TOK_END;
+        }
+        else if(tokens->token[0].type == TOK_IF && tokens->count > 3 && tokens->count != 4 && tokens->count != 6 && tokens->count != 10) {
+            needs_tree = 1;
+            start = 1;
+            end_type = TOK_THEN;
+        }
+        else if(tokens->token[0].type == TOK_WHILE_LOOP && tokens->count > 3 && tokens->count != 4 && tokens->count != 6 && tokens->count != 10) {
+            needs_tree = 1;
+            start = 1;
+            end_type = TOK_DO;
+        }
+        else if(tokens->token[0].type == TOK_REPEAT_LOOP && tokens->count > 3 && tokens->count != 4 && tokens->count != 6) {
+            needs_tree = 1;
+            start = 1;
+            end_type = TOK_TIMES;
+        }
+
+        if(needs_tree) {
             Expression *expression = malloc(sizeof(Expression));
 
             if(expression == NULL) {
@@ -67,7 +93,7 @@ void load_program(FILE *source_file, Program *program) {
                 exit(1);
             }
 
-            parse_expression(tokens, expression, 3, TOK_END, i + 1);
+            parse_expression(tokens, expression, start, end_type, i + 1);
             tokens->expression = expression;
         }
     }
