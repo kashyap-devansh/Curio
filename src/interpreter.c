@@ -262,6 +262,11 @@ void print_ez(const TokenList *tokens, int line_number, SymbolTable *table) {
 
 // Function to Dispatch different If statements
 void if_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
+    if(tokens->expression != NULL) {        // a longer condition: the parser built a tree for it when the program was loaded
+        handle_expression_if(tokens, ctx, table);
+        return;
+    }
+
     if(tokens->count < 3) {
        error_ez(E_SYNTAX_IF_INCOMPLETE, ctx->line_number, NULL, NULL, '\0');
         exit(1);
@@ -288,6 +293,11 @@ void if_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
 
 // Function to Dispatch different While statements
 void while_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
+    if(tokens->expression != NULL) {        // a longer condition: the parser built a tree for it when the program was loaded
+        handle_expression_while(tokens, ctx, table);
+        return;
+    }
+
     if(tokens->count < 3) { error_ez(E_SYNTAX_WHILE_INCOMPLETE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
     if(tokens->count == 4) { handle_bool_while(tokens, ctx, table); }
@@ -308,6 +318,11 @@ void while_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
 
 // Function to Dispatch different Repeat statements
 void repeat_ez(const TokenList *tokens, Context *ctx, SymbolTable *table) {
+    if(tokens->expression != NULL) {        // a longer condition: the parser built a tree for it when the program was loaded
+        handle_expression_repeat(tokens, ctx, table);
+        return;
+    }
+
     if(tokens->count < 3) { error_ez(E_SYNTAX_REPEAT_INCOMPLETE, ctx->line_number, NULL, NULL, '\0'); exit(1); }
 
     if(tokens->count == 4) { handle_simple_repeat(tokens, ctx, table); }

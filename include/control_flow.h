@@ -28,6 +28,10 @@ void handle_simple_repeat(const TokenList *tokens, Context *ctx, SymbolTable *ta
 
 void handle_arthmetic_repeat(const TokenList *tokens, Context *ctx, SymbolTable *table);
 
+void handle_expression_if(const TokenList *tokens, Context *ctx, SymbolTable *table);       // if / while / repeat with any longer expression (parser.c)
+void handle_expression_while(const TokenList *tokens, Context *ctx, SymbolTable *table);
+void handle_expression_repeat(const TokenList *tokens, Context *ctx, SymbolTable *table);
+
 int skip_until_endrepeat(Context *ctx);
 
 int control_loop(Context *ctx, TokenType loop_type);
