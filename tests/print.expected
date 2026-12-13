@@ -1,0 +1,9 @@
+a=4 r=2.75 s=Hi dev b=true c=A
+5 15 10 -4 1
+3.5 2 5.5 6.75 6000000
+Hi dev [devHi dev]
+true false
+true34.5
+1 squared is 1, half is 0.5
+2 squared is 4, half is 1
+3 squared is 9, half is 1.5

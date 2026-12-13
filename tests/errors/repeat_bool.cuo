@@ -1,0 +1,9 @@
+make whole a
+make real r
+make string s
+make bool b
+make symbol c
+set a = 4
+repeat b times
+    print "x"
+endrepeat

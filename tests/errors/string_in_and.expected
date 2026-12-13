@@ -1,0 +1,8 @@
+
+============================================================
+LOGICAL ERROR: Invalid operand type
+CODE: E-LOGICAL-INVALID-OPERAND
+MESSAGE: Logical operations require number, char, or identifier operands.
+LINE NUMBER: 7
+============================================================
+[exit code 1]

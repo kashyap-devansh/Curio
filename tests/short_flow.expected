@@ -1,0 +1,19 @@
+bool if
+bool else
+and else
+or if
+compare if
+compare else
+string if
+string else
+four-part if
+four-part or
+w1 w2 w3 
+bool while ran 3 times
+and while: 10
+four-part while: 5
+string while: 2
+r r r 
+repeat var: 4
+repeat math: 5
+repeat 0: 0

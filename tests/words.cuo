@@ -1,0 +1,55 @@
+make whole a
+make whole b
+make bool t
+make bool f
+make bool r
+make string name
+set a = 3
+set b = 5
+set t = true
+set name = "dev"
+set r = t and f
+print "{r} "
+set r = t or f
+print "{r} "
+set r = not t
+print "{r} "
+set r = not a == b
+print "{r} "
+set r = !a == b
+print "{r} "
+set r = not a == 3 or b > 4
+print "{r} "
+set r = a > 1 and not f and name == "dev"
+print "{r} "
+set r = not not t
+print "{r} "
+set r = (a > 1 && b > 1) and !f || false
+print "{r}<nl>"
+if t and f then
+    print "x "
+else
+    print "else "
+endif
+if not f then
+    print "nf "
+endif
+if a < b and not (b == 4) then
+    print "ok "
+endif
+if t or f then
+    print "or "
+endif
+make whole i
+while i < 10 and not f do
+    set i = i + 1
+    if i == 4 then
+        set f = true
+    endif
+endwhile
+print "i={i} "
+while not (i == 0) do
+    set i = i - 1
+endwhile
+print "i={i} "
+print "{not t or a > 2} {a > 2 and b > 9}<nl>"

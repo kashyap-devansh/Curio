@@ -1,0 +1,17 @@
+literal: 7 2.5 x hello true
+copy: 7 2.5 x hello true
+negative literal: -5 -1.5
+negate: 5 1.5
+not: false
+not again: true
+whole: 9 7 14 7 1
+literals: 10 3 3 3.5 4.5
+mixed: 15 85 5 1.25 86.25
+
+============================================================
+NAME ERROR: Variable not defined
+CODE: E-NAME-NOT-DEFINED
+MESSAGE: Variable "1" is not defined.
+LINE NUMBER: 78
+============================================================
+[exit code 1]

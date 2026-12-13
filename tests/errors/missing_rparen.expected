@@ -1,0 +1,8 @@
+
+============================================================
+PARSER ERROR: Missing ')'
+CODE: E-PARSE-MISSING-RPAREN
+MESSAGE: Every '(' needs a ')' to close it.
+LINE NUMBER: 7
+============================================================
+[exit code 1]

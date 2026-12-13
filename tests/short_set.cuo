@@ -1,0 +1,126 @@
+# set with one value or one operator, for every type (the short forms)
+make whole a
+make whole b
+make real r
+make real q
+make symbol c
+make symbol d
+make string s
+make string t
+make bool f
+make bool g
+
+set a = 7
+set r = 2.5
+set c = 'x'
+set s = "hello"
+set f = true
+print "literal: {a} {r} {c} {s} {f}<nl>"
+
+set b = a
+set q = r
+set d = c
+set t = s
+set g = f
+print "copy: {b} {q} {d} {t} {g}<nl>"
+
+set a = -5
+set r = -1.5
+print "negative literal: {a} {r}<nl>"
+
+set b = -a
+set q = -r
+print "negate: {b} {q}<nl>"
+
+set g = ! f
+print "not: {g}<nl>"
+set g = !g
+print "not again: {g}<nl>"
+
+set a = 7
+set b = 2
+set a = a + b
+print "whole: {a} "
+set a = a - b
+print "{a} "
+set a = a * b
+print "{a} "
+set a = a / b
+print "{a} "
+set a = a % b
+print "{a}<nl>"
+
+set a = 7 + 3
+print "literals: {a} "
+set a = 7 / 2
+print "{a} "
+set a = 7 % 4
+print "{a} "
+set r = 7 / 2
+print "{r} "
+set r = 1.5 * 3
+print "{r}<nl>"
+
+set a = 10
+set a = a + 5
+print "mixed: {a} "
+set a = 100 - a
+print "{a} "
+set r = 2.5
+set r = r * 2
+print "{r} "
+set r = r / 4
+print "{r} "
+set r = a + r
+print "{r}<nl>"
+
+set c = 'a'
+set c = c + 1
+print "symbol math: {c} "
+set c = 66
+print "{c} "
+set c = 'a' + 2
+print "{c}<nl>"
+
+set s = "ab"
+set t = s + "cd"
+print "string join: {t} "
+set t = "x" + s
+print "{t} "
+set t = s + t
+print "{t}<nl>"
+
+set a = 3
+set f = a < 5
+print "compare: {f} "
+set f = a > 5
+print "{f} "
+set f = a == 3
+print "{f} "
+set f = a != 3
+print "{f} "
+set f = a <= 3
+print "{f} "
+set f = a >= 4
+print "{f}<nl>"
+
+set s = "apple"
+set t = "banana"
+set f = s < t
+print "string compare: {f} "
+set f = s == t
+print "{f} "
+set f = s != t
+print "{f}<nl>"
+
+set f = true
+set g = false
+set f = f && g
+print "logic: {f} "
+set f = true
+set f = f || g
+print "{f} "
+set f = f and g
+print "{f} "
+set f = g or true
+print "{f}<nl>"

@@ -1,0 +1,8 @@
+
+============================================================
+SYNTAX ERROR: Missing 'endwhile'
+CODE: E-SYNTAX-WHILE-MISSING-END
+MESSAGE: 'while' block was not properly closed with 'endwhile'.
+LINE NUMBER: 8
+============================================================
+[exit code 1]

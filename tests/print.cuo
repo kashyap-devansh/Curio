@@ -1,0 +1,23 @@
+make whole a
+make real r
+make string s
+make string t
+make bool b
+make symbol c
+set a = 4
+set r = 2.75
+set s = "Hi "
+set t = "dev"
+set b = true
+set c = 65
+print "a={a} r={r} s={s}{t} b={b} c={c}<nl>"
+print "{a + 1} {a * a - 1} {(a + 1) * 2} {-a} {a % 3}<nl>"
+print "{7 / 2} {a / 2} {r * 2} {r + a} {3000000 * 2}<nl>"
+print "{s + t} [{t + s + t}]<nl>"
+print "{a > 3} {a > 3 && !b}<nl>"
+print "{a==4}{a-1}{a+0.5}<nl>"
+make whole i
+repeat 3 times
+    set i = i + 1
+    print "{i} squared is {i * i}, half is {i / 2}<nl>"
+endrepeat

@@ -1,0 +1,8 @@
+
+============================================================
+NAME ERROR: Variable already exists
+CODE: E-NAME-ALREADY-EXISTS
+MESSAGE: Variable "a" already exists.
+LINE NUMBER: 7
+============================================================
+[exit code 1]

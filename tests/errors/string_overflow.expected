@@ -1,0 +1,8 @@
+
+============================================================
+RUNTIME ERROR: String overflow
+CODE: E-RUNTIME-STRING-OVERFLOW
+MESSAGE: String operation exceeds maximum allowed length.
+LINE NUMBER: 5
+============================================================
+[exit code 1]

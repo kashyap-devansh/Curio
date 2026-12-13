@@ -1,0 +1,8 @@
+
+============================================================
+PARSER ERROR: Expected a value
+CODE: E-PARSE-EXPECTED-VALUE
+MESSAGE: Expected a number, a name, a string, true, false, '-', '!' or '(' but the line ended.
+LINE NUMBER: 7
+============================================================
+[exit code 1]

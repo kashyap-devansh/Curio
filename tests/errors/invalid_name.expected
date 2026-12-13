@@ -1,0 +1,8 @@
+
+============================================================
+NAME ERROR: Invalid variable name
+CODE: E-NAME-INVALID
+MESSAGE: 'if' can't be a variable name. A name starts with a letter or '_' and can't be a keyword like if, while, and, or, not.
+LINE NUMBER: 1
+============================================================
+[exit code 1]

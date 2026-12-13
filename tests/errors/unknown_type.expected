@@ -1,0 +1,8 @@
+
+============================================================
+SYNTAX ERROR: Unknown data type
+CODE: E-SYNTAX-UNKNOWN-TYPE
+MESSAGE: Unknown data type "number". Valid types: whole, real, symbol, string.
+LINE NUMBER: 1
+============================================================
+[exit code 1]

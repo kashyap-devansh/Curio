@@ -1,0 +1,107 @@
+# if, while and repeat in their short forms
+make whole a
+make whole b
+make whole i
+make bool t
+make bool f
+make string s
+set a = 4
+set b = 9
+set t = true
+set s = "dev"
+
+if t then
+    print "bool if<nl>"
+endif
+if f then
+    print "wrong<nl>"
+else
+    print "bool else<nl>"
+endif
+if t && f then
+    print "wrong<nl>"
+else
+    print "and else<nl>"
+endif
+if t || f then
+    print "or if<nl>"
+endif
+if a < b then
+    print "compare if<nl>"
+endif
+if a == b then
+    print "wrong<nl>"
+else
+    print "compare else<nl>"
+endif
+if s == "dev" then
+    print "string if<nl>"
+endif
+if s != "dev" then
+    print "wrong<nl>"
+else
+    print "string else<nl>"
+endif
+if a < b && b > 5 then
+    print "four-part if<nl>"
+endif
+if a > b || b == 9 then
+    print "four-part or<nl>"
+endif
+
+while i < 3 do
+    set i = i + 1
+    print "w{i} "
+endwhile
+print "<nl>"
+
+set i = 0
+while t do
+    set i = i + 1
+    if i == 3 then
+        set t = false
+    endif
+endwhile
+print "bool while ran {i} times<nl>"
+
+set i = 0
+set t = true
+while i < 10 && t do
+    set i = i + 1
+endwhile
+print "and while: {i}<nl>"
+
+set i = 0
+while i < 5 && b > 2 do
+    set i = i + 1
+endwhile
+print "four-part while: {i}<nl>"
+
+set i = 0
+while s == "dev" do
+    set i = i + 1
+    if i == 2 then
+        set s = "done"
+    endif
+endwhile
+print "string while: {i}<nl>"
+
+repeat 3 times
+    print "r "
+endrepeat
+print "<nl>"
+set i = 0
+repeat a times
+    set i = i + 1
+endrepeat
+print "repeat var: {i}<nl>"
+set i = 0
+repeat a + 1 times
+    set i = i + 1
+endrepeat
+print "repeat math: {i}<nl>"
+set i = 0
+repeat 0 times
+    set i = i + 1
+endrepeat
+print "repeat 0: {i}<nl>"

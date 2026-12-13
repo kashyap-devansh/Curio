@@ -1,0 +1,8 @@
+a = 3, b = 5
+not a          : false
+not a == b     : false
+(not a) == b   : false
+not (a == b)   : true
+!a == b        : false
+if not a == b   : skipped
+if not (a == b) : ran

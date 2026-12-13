@@ -1,0 +1,6 @@
+make string s
+set s = "01234567890123456789012345678901234567890123456789"
+set s = s + s
+set s = s + s
+set s = s + s
+set s = s + s

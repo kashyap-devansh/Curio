@@ -1,0 +1,73 @@
+make whole a
+make whole i
+make whole n
+make whole c
+make bool done
+make bool t
+set a = 12
+set n = 10
+set t = true
+if a % 2 == 0 && a > 10 then
+    print "A "
+endif
+if a % 2 == 1 || a < 5 then
+    print "x "
+else
+    print "B "
+endif
+if (a > 5 || done) && !done then
+    print "C "
+endif
+if !(a == 12) then
+    print "x "
+else
+    print "D "
+endif
+while i * 2 < n && !done do
+    set i = i + 1
+    if i == 4 then
+        set done = true
+    endif
+endwhile
+print "i={i} "
+set i = 0
+while i < 100 && t do
+    set i = i + 1
+    if i % 2 == 0 then
+        continue
+    endif
+    if i > 7 then
+        break
+    endif
+    set c = c + 1
+endwhile
+print "c={c} i={i} "
+set c = 0
+repeat (n + 2) * 2 times
+    set c = c + 1
+endrepeat
+print "r={c} "
+set c = 0
+repeat n / 3 + 1 times
+    set c = c + 1
+    if c == 3 then
+        break
+    endif
+endrepeat
+print "rb={c} "
+set c = 0
+repeat n - 2 * 10 times
+    set c = c + 1
+endrepeat
+print "neg={c} "
+set c = 0
+set i = 0
+while i < 3 && t do
+    set i = i + 1
+    repeat i + 1 * 1 times
+        if c >= 0 && t then
+            set c = c + 1
+        endif
+    endrepeat
+endwhile
+print "nested={c}<nl>"

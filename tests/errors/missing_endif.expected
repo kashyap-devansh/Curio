@@ -1,0 +1,8 @@
+
+============================================================
+SYNTAX ERROR: Missing 'endif'
+CODE: E-SYNTAX-IF-MISSING-END
+MESSAGE: 'if' block was not properly closed with 'endif'.
+LINE NUMBER: 8
+============================================================
+[exit code 1]

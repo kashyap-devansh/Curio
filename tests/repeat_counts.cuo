@@ -1,0 +1,45 @@
+make real r
+make whole w
+make whole c
+set r = 2.5
+set w = 7
+repeat r times
+    set c = c + 1
+endrepeat
+print "{c} "
+set c = 0
+repeat r * 2 times
+    set c = c + 1
+endrepeat
+print "{c} "
+set c = 0
+repeat (r * 2) times
+    set c = c + 1
+endrepeat
+print "{c} "
+set c = 0
+repeat 2.9 times
+    set c = c + 1
+endrepeat
+print "{c} "
+set c = 0
+repeat w / 2 times
+    set c = c + 1
+endrepeat
+print "{c} "
+set c = 0
+repeat w % 3 + r times
+    set c = c + 1
+endrepeat
+print "{c} "
+set c = 0
+set r = -0.5
+repeat r times
+    set c = c + 1
+endrepeat
+print "{c} "
+set c = 0
+repeat w times
+    set c = c + 1
+endrepeat
+print "{c}<nl>"

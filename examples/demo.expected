@@ -1,0 +1,50 @@
+============================
+      Welcome to Curio      
+============================
+Enter your name: Enter your age: 
+Hello 1, you are 7 years old.
+
+--- MAIN MENU ---
+1 -> Check Even or Odd
+2 -> Repeat Demo
+3 -> While Loop Countdown
+0 -> Exit
+Enter choice: 
+Repeat loop 10 times (even iterations only)
+Even iteration: 2
+Even iteration: 4
+Even iteration: 6
+Even iteration: 8
+Breaking at 8
+
+--- MAIN MENU ---
+1 -> Check Even or Odd
+2 -> Repeat Demo
+3 -> While Loop Countdown
+0 -> Exit
+Enter choice: 
+Countdown from 5
+Count: 5
+Count: 4
+Count: 3
+Count: 2
+Count: 1
+Blast off!
+
+--- MAIN MENU ---
+1 -> Check Even or Odd
+2 -> Repeat Demo
+3 -> While Loop Countdown
+0 -> Exit
+Enter choice: 
+Invalid choice
+
+--- MAIN MENU ---
+1 -> Check Even or Odd
+2 -> Repeat Demo
+3 -> While Loop Countdown
+0 -> Exit
+Enter choice: 
+Exiting program...
+
+Thank you for using Curio, 1!

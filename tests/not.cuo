@@ -1,0 +1,18 @@
+make whole a
+make whole b
+set a = 3
+set b = 5
+print "a = {a}, b = {b}<nl>"
+print "not a          : {not a}<nl>"
+print "not a == b     : {not a == b}<nl>"
+print "(not a) == b   : {(not a) == b}<nl>"
+print "not (a == b)   : {not (a == b)}<nl>"
+print "!a == b        : {!a == b}<nl>"
+if not a == b then
+    print "if not a == b   : ran<nl>"
+else
+    print "if not a == b   : skipped<nl>"
+endif
+if not (a == b) then
+    print "if not (a == b) : ran<nl>"
+endif

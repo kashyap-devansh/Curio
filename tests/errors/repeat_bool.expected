@@ -1,0 +1,8 @@
+
+============================================================
+TYPE ERROR: Non-numeric repeat count
+CODE: E-TYPE-REPEAT-NON-NUMERIC
+MESSAGE: Repeat count must be of type whole or real.
+LINE NUMBER: 7
+============================================================
+[exit code 1]

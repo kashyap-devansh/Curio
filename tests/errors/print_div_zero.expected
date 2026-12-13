@@ -1,0 +1,8 @@
+
+============================================================
+RUNTIME ERROR: Division by zero
+CODE: E-RUNTIME-DIV-BY-ZERO
+MESSAGE: Division by zero.
+LINE NUMBER: 7
+============================================================
+[exit code 1]

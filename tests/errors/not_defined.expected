@@ -1,0 +1,8 @@
+
+============================================================
+NAME ERROR: Variable not found during value lookup
+CODE: E-NAME-NOT-FOUND-VALUE
+MESSAGE: Variable "q" is not defined.
+LINE NUMBER: 7
+============================================================
+[exit code 1]
